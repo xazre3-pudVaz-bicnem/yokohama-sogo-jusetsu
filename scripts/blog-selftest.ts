@@ -144,7 +144,12 @@ console.log("5. 題材");
   const first = pickTopic(existing);
   const second = pickTopic(existing);
   check("同じ状態なら、同じ題材を選ぶ（ランダムにしない）", first?.slug === second?.slug);
-  check("すでに記事のある題材は選ばない", !!first && !existing.some((e) => e.slug === first.slug));
+  // 題材が尽きた状態（first が null）でも、この確かめ（選び方の仕組み）は試せるように、記事が無い状態からも確かめる。
+  // 以前は「次に書く題材がある」ことまで求めていたため、11/21〜12/02 は題材が尽きたことが「確認の失敗 1 件」としか出ず、毎日ここで止まっていた。
+  // 題材が尽きたこと自体は、記事を書く段（npm run blog:generate）が「書く題材が残っていません」として失敗にする
+  const fresh = pickTopic([]);
+  const afterFresh = fresh ? pickTopic([{ slug: fresh.slug, intent: fresh.intent, category: fresh.cluster, keywords: [fresh.keyword] }]) : null;
+  check("すでに記事のある題材は選ばない", (!first || !existing.some((e) => e.slug === first.slug)) && !!fresh && afterFresh?.slug !== fresh.slug, `${first?.slug} / ${fresh?.slug} → ${afterFresh?.slug}`);
   // 専門サイトに任せた題材（給湯器・太陽光と蓄電池の一般的な話）は、このサイトでは選ばない
   const open = topics.filter((t) => !existing.some((e) => e.slug === t.slug) && !isHandedOverTopic(t.cluster, t.keyword));
   const best = open.some((t) => t.priority === "P0") ? "P0" : open.some((t) => t.priority === "P1") ? "P1" : "P2";
@@ -156,6 +161,7 @@ console.log("5. 題材");
   }
   const remaining = topics.filter((t) => !existing.some((e) => e.slug === t.slug) && !isHandedOverTopic(t.cluster, t.keyword)).length;
   console.log(`      残りの題材：${remaining} 件／次に書く題材：${first?.slug ?? "なし"}`);
+  if (remaining < 7) console.log(`${process.env.GITHUB_ACTIONS ? "::warning::" : "      ※ "}残りの題材が ${remaining} 件です。lib/blog-generator/backlog.ts の候補から、書けるものを topics.ts に上げてください（尽きると毎日の投稿が止まり、失敗の通知が届きます）`);
 }
 
 console.log("6. 見直し（リライト）");

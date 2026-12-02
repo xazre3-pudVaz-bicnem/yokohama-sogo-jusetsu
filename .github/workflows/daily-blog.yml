@@ -49,15 +49,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      # API キーを登録するまでは、失敗にせず、何もしないで終わる
+      # API キーが無いときは、何もせずに失敗にする（2026-12-02 から。緑のまま何もしない日が続くと気づけないため）
       - name: API キーの確認
         id: key
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "ANTHROPIC_API_KEY が登録されていないため、何もせずに終わります（README の「コラムの自動投稿」を参照）。" >> "$GITHUB_STEP_SUMMARY"
+            echo "ANTHROPIC_API_KEY が登録されていないため、記事を書きませんでした（README の「コラムの自動投稿」を参照）。" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::ANTHROPIC_API_KEY（GitHub の Secrets）が登録されていないため、記事を書きませんでした"
             echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 1
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi

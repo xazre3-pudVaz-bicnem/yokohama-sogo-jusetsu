@@ -8,9 +8,10 @@
  *   BLOG_REFRESH_RATIO=0.3 … 見直しに使う日の割合（既定 0.3。0 にすると、新しい記事だけを書く）
  *
  * 終了コード
- *   0 … 公開した／今日は書くものが無い／基準を満たさなかったので公開しなかった（どれも正常）
- *   1 … 設定の誤りや通信の失敗など、仕組みの問題
- * 基準を満たさなかった日を「失敗」にしないのは、毎日かならず公開するより、質を優先する方針のため。
+ *   0 … 公開した／今日の分はすでに公開・更新済み
+ *   1 … 書く題材が無い（題材切れなど）／基準を満たさなかったので公開しなかった／設定の誤りや通信の失敗
+ * 基準を満たさない記事を公開しない方針（質を優先する）は変わらない。2026-12-02 から、公開しなかった日を「失敗」にして
+ * GitHub の通知で分かるようにした（11/21〜12/02 は題材が尽きて12日間1本も公開されず、以前の作りでは緑のまま気づけなかった）。
  */
 import fs from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
@@ -60,6 +61,11 @@ async function main() {
   if (result.status === "skipped") {
     summary(["### 今日は書きませんでした", `- 理由：${result.reason}`]);
     output("published", "false");
+    // 今日の分が公開済みのときだけ正常。題材切れなど「書くものが無い」は、緑のまま止まり続けないように失敗にする
+    if (!result.alreadyPosted) {
+      console.log(`::error::今日のコラムを書けませんでした：${result.reason}`);
+      process.exitCode = 1;
+    }
     return;
   }
 
@@ -80,6 +86,8 @@ async function main() {
     "</details>",
   ]);
   output("published", "false");
+  console.log(`::error::今日のコラムは基準を満たさず、公開しませんでした（ジョブの概要に理由があります）：${result.reason}`);
+  process.exitCode = 1;
 }
 
 main().catch((e) => {

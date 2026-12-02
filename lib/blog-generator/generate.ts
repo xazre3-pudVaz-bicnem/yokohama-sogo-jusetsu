@@ -90,7 +90,8 @@ export type GenerateMode = "new" | "refresh";
 export type GenerateResult =
   | { status: "published"; mode: GenerateMode; slug: string; draft: ArticleDraft; file: string; attempts: number; cost: number; log: string[] }
   | { status: "dry-run"; mode: GenerateMode; slug: string; draft: ArticleDraft; file: string; attempts: number; cost: number; log: string[] }
-  | { status: "skipped"; reason: string; log: string[] }
+  /** alreadyPosted：今日の分は公開・更新済み（正常）。それ以外の skipped は「書くものが無かった」（題材切れなど。ワークフローは失敗にして知らせる） */
+  | { status: "skipped"; reason: string; log: string[]; alreadyPosted?: boolean }
   | { status: "rejected"; mode: GenerateMode; slug: string; reason: string; attempts: number; cost: number; log: string[]; lastDraft?: ArticleDraft };
 
 /* ------------------------------------------------------------------ */
@@ -635,7 +636,7 @@ export async function generatePost(): Promise<GenerateResult> {
 
   const forced = process.env.FORCE || process.env.TOPIC || process.env.REFRESH;
   if (!forced && existing.some((p) => p.publishedAt === today || p.updatedAt === today)) {
-    return skipped(`今日（${today}）は、すでに記事を公開または更新しています（1日1本）`);
+    return { status: "skipped", reason: `今日（${today}）は、すでに記事を公開または更新しています（1日1本）`, log: session.log, alreadyPosted: true };
   }
 
   const sheet = loadFactSheet();
