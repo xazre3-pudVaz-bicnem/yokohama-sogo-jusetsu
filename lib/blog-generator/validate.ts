@@ -24,8 +24,8 @@ export type ValidationResult = { ok: boolean; errors: string[]; warnings: string
 export const BODY_MIN = 1100;
 export const BODY_MAX = 3800;
 
-/** 中身の無い決まり文句・根拠を示せない売り文句（1つでもあれば不合格） */
-const BANNED: { re: RegExp; why: string }[] = [
+/** 中身の無い決まり文句・根拠を示せない売り文句（1つでもあれば不合格）。自動で足す題材の検査（auto-topics.ts）も同じ一覧を使う */
+export const BANNED: { re: RegExp; why: string }[] = [
   { re: /徹底(?:解説|比較|ガイド)/, why: "「徹底解説」の類は使わない" },
   { re: /解説(?:します|していきます|いたします)/, why: "「解説します」と予告せず、すぐに中身を書く" },
   { re: /(?:ご紹介|紹介)していきます/, why: "「ご紹介していきます」と予告せず、すぐに中身を書く" },

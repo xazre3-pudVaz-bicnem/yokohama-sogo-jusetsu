@@ -15,7 +15,7 @@ import { getCluster } from "@/lib/blog-clusters";
 import { backlog } from "@/lib/blog-generator/backlog";
 import { BASE_SECTIONS, loadFactSheet, type FactSheet } from "@/lib/blog-generator/facts";
 import { diceBigram, shingleOverlap } from "@/lib/blog-generator/similarity";
-import { topics, getTopic, type Topic } from "@/lib/blog-generator/topics";
+import { topics, type Topic } from "@/lib/blog-generator/topics";
 import { BODY_MAX, BODY_MIN, validateArticle, type ArticleDraft } from "@/lib/blog-generator/validate";
 import { formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
@@ -32,7 +32,8 @@ import { siteConfig } from "@/lib/site";
  *     日付だけを新しくする更新はしない（変更が入らなければ、保存しない）。
  *
  * 新しい記事の流れ
- *   1. 題材を選ぶ（lib/blog-generator/topics.ts。優先度の高い順に、既存の記事・固定ページと重ならないもの）
+ *   1. 題材を選ぶ（lib/blog-generator/topics.ts。優先度の高い順に、既存の記事・固定ページと重ならないもの。
+ *      それを使い切ったら、自動で足した題材（Vercel Blob の blog/state/topics-auto.json。lib/blog-generator/auto-topics.ts）を古い順に）
  *   2. 書く … Claude に、事実シート（docs/VERIFIED_FACTS.md）と題材を渡して原稿を書かせる
  *   3. 機械の検査 … lib/blog-generator/validate.ts（決まり文句・数値・リンク・重複）
  *   4. 読み直し … 別の呼び出しで、原稿の主張を事実シートと1つずつ照らし合わせる
@@ -148,31 +149,56 @@ export type GenerateResult =
 /* ------------------------------------------------------------------ */
 const PRIORITY_ORDER = { P0: 0, P1: 1, P2: 2 } as const;
 
+type TopicPost = Pick<Post, "slug" | "intent" | "category" | "keywords">;
+
 /**
- * 次に書く題材。
- * すでに記事がある題材、主キーワードが公開済みの記事・固定ページと同じ題材、検索意図が近い題材は選ばない
+ * いま書ける題材を、書く順に並べたもの（先頭が次に書く題材）。
+ *   1. 人が決めた題材（topics.ts）… これまでどおり、優先度 → 記事の少ないカテゴリ → 配列の順
+ *   2. 自動で足した題材（auto。Vercel Blob の blog/state/topics-auto.json）… 1 を使い切ったあとに、足した日の古い順
+ * どちらも、すでに記事がある題材、主キーワードが公開済みの記事・固定ページと同じ題材、検索意図が近い題材は選ばない
  * （同じ検索意図の記事を2本作らない。内容を足したいときは、既存の記事を見直す）。
+ * 自動の題材は、さらに、公開済みの記事の副キーワードと同じ主キーワードのものも選ばない（足したあとに記事が増えて、重なった場合）。
+ * curated は試験用（既定は topics.ts の題材）
  */
-export function pickTopic(existing: Pick<Post, "slug" | "intent" | "category" | "keywords">[], override?: string, avoid?: ReadonlySet<string>): Topic | null {
-  if (override) return getTopic(override) ?? null;
+export function availableTopics(existing: TopicPost[], opts: { avoid?: ReadonlySet<string>; auto?: readonly Topic[]; curated?: readonly Topic[] } = {}): Topic[] {
+  const curatedList = opts.curated ?? topics;
   const count = new Map<string, number>();
   for (const p of existing) count.set(p.category, (count.get(p.category) ?? 0) + 1);
   const taken = new Set(existing.map((e) => normalizeKeyword(e.keywords[0] ?? "")));
   const fixed = fixedKeywordOwners();
-  const candidates = topics
-    .map((t, index) => ({ t, index }))
-    .filter(({ t }) => !existing.some((e) => e.slug === t.slug))
-    // その日に基準を満たさなかった題材（Vercel Cron の予備の回が、同じ題材を同じ日に書き直さない。次の日はまた選ばれる）
-    .filter(({ t }) => !avoid?.has(t.slug))
+  const open = (t: Topic) =>
+    !existing.some((e) => e.slug === t.slug) &&
+    // その日に基準を満たさなかった題材（同じ日に同じ題材を書き直さない。次の日はまた選ばれる）
+    !opts.avoid?.has(t.slug) &&
     // 給湯器の題材と、太陽光・蓄電池の一般的な題材と、エアコンの題材は、同じ会社の専門サイトの自動投稿が書く
     // （2つのサイトで同じ検索語を取り合わないため。data/specialty.ts）
-    .filter(({ t }) => !isHandedOverTopic(t.cluster, t.keyword))
-    .filter(({ t }) => !taken.has(normalizeKeyword(t.keyword)) && !fixed.has(normalizeKeyword(t.keyword)))
-    .filter(({ t }) => !existing.some((e) => diceBigram(e.intent, t.intent) >= 0.78));
-  candidates.sort(
+    !isHandedOverTopic(t.cluster, t.keyword) &&
+    !taken.has(normalizeKeyword(t.keyword)) &&
+    !fixed.has(normalizeKeyword(t.keyword)) &&
+    !existing.some((e) => diceBigram(e.intent, t.intent) >= 0.78);
+  const curated = curatedList.map((t, index) => ({ t, index })).filter(({ t }) => open(t));
+  curated.sort(
     (a, b) => PRIORITY_ORDER[a.t.priority] - PRIORITY_ORDER[b.t.priority] || (count.get(a.t.cluster) ?? 0) - (count.get(b.t.cluster) ?? 0) || a.index - b.index,
   );
-  return candidates[0]?.t ?? null;
+  const anyKeyword = new Set(existing.flatMap((e) => e.keywords.map(normalizeKeyword)));
+  const curatedSlugs = new Set(curatedList.map((t) => t.slug));
+  const createdAt = (t: Topic) => (t as Topic & { createdAt?: string }).createdAt ?? "";
+  const auto = (opts.auto ?? [])
+    .map((t, index) => ({ t, index }))
+    .filter(({ t }) => !curatedSlugs.has(t.slug) && open(t) && !anyKeyword.has(normalizeKeyword(t.keyword)));
+  auto.sort((a, b) => createdAt(a.t).localeCompare(createdAt(b.t)) || a.index - b.index);
+  return [...curated.map((x) => x.t), ...auto.map((x) => x.t)];
+}
+
+/** slug の題材（人が決めた題材 → 自動で足した題材の順に探す） */
+export function findTopic(slug: string, auto: readonly Topic[] = [], curated: readonly Topic[] = topics): Topic | undefined {
+  return curated.find((t) => t.slug === slug) ?? auto.find((t) => t.slug === slug);
+}
+
+/** 次に書く題材（availableTopics の先頭）。override は題材の slug の指定 */
+export function pickTopic(existing: TopicPost[], override?: string, avoid?: ReadonlySet<string>, auto: readonly Topic[] = [], curated?: readonly Topic[]): Topic | null {
+  if (override) return findTopic(override, auto, curated) ?? null;
+  return availableTopics(existing, { avoid, auto, curated })[0] ?? null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -417,7 +443,7 @@ const PRICES: Record<string, { input: number; output: number }> = {
   "claude-haiku-4-5": { input: 1, output: 5 },
 };
 
-class Session {
+export class Session {
   client = new Anthropic();
   useFallbacks = process.env.ANTHROPIC_FALLBACKS !== "off";
   cost = 0;
@@ -512,10 +538,10 @@ class Session {
 }
 
 /** 書き直しでは解決しない止まり方（応答を断られた・途中で切れた） */
-class StopError extends Error {}
+export class StopError extends Error {}
 
 /** 関数の時間の上限（締め切り）で、呼び出しを打ち切った */
-class TimeoutStop extends Error {}
+export class TimeoutStop extends Error {}
 
 /* ------------------------------------------------------------------ */
 /* 原稿 → 記事                                                          */
@@ -541,11 +567,13 @@ function toSources(urls: string[], sheet: FactSheet, today: string): ArticleDraf
  * 重なる語は、保存する前に外す（主キーワードは題材で決めた語のまま）。
  * posts は公開中の記事（自動投稿は Git と Vercel Blob を合わせた一覧を渡す。既定は content/blog だけ）。
  */
-export function reservedKeywords(selfSlug: string, posts: Post[] = getLocalPosts()): Set<string> {
+export function reservedKeywords(selfSlug: string, posts: Post[] = getLocalPosts(), auto: readonly Topic[] = []): Set<string> {
   const out = new Set<string>(fixedKeywordOwners().keys());
   for (const p of posts) if (p.slug !== selfSlug) for (const k of p.keywords) out.add(normalizeKeyword(k));
   for (const w of works) if (w.keyword) out.add(normalizeKeyword(w.keyword));
   for (const t of topics) if (t.slug !== selfSlug) out.add(normalizeKeyword(t.keyword));
+  // 自動で足した題材（まだ記事になっていないものの主キーワードを、ほかの記事の副キーワードに取らない）
+  for (const t of auto) if (t.slug !== selfSlug) out.add(normalizeKeyword(t.keyword));
   for (const c of backlog) out.add(normalizeKeyword(c.keyword));
   out.delete("");
   return out;
@@ -566,14 +594,14 @@ function withPrimary(primary: string, rest: string[], reserved: Set<string>): st
   return [primary, ...kept].slice(0, 8);
 }
 
-/** 新しい記事：原稿に、題材で決めた項目（slug・カテゴリ・主キーワード・日付など）を足す。posts は reservedKeywords に渡す公開中の記事 */
-export function toDraft(out: ArticleOutput, topic: Topic, sheet: FactSheet, today: string, posts?: Post[]): ArticleDraft {
+/** 新しい記事：原稿に、題材で決めた項目（slug・カテゴリ・主キーワード・日付など）を足す。posts・auto は reservedKeywords に渡す公開中の記事と、自動で足した題材 */
+export function toDraft(out: ArticleOutput, topic: Topic, sheet: FactSheet, today: string, posts?: Post[], auto: readonly Topic[] = []): ArticleDraft {
   return {
     title: out.title.trim(),
     slug: topic.slug,
     description: out.description.trim(),
     category: topic.cluster,
-    keywords: withPrimary(topic.keyword, out.keywords, reservedKeywords(topic.slug, posts)),
+    keywords: withPrimary(topic.keyword, out.keywords, reservedKeywords(topic.slug, posts, auto)),
     intent: topic.intent,
     publishedAt: today,
     updatedAt: today,
@@ -592,7 +620,7 @@ export function toDraft(out: ArticleOutput, topic: Topic, sheet: FactSheet, toda
  * 見直し：公開済みの記事の項目（slug・カテゴリ・主キーワード・検索意図・公開日・写真など）はそのままに、
  * 題名・説明文・本文・質問と答え・関連記事・出典だけを原稿のものに替え、更新日を今日にする。
  */
-export function toRefreshedDraft(out: ArticleOutput, post: Post, sheet: FactSheet, today: string, posts?: Post[]): ArticleDraft {
+export function toRefreshedDraft(out: ArticleOutput, post: Post, sheet: FactSheet, today: string, posts?: Post[], auto: readonly Topic[] = []): ArticleDraft {
   const { body: _body, cluster: _cluster, photo: _photo, length: _length, headings: _headings, ...front } = post;
   void _body;
   void _cluster;
@@ -603,7 +631,7 @@ export function toRefreshedDraft(out: ArticleOutput, post: Post, sheet: FactShee
     ...front,
     title: out.title.trim(),
     description: out.description.trim(),
-    keywords: withPrimary(post.keywords[0], out.keywords, reservedKeywords(post.slug, posts)),
+    keywords: withPrimary(post.keywords[0], out.keywords, reservedKeywords(post.slug, posts, auto)),
     faq: out.faq.map((f) => ({ q: f.q.trim(), a: f.a.trim() })),
     relatedArticles: out.relatedArticles,
     sources: toSources(out.sources, sheet, today),
@@ -648,24 +676,24 @@ type Job = {
   extraCheck?: (draft: ArticleDraft) => string[];
 };
 
-function newJob(topic: Topic, existing: Post[], sheet: FactSheet, today: string): Job {
+function newJob(topic: Topic, existing: Post[], sheet: FactSheet, today: string, auto: readonly Topic[]): Job {
   const cluster = getCluster(topic.cluster)!;
   return {
     mode: "new",
     slug: topic.slug,
-    headline: `新しい記事：${topic.slug}（${cluster.name}・${topic.priority}）… ${topic.intent}`,
+    headline: `新しい記事：${topic.slug}（${cluster.name}・${(topic as Topic & { source?: string }).source === "auto" ? "自動で足した題材" : topic.priority}）… ${topic.intent}`,
     brief: topicBrief(topic, existing, today),
     ask: "上の題材で、記事を書いてください。",
-    build: (out) => toDraft(out, topic, sheet, today, existing),
+    build: (out) => toDraft(out, topic, sheet, today, existing, auto),
     factSections: topic.facts,
     others: existing,
     reviewNote: `- 答える検索意図：${topic.intent}\n- この記事で数値を使ってよい事実シートの節：${[...BASE_SECTIONS, ...topic.facts].join("、")}`,
   };
 }
 
-function refreshJob(post: Post, reasons: RefreshReason[], existing: Post[], sheet: FactSheet, today: string): Job {
+function refreshJob(post: Post, reasons: RefreshReason[], existing: Post[], sheet: FactSheet, today: string, auto: readonly Topic[]): Job {
   const cluster = getCluster(post.category)!;
-  const topic = getTopic(post.slug);
+  const topic = findTopic(post.slug, auto);
   // 数値を使ってよい節：自動生成の記事は、題材で決めた節。手書きの記事は、事実シート全体（公開済みの記事の点検と同じ基準）
   const bySource = sheet.sections.filter((sec) => post.sources.some((src) => sec.sources.includes(src.url))).map((sec) => sec.title);
   const factSections = post.generated ? (topic?.facts ?? bySource) : undefined;
@@ -706,7 +734,7 @@ function refreshJob(post: Post, reasons: RefreshReason[], existing: Post[], shee
     headline: `見直し：${post.slug}（${cluster.name}）… 理由 ${reasons.length} 件\n${reasons.map((r) => `  - ${r.instruction}`).join("\n")}`,
     brief,
     ask: "上の理由に沿って、いまの記事を見直してください。",
-    build: (out) => toRefreshedDraft(out, post, sheet, today, existing),
+    build: (out) => toRefreshedDraft(out, post, sheet, today, existing, auto),
     factSections,
     others,
     reviewNote: `- 公開済みの記事の見直し\n- 答える検索意図：${post.intent}\n- この記事で数値を使ってよい事実シートの節：${scope}`,
@@ -762,8 +790,12 @@ export type GenerateOptions = {
   softDeadline?: number;
   /** 前の回が時間の上限で止めた続き（同じ日のものだけ使う） */
   resume?: ResumeState;
-  /** 選ばない題材・記事の slug（その日に基準を満たさなかったもの。Vercel Cron の予備の回） */
+  /** 選ばない題材・記事の slug（その日に基準を満たさなかったもの。Vercel Cron の回） */
   avoid?: ReadonlySet<string>;
+  /** 自動で足した題材（Vercel Blob の blog/state/topics-auto.json。人が決めた題材を使い切ったあとに、古い順に使う） */
+  autoTopics?: readonly Topic[];
+  /** 試験用：人が決めた題材の代わり（既定は topics.ts） */
+  curatedTopics?: readonly Topic[];
 };
 
 export async function generatePost(opts: GenerateOptions = {}): Promise<GenerateResult> {
@@ -786,7 +818,8 @@ export async function generatePost(opts: GenerateOptions = {}): Promise<Generate
   }
 
   const sheet = loadFactSheet();
-  const topic = refreshOverride ? null : pickTopic(existing, topicOverride, opts.avoid);
+  const auto = opts.autoTopics ?? [];
+  const topic = refreshOverride ? null : pickTopic(existing, topicOverride, opts.avoid, auto, opts.curatedTopics);
   const target = topicOverride ? null : pickRefreshTarget(existing, sheet, today, refreshOverride, opts.avoid);
   const mode: GenerateMode = topicOverride ? "new" : refreshOverride ? "refresh" : (opts.mode ?? decideMode(today, !!target, !!topic));
 
@@ -794,13 +827,17 @@ export async function generatePost(opts: GenerateOptions = {}): Promise<Generate
   if (mode === "refresh") {
     if (!target) return skipped(refreshOverride ? `記事 ${refreshOverride} がありません` : "見直す理由のある記事がありません（日付だけの更新はしません）");
     if (!target.reasons.length) return skipped(`記事 ${target.post.slug} には、見直す理由がありません（日付だけの更新はしません）`);
-    job = refreshJob(target.post, target.reasons, existing, sheet, today);
+    job = refreshJob(target.post, target.reasons, existing, sheet, today, auto);
   } else {
     if (!topic) {
-      return skipped(topicOverride ? `題材 ${topicOverride} が topics.ts にありません` : "書ける題材が残っていません（lib/blog-generator/topics.ts に題材を足してください）");
+      return skipped(
+        topicOverride
+          ? `題材 ${topicOverride} が、topics.ts にも自動で足した題材にもありません`
+          : "書ける題材が残っていません（題材の補充 /api/cron/daily-post?slot=topics も足せませんでした。lib/blog-generator/auto-topics.ts）",
+      );
     }
     if (existing.some((p) => p.slug === topic.slug)) return skipped(`題材 ${topic.slug} の記事はすでにあります`);
-    job = newJob(topic, existing, sheet, today);
+    job = newJob(topic, existing, sheet, today, auto);
   }
 
   const ctx = { sheet, existing: job.others, factSections: job.factSections };

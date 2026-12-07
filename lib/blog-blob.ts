@@ -10,10 +10,14 @@ import { BlobError, BlobNotFoundError, BlobPreconditionFailedError, del, get, he
  * 置き方（pathname。全サイトで同じ形）
  *   blog/posts/<YYYY-MM-DD>/<slug>.md   … 公開した記事（見直し＝リライトした記事も、その日のフォルダに同じ slug で置く）。
  *                                        content/blog と同じ前付けつきの Markdown（そのまま content/blog に移せる）。上書きしない
- *   blog/runs/<YYYY-MM-DD>/<時刻>-<回>-<結果>[-<題材>].json … 毎回の実行の記録（結果は published・skipped・draft・failed。
- *                                        下書き・失敗は原稿と指摘も）
+ *   blog/runs/<YYYY-MM-DD>/<時刻>-<回>-<結果>[-<題材>].json … 毎回の実行の記録（結果は published・skipped・failed。
+ *                                        基準を満たさなかった題材は、1題材ごとに failed-<題材> の記録に原稿と指摘を残す。
+ *                                        draft は 2026-12-07 までの名前（下書きは作らない。読むときだけ使う）
  *   blog/locks/<YYYY-MM-DD>.json        … その日の実行の鍵（同時に2つ動かさない。終われば消す。15分より古い鍵は止まった実行の残り）
  *   blog/state/resume/<YYYY-MM-DD>.json … 関数の時間の上限で書き直しの途中で止まった記事（次の回が続きから直す。lib/blog-generator/daily.ts）
+ *   blog/state/topics-auto.json         … 自動で足した題材（{ "version": 1, "topics": [...] }。足すだけで消さない。lib/blog-generator/auto-topics.ts）
+ *   blog/locks/topics.json              … 題材の補充の鍵（日の鍵と同じ決まり。終われば消す。15分より古い鍵は止まった実行の残り）
+ *   blog/runs/<YYYY-MM-DD>/<時刻>-topics-<added|skipped|failed>.json … 題材の補充の記録（足した題材・捨てた候補と理由・使った量）
  * 日付はすべて日本時間。
  *
  * 環境変数：BLOB_READ_WRITE_TOKEN（ストアをプロジェクトにつなぐと Vercel が入れる）
@@ -45,6 +49,12 @@ export const isBlobConfigured = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN?
 export const postPath = (date: string, slug: string) => `${POSTS_PREFIX}${date}/${slug}.md`;
 export const lockPath = (date: string) => `${LOCKS_PREFIX}${date}.json`;
 export const resumePath = (date: string) => `${STATE_PREFIX}resume/${date}.json`;
+/** 自動で足した題材の置き場所と、その補充の鍵 */
+export const AUTO_TOPICS_PATH = `${STATE_PREFIX}topics-auto.json`;
+export const TOPICS_LOCK_PATH = `${LOCKS_PREFIX}topics.json`;
+export type TopicsRunStatus = "added" | "skipped" | "failed";
+/** 題材の補充の記録の置き場所 */
+export const topicsRunPath = (date: string, time: string, status: TopicsRunStatus) => `${RUNS_PREFIX}${date}/${time}-topics-${status}.json`;
 export const slugFromPath = (p: string) => p.slice(p.lastIndexOf("/") + 1).replace(/\.md$/, "");
 export const dateFromPath = (p: string) => p.slice(POSTS_PREFIX.length, POSTS_PREFIX.length + 10);
 

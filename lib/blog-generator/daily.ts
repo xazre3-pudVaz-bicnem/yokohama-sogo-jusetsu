@@ -1,10 +1,28 @@
 import { randomUUID } from "node:crypto";
 import { getLocalPosts, mergePosts, parsePost, readBlobPosts, type Post } from "@/lib/blog";
-import { LOCKS_PREFIX, POSTS_PREFIX, RUNS_PREFIX, lockPath, parseRunPath, postPath, resumePath, runPath, slugFromPath, vercelBlobOps, type BlobOps, type RunStatus } from "@/lib/blog-blob";
+import {
+  LOCKS_PREFIX,
+  POSTS_PREFIX,
+  RUNS_PREFIX,
+  TOPICS_LOCK_PATH,
+  lockPath,
+  parseRunPath,
+  postPath,
+  resumePath,
+  runPath,
+  slugFromPath,
+  topicsRunPath,
+  vercelBlobOps,
+  type BlobOps,
+  type RunStatus,
+  type TopicsRunStatus,
+} from "@/lib/blog-blob";
 import { auditPost } from "@/lib/blog-generator/audit";
+import { MAX_TOPIC_CALLS, readAutoTopics, replenishTopics, topicsRecord, TOPICS_THRESHOLD, type TopicsAsk, type TopicsRun } from "@/lib/blog-generator/auto-topics";
 import { loadFactSheet } from "@/lib/blog-generator/facts";
 import {
   generatePost,
+  pickTopic,
   REVIEW_MODEL,
   todayJst,
   toMarkdown,
@@ -15,6 +33,7 @@ import {
   type GenerateResult,
   type ResumeState,
 } from "@/lib/blog-generator/generate";
+import type { Topic } from "@/lib/blog-generator/topics";
 import type { ArticleDraft } from "@/lib/blog-generator/validate";
 import { fullKeywordMap, keywordConflicts } from "@/lib/seo-map";
 
@@ -33,12 +52,28 @@ import { fullKeywordMap, keywordConflicts } from "@/lib/seo-map";
  *   6. 関数の時間の上限（800 秒）… 560 秒を過ぎたら新しく書き始めず、740 秒で API の呼び出しを打ち切る。書き直しの途中なら、続きの状態を
  *      blog/state/resume/<日付>.json に置き、その日の次の回（予備の回）が続きから直す（書く回数は合わせて5回まで）
  *   7. 鍵は、公開・見送り・不合格・失敗のどれでも消す（予備の回がすぐやり直せる）
- *   8. 実行の記録 … blog/runs/<日付>/<時刻>-<回>-<結果>[-<題材>].json（不合格は原稿と指摘も）。app/api/cron/daily-post/route.ts が書く
+ *   8. 実行の記録 … blog/runs/<日付>/<時刻>-<回>-<結果>[-<題材>].json。app/api/cron/daily-post/route.ts が書く
+ *
+ * 公開の方針（2026-12-07 から。依頼者「下書きせずにそのまま反映させて」）
+ *   - 機械の検査・読み直し・公開の前の点検のすべてに通った記事は、そのまま公開する（人の確認を待つ下書きは作らない）。検査は1つも緩めていない
+ *   - 基準を満たさなかった記事は、公開しない・下書きにも残さない。原稿と指摘は、その題材の実行の記録
+ *     （<時刻>-<回>-failed-<題材>.json）にだけ残す。その題材は、その日はもう選ばない（次の日はまた選ばれる）
+ *   - 同じ回の中で、別の題材で書き直す（1回の実行で MAX_TOPIC_ATTEMPTS＝3 題材まで。題材ごとに、いつもの書き直し）。
+ *     新しい題材を始めるのは「経過した時間＋1.3×（いちばん長くかかった題材の時間）＋60秒 ＜ 1回の実行の時間（RUN_BUDGET_MS＝600秒）」のときだけ
+ *   - 朝の回が公開できなければ、予備の回がほかの題材でもう一度試す
+ *   - 書ける題材が1つも無いときは、その場で題材を1回だけ補充して（lib/blog-generator/auto-topics.ts）、続けて書く
  */
 export const LOCK_STALE_MS = 15 * 60 * 1000;
 /** 新しく書き始めてよい時間と、API の呼び出しを打ち切る時間（実行の始まりから。関数の上限は 800 秒） */
 export const SOFT_BUDGET_MS = 560_000;
 export const HARD_BUDGET_MS = 740_000;
+/** 1回の実行の時間（別の題材を試し始めてよいかの判定に使う。関数の上限 800 秒の中で、600 秒まで） */
+export const RUN_BUDGET_MS = 600_000;
+/** 1回の実行で試す題材の数の上限 */
+export const MAX_TOPIC_ATTEMPTS = 3;
+
+/** 日本時間の時刻（HHmmss。実行の記録の名前に使う） */
+export const jstTime = (d: Date) => new Date(d.getTime() + 9 * 3600 * 1000).toISOString().slice(11, 19).replaceAll(":", "");
 
 export type LockResult = { ok: true; ref: string; reused: boolean } | { ok: false; reason: string };
 
@@ -51,7 +86,7 @@ export class BlobPostStore {
   private readonly runId = randomUUID();
   /** ops・localDir は試験用（既定は本物の Vercel Blob と content/blog） */
   constructor(
-    private readonly ops: BlobOps = vercelBlobOps(),
+    readonly ops: BlobOps = vercelBlobOps(),
     private readonly localDir?: string,
   ) {}
 
@@ -83,12 +118,12 @@ export class BlobPostStore {
     return p ? { slug: p.slug, title: p.title, updatedAt: p.updatedAt, source: "git" } : null;
   }
 
-  /** その日に基準を満たさなかった題材・記事（実行の記録の名前。予備の回はこれを選ばない） */
+  /** その日に基準を満たさなかった題材・記事（実行の記録の名前の failed-<題材>。12/7 までの名前 draft-<題材> も読む）。その日の自動の回はこれを選ばない */
   async rejectedToday(today: string): Promise<Set<string>> {
     const out = new Set<string>();
     for (const e of await this.ops.list(`${RUNS_PREFIX}${today}/`)) {
       const r = parseRunPath(e.pathname);
-      if (r?.status === "draft" && r.topicId) out.add(r.topicId);
+      if ((r?.status === "failed" || r?.status === "draft") && r.topicId) out.add(r.topicId);
     }
     return out;
   }
@@ -110,8 +145,17 @@ export class BlobPostStore {
     return lock;
   }
 
-  private async takeLock(today: string): Promise<LockResult> {
-    const p = lockPath(today);
+  /** 題材の補充の鍵（blog/locks/topics.json。日の鍵と同じ決まり） */
+  async acquireTopicsLock(): Promise<LockResult> {
+    return this.takeLockAt(TOPICS_LOCK_PATH, "題材の補充が実行中です");
+  }
+
+  private takeLock(today: string): Promise<LockResult> {
+    return this.takeLockAt(lockPath(today), "今日の自動投稿が実行中です");
+  }
+
+  /** 鍵を「無いときだけ作る」。15分より古い鍵は、止まった実行の残りとして ETag が同じときだけ引き継ぐ */
+  private async takeLockAt(p: string, busy: string): Promise<LockResult> {
     const body = JSON.stringify({ runId: this.runId, startedAt: new Date().toISOString() });
     if ((await this.ops.create(p, body, JSON_TYPE)) === "created") return { ok: true, ref: p, reused: false };
     const held = await this.ops.head(p);
@@ -124,7 +168,7 @@ export class BlobPostStore {
       // 自分が置いた鍵が、送り直しで「すでにある」と返った場合は、自分の鍵
       const raw = await this.ops.read(p, { fresh: true }).catch(() => null);
       if (raw?.includes(this.runId)) return { ok: true, ref: p, reused: false };
-      return { ok: false, reason: "今日の自動投稿が実行中です" };
+      return { ok: false, reason: busy };
     }
     if ((await this.ops.replace(p, body, JSON_TYPE, held.etag)) === "replaced") return { ok: true, ref: p, reused: true };
     return { ok: false, reason: "同じ時刻に別の実行が始まったため、こちらは止めました" };
@@ -171,9 +215,21 @@ export class BlobPostStore {
     if (await this.ops.head(p).catch(() => null)) await this.ops.remove(p).catch((e) => console.warn("[blog] 続きの状態を消せませんでした", e));
   }
 
-  /** 実行の記録を置く（失敗しても本体は止めない） */
-  async record(today: string, time: string, slot: string, status: RunStatus, topicId: string | undefined, body: unknown) {
-    await this.ops.create(runPath(today, time, slot, status, topicId), JSON.stringify(body, null, 2), JSON_TYPE).catch((e) => console.warn("[blog] 実行の記録を残せませんでした", e));
+  /** 実行の記録を置く（失敗しても本体は止めない）。置いた場所を返す（置けなければ undefined） */
+  async record(today: string, time: string, slot: string, status: RunStatus, topicId: string | undefined, body: unknown): Promise<string | undefined> {
+    const p = runPath(today, time, slot, status, topicId);
+    return this.ops
+      .create(p, JSON.stringify(body, null, 2), JSON_TYPE)
+      .then((r) => (r === "created" ? p : undefined))
+      .catch((e) => {
+        console.warn("[blog] 実行の記録を残せませんでした", e);
+        return undefined;
+      });
+  }
+
+  /** 題材の補充の記録を置く（blog/runs/<日付>/<時刻>-topics-<結果>.json） */
+  async recordTopics(today: string, time: string, status: TopicsRunStatus, body: unknown) {
+    await this.ops.create(topicsRunPath(today, time, status), JSON.stringify(body, null, 2), JSON_TYPE).catch((e) => console.warn("[blog] 題材の補充の記録を残せませんでした", e));
   }
 }
 
@@ -189,7 +245,7 @@ export function keywordErrors(posts: Post[]): string[] {
  * 今回の記事を入れた一覧で、サイトと同じ読み方で読めること・公開済みの記事の点検に合格すること・
  * 検索語の取り合いが無いこと・題名と説明文がほかの記事と同じでないことを確かめる
  */
-export function prePublishCheck(draft: ArticleDraft, markdown: string, posts: Post[], today: string): string[] {
+export function prePublishCheck(draft: ArticleDraft, markdown: string, posts: Post[], today: string, autoTopics: readonly Topic[] = []): string[] {
   let post: Post;
   try {
     post = parsePost(markdown, `${draft.slug}.md`);
@@ -203,7 +259,7 @@ export function prePublishCheck(draft: ArticleDraft, markdown: string, posts: Po
   );
   if (!all.some((p) => p.slug === post.slug)) return [`公開日（${post.publishedAt}）が今日（${today}）より後のため、サイトに出ません`];
   const problems: string[] = [];
-  const audit = auditPost(post, all, loadFactSheet());
+  const audit = auditPost(post, all, loadFactSheet(), autoTopics);
   problems.push(...audit.errors.map((e) => `点検（blog:audit と同じ検査）：${e}`));
   problems.push(...keywordErrors(all).map((e) => `検索語の取り合い（seo:audit と同じ検査）：${e}`));
   for (const p of all) {
@@ -214,9 +270,28 @@ export function prePublishCheck(draft: ArticleDraft, markdown: string, posts: Po
   return problems;
 }
 
+/** 基準を満たさなかった（または時間の上限で止めた）題材1つ分の要約（原稿と指摘の全文は、その題材の実行の記録にある） */
+export type AttemptSummary = {
+  /** その回の何番目の題材か */
+  n: number;
+  mode: GenerateMode;
+  slug: string;
+  status: "failed" | "timed-out";
+  title?: string;
+  reason: string;
+  problems?: string[];
+  /** 書いた回数（執筆＋書き直し） */
+  attempts: number;
+  cost: number;
+  seconds: number;
+  /** 原稿と指摘を残した実行の記録 */
+  record?: string;
+};
+
 /** 1回の実行の結果（route.ts が記録と応答に使う） */
 export type DailyResult = {
-  status: "published" | "skipped" | "draft" | "failed" | "dry-run";
+  /** 基準を満たさなかった記事は下書きにしない（failed。原稿と指摘は題材ごとの実行の記録に残す） */
+  status: "published" | "skipped" | "failed" | "dry-run";
   mode?: GenerateMode;
   slug?: string;
   title?: string;
@@ -224,20 +299,23 @@ export type DailyResult = {
   reason?: string;
   problems?: string[];
   attempts?: number;
+  /** この回の費用の合計（試した題材すべてと、題材の補充） */
   cost?: number;
   durationMs: number;
   model: string;
   reviewModel: string;
-  /** API の呼び出しごとの時間と量 */
+  /** API の呼び出しごとの時間と量（最後に試した題材の分） */
   calls?: CallRecord[];
   /** 関数の時間の上限で止めた（resumeSaved なら、その日の次の回が続きから直す） */
   timedOut?: boolean;
   resumeSaved?: boolean;
   /** 前の回の続きから書いた */
   resumed?: boolean;
+  /** 基準を満たさなかった題材（この回で試した順） */
+  tried?: AttemptSummary[];
+  /** この回の中で行った題材の補充（書ける題材が無かったとき） */
+  topics?: { status: TopicsRunStatus; reason: string; added: number; rejected: number; cost: number };
   log?: string[];
-  /** 不合格の日の原稿（Markdown。人が読んで直せるように、記録に残す） */
-  article?: string;
 };
 
 export type DailyOptions = {
@@ -254,18 +332,26 @@ export type DailyOptions = {
   today?: string;
   /** 試験用：API を呼ばずに、この原稿を順に使う */
   fixtures?: ArticleOutput[];
-  /** 試験用：時間の上限（既定 560 秒・740 秒） */
+  /** 試験用：時間の上限（既定 560 秒・740 秒）と、別の題材を試し始めてよい時間（既定 600 秒） */
   softBudgetMs?: number;
   hardBudgetMs?: number;
+  runBudgetMs?: number;
   /** 試験用：generatePost の代わり（時間の上限で止まった回の扱いを、API を呼ばずに確かめる） */
   generate?: typeof generatePost;
+  /** 試験用：人が決めた題材の代わり（既定は topics.ts）と、題材の補充で API の代わりに候補を返す関数 */
+  curatedTopics?: readonly Topic[];
+  topicsAsk?: TopicsAsk;
 };
 
-/** 1回の実行。鍵を取り、書いて検査し、通れば Blob に置く。鍵は必ず消す */
+/**
+ * 1回の実行。鍵を取り、書いて検査し、通れば Blob に置く。鍵は必ず消す。
+ * 自動の回（題材・記事の指定なし）は、基準を満たさなかったら同じ回の中で別の題材を試す（MAX_TOPIC_ATTEMPTS まで）
+ */
 export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult> {
   const started = Date.now();
   const today = opts.today ?? todayJst();
   const store = opts.store ?? new BlobPostStore();
+  const slot = opts.slot ?? "main";
   const done = (r: Omit<DailyResult, "durationMs" | "model" | "reviewModel">): DailyResult => ({ ...r, durationMs: Date.now() - started, model: WRITER_MODEL, reviewModel: REVIEW_MODEL });
 
   if (!opts.fixtures && !process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
@@ -292,68 +378,169 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
     // 自動の回だけ、前の回が時間の上限で止めた続きを使う（題材の指定・試し書きの回は使わない・消さない）
     const auto = !manual && !opts.dryRun;
     const resume = auto ? await store.readResume(today) : null;
-    const avoid = auto && !resume && opts.slot === "backup" ? await store.rejectedToday(today).catch(() => new Set<string>()) : undefined;
+    // 自動の回は、その日に基準を満たさなかった題材を選ばない（朝の回も予備の回も。同じ日に同じ題材を書き直さない）
+    const avoid = auto ? await store.rejectedToday(today).catch(() => new Set<string>()) : new Set<string>();
+    let autoTopics: Topic[] = await readAutoTopics(store.ops);
+    const notes: string[] = [];
+    let extraCost = 0;
 
-    const result: GenerateResult = await (opts.generate ?? generatePost)({
-      posts: existing,
-      today,
-      dryRun: Boolean(opts.dryRun),
-      topic: opts.topic,
-      refresh: opts.refresh,
-      mode: opts.mode,
-      force: forced,
-      fixtures: opts.fixtures,
-      resume: resume ?? undefined,
-      avoid,
-      deadline: started + (opts.hardBudgetMs ?? HARD_BUDGET_MS),
-      softDeadline: started + (opts.softBudgetMs ?? SOFT_BUDGET_MS),
-      gate: (draft, markdown) => prePublishCheck(draft, markdown, existing, today),
-      store: { save: (draft, markdown) => store.save(markdown, draft.slug, today, forced) },
-    });
-
-    const resumed = resume ? true : undefined;
-    // 続きの状態の片付け：時間で止めた回は置き直し、それ以外（公開・不合格・見送り）は消す
-    let resumeSaved: boolean | undefined;
-    if (auto) {
-      if (result.status === "rejected" && result.timedOut && result.resume) {
-        resumeSaved = await store
-          .writeResume(result.resume)
-          .then(() => true)
-          .catch((e) => {
-            console.error("[blog] 続きの状態を置けませんでした", e);
-            return false;
-          });
-      } else if (resume || (result.status === "rejected" && result.timedOut)) {
-        await store.clearResume(today);
-      }
+    // 書ける題材が1つも無ければ、その場で1回だけ補充してから書く（題材の補充の回を待たない）
+    let topicsRun: DailyResult["topics"];
+    if (auto && !resume && !pickTopic(existing, undefined, avoid, autoTopics, opts.curatedTopics)) {
+      const r: TopicsRun = await replenishTopics({
+        store,
+        posts: existing,
+        today,
+        trigger: "post-run",
+        maxCalls: 1,
+        threshold: TOPICS_THRESHOLD,
+        ask: opts.topicsAsk,
+        deadline: started + (opts.hardBudgetMs ?? HARD_BUDGET_MS),
+        curated: opts.curatedTopics,
+        avoid,
+      });
+      await store.recordTopics(today, jstTime(new Date()), r.status, { at: new Date().toISOString(), slot, ...topicsRecord(r) });
+      autoTopics = r.topics;
+      extraCost += r.cost;
+      topicsRun = { status: r.status, reason: r.reason, added: r.accepted.length, rejected: r.rejected.length, cost: r.cost };
+      notes.push(`書ける題材が残っていなかったため、その場で題材を補充しました（${r.status}・足した題材 ${r.accepted.length} 件）：${r.reason}`);
     }
 
-    const common = { log: result.log, resumed };
+    const runBudget = opts.runBudgetMs ?? RUN_BUDGET_MS;
+    const maxTopics = auto ? MAX_TOPIC_ATTEMPTS : 1;
+    const tried: AttemptSummary[] = [];
+    let longest = 0;
+    let result: GenerateResult | undefined;
+    let resumeSaved: boolean | undefined;
+    let resumed: boolean | undefined;
+
+    for (let n = 1; n <= maxTopics; n++) {
+      if (n > 1) {
+        const elapsed = Date.now() - started;
+        if (!(elapsed + 1.3 * longest + 60_000 < runBudget)) {
+          notes.push(
+            `別の題材は試しません（経過 ${Math.round(elapsed / 1000)} 秒＋最長の題材 ${Math.round(longest / 1000)} 秒×1.3＋60 秒が、1回の実行の時間 ${Math.round(runBudget / 1000)} 秒を超えるため）`,
+          );
+          break;
+        }
+        notes.push(`${n}つ目の題材を試します（ここまでに基準を満たさなかった題材：${tried.map((t) => t.slug).join("、")}）`);
+      }
+      const useResume = n === 1 && resume ? resume : undefined;
+      const t0 = Date.now();
+      result = await (opts.generate ?? generatePost)({
+        posts: existing,
+        today,
+        dryRun: Boolean(opts.dryRun),
+        topic: opts.topic,
+        refresh: opts.refresh,
+        mode: opts.mode,
+        force: forced,
+        fixtures: opts.fixtures,
+        resume: useResume,
+        avoid,
+        autoTopics,
+        curatedTopics: opts.curatedTopics,
+        deadline: started + (opts.hardBudgetMs ?? HARD_BUDGET_MS),
+        softDeadline: started + (opts.softBudgetMs ?? SOFT_BUDGET_MS),
+        gate: (draft, markdown) => prePublishCheck(draft, markdown, existing, today, autoTopics),
+        store: { save: (draft, markdown) => store.save(markdown, draft.slug, today, forced) },
+      });
+      const ms = Date.now() - t0;
+      longest = Math.max(longest, ms);
+      if (useResume) resumed = true;
+
+      // 続きの状態の片付け：時間で止めた回は置き直し、それ以外（公開・不合格・見送り）は消す
+      if (auto) {
+        if (result.status === "rejected" && result.timedOut && result.resume) {
+          resumeSaved = await store
+            .writeResume(result.resume)
+            .then(() => true)
+            .catch((e) => {
+              console.error("[blog] 続きの状態を置けませんでした", e);
+              return false;
+            });
+        } else if (useResume || (result.status === "rejected" && result.timedOut)) {
+          await store.clearResume(today);
+        }
+      }
+      if (result.status !== "rejected") break;
+
+      // 基準を満たさなかった（または時間の上限で止めた）題材。公開しない・下書きにも残さない。
+      // 原稿と指摘は、その題材の実行の記録にだけ残す（その日の自動の回は、この題材をもう選ばない）
+      const summary: AttemptSummary = {
+        n,
+        mode: result.mode,
+        slug: result.slug,
+        status: result.timedOut ? "timed-out" : "failed",
+        title: result.lastDraft?.title,
+        reason: result.reason,
+        problems: result.problems?.slice(0, 20),
+        attempts: result.attempts,
+        cost: result.cost,
+        seconds: Math.round(ms / 1000),
+      };
+      if (!opts.dryRun) {
+        const at = new Date();
+        summary.record = await store.record(today, jstTime(at), slot, "failed", result.slug, {
+          at: at.toISOString(),
+          slot,
+          kind: "attempt",
+          ...summary,
+          timedOut: result.timedOut,
+          resumeSaved: result.timedOut ? resumeSaved : undefined,
+          model: WRITER_MODEL,
+          reviewModel: REVIEW_MODEL,
+          calls: result.calls,
+          log: result.log,
+          article: result.lastDraft ? toMarkdown(result.lastDraft) : undefined,
+        });
+      }
+      tried.push(summary);
+      avoid.add(result.slug);
+      // 時間の上限で止めた：続きは次の回（予備の回）が直す
+      if (result.timedOut) break;
+    }
+    if (!result) throw new Error("記事を書く処理を1回も行いませんでした");
+
+    const triedCost = tried.reduce((sum, t) => sum + t.cost, 0);
+    const log = [...notes, ...result.log];
+    const common = { log, resumed, tried: tried.length ? tried : undefined, topics: topicsRun };
     switch (result.status) {
       case "published":
-        return done({ status: "published", mode: result.mode, slug: result.draft.slug, title: result.draft.title, location: result.file, attempts: result.attempts, cost: result.cost, calls: result.calls, ...common });
+        return done({
+          status: "published",
+          mode: result.mode,
+          slug: result.draft.slug,
+          title: result.draft.title,
+          location: result.file,
+          attempts: result.attempts,
+          cost: result.cost + triedCost + extraCost,
+          calls: result.calls,
+          ...common,
+        });
       case "dry-run":
-        return done({ status: "dry-run", mode: result.mode, slug: result.draft.slug, title: result.draft.title, attempts: result.attempts, cost: result.cost, calls: result.calls, ...common });
+        return done({ status: "dry-run", mode: result.mode, slug: result.draft.slug, title: result.draft.title, attempts: result.attempts, cost: result.cost + triedCost + extraCost, calls: result.calls, ...common });
       case "skipped":
         // 今日の分が公開済みなら正常。題材切れなど「書くものが無い」は、人の対応が要るので失敗にする（GitHub Actions でも失敗にしていた）
-        return done({ status: result.alreadyPosted ? "skipped" : "failed", reason: result.reason, ...common });
+        return done({ status: result.alreadyPosted ? "skipped" : "failed", reason: result.reason, cost: triedCost + extraCost || undefined, ...common });
       default: {
-        // rejected（基準を満たさなかった・時間の上限で止めた）。default にしているのは、try／finally の中の switch の網羅を tsc が読み切れないため
-        // 時間の上限で、続きに使える原稿がまだ無いうちに止めた回は失敗（次の回が、はじめから書く）
-        const noDraftYet = result.timedOut && !result.resume;
+        // rejected（試した題材がすべて基準を満たさなかった・時間の上限で止めた）。公開しない・下書きにも残さない。
+        // default にしているのは、try／finally の中の switch の網羅を tsc が読み切れないため
+        const reason = result.timedOut
+          ? `${result.reason}${resumeSaved ? "" : "（続きの状態を置けなかったため、次の回は別の題材から書きます）"}`
+          : `${tried.length}つの題材を試しましたが、どれも基準を満たさなかったため、この回は公開しません（下書きは作りません。原稿と指摘は、題材ごとの実行の記録に残しました）`;
         return done({
-          status: noDraftYet ? "failed" : "draft",
+          status: "failed",
           mode: result.mode,
           slug: result.slug,
           title: result.lastDraft?.title,
-          reason: result.reason,
+          reason,
           problems: result.problems,
           attempts: result.attempts,
-          cost: result.cost,
+          cost: triedCost + extraCost,
           calls: result.calls,
           timedOut: result.timedOut,
           resumeSaved,
-          article: result.lastDraft ? toMarkdown(result.lastDraft) : undefined,
           ...common,
         });
       }
@@ -363,4 +550,26 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
   } finally {
     if (ref) await store.release(ref);
   }
+}
+
+/**
+ * 題材の補充の回（Vercel Cron：/api/cron/daily-post?slot=topics。毎日 3:50）。
+ * 使える題材が TOPICS_THRESHOLD 件未満なら補充する（API は MAX_TOPIC_CALLS 回まで）。それ以上なら API を呼ばずに見送る
+ */
+export async function runTopicsSlot(opts: { store?: BlobPostStore; today?: string; ask?: TopicsAsk; curatedTopics?: readonly Topic[]; hardBudgetMs?: number } = {}): Promise<TopicsRun> {
+  const started = Date.now();
+  const today = opts.today ?? todayJst();
+  const store = opts.store ?? new BlobPostStore();
+  const posts = await store.allPosts(today);
+  return replenishTopics({
+    store,
+    posts,
+    today,
+    trigger: "cron",
+    maxCalls: MAX_TOPIC_CALLS,
+    threshold: TOPICS_THRESHOLD,
+    ask: opts.ask,
+    curated: opts.curatedTopics,
+    deadline: started + (opts.hardBudgetMs ?? HARD_BUDGET_MS),
+  });
 }

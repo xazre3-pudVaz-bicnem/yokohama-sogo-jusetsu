@@ -162,7 +162,7 @@ console.log("5. 題材");
   }
   const remaining = topics.filter((t) => !existing.some((e) => e.slug === t.slug) && !isHandedOverTopic(t.cluster, t.keyword)).length;
   console.log(`      残りの題材：${remaining} 件／次に書く題材：${first?.slug ?? "なし"}`);
-  if (remaining < 7) console.log(`${process.env.GITHUB_ACTIONS ? "::warning::" : "      ※ "}残りの題材が ${remaining} 件です。lib/blog-generator/backlog.ts の候補から、書けるものを topics.ts に上げてください（尽きると毎日の投稿が止まり、失敗の通知が届きます）`);
+  if (remaining < 7) console.log(`      ※ topics.ts の残りの題材が ${remaining} 件です。尽きたあとは、自動で足した題材（Vercel Blob の blog/state/topics-auto.json。毎日の題材の補充の回 /api/cron/daily-post?slot=topics が、使える題材が 30 件を切ると足す）で書き続けます。よい候補は backlog.ts から topics.ts に上げてもかまいません`);
 }
 
 console.log("6. 見直し（リライト）");
