@@ -39,7 +39,9 @@ export type FactSheet = {
 };
 
 export function loadFactSheet(file: string = FACTS_PATH): FactSheet {
-  const raw = fs.readFileSync(file, "utf8");
+  // 既定の事実シートは、パスを書き下して読む（ビルドの解析がこのファイルだけを関数に同梱できるように。変数のパスだと「プロジェクト全体を同梱」になる）
+  const raw =
+    file === FACTS_PATH ? fs.readFileSync(path.join(process.cwd(), "docs", "VERIFIED_FACTS.md"), "utf8") : fs.readFileSync(/*turbopackIgnore: true*/ file, "utf8");
   const sections: FactSection[] = [];
   for (const chunk of raw.split(/^## /m).slice(1)) {
     const [head, ...rest] = chunk.split(/\r?\n/);

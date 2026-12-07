@@ -132,7 +132,10 @@ let cache: Post[] | null = null;
 export function getLocalPosts(dir: string = BLOG_DIR): Post[] {
   const own = dir === BLOG_DIR;
   if (own && cache && process.env.NODE_ENV === "production") return cache;
-  if (!fs.existsSync(dir)) {
+  // 本番のフォルダは、パスを書き下して読む（ビルドの解析が content/blog だけを関数に同梱できるように。
+  // 変数のパスだと「プロジェクト全体を同梱」になる）。試験のフォルダ（dir を渡したとき）は解析の対象から外す
+  const exists = own ? fs.existsSync(path.join(process.cwd(), "content", "blog")) : fs.existsSync(/*turbopackIgnore: true*/ dir);
+  if (!exists) {
     // 本番の描き直し（ISR）・Cron でフォルダが見つからないのは、記事のファイルの同梱の失敗（next.config.ts の outputFileTracingIncludes）。
     // 空の一覧で描き直すと記事が黙って消えるので、例外にして前のページを出しつづけてもらう
     if (own && process.env.VERCEL && process.env.NEXT_PHASE !== "phase-production-build") {
@@ -140,8 +143,11 @@ export function getLocalPosts(dir: string = BLOG_DIR): Post[] {
     }
     return [];
   }
-  const files = fs.readdirSync(dir).filter((f) => f.endsWith(".md") && !f.startsWith("_"));
-  const posts = files.map((file) => parsePost(fs.readFileSync(path.join(dir, file), "utf8"), file));
+  const names = own ? fs.readdirSync(path.join(process.cwd(), "content", "blog")) : fs.readdirSync(/*turbopackIgnore: true*/ dir);
+  const files = names.filter((f) => f.endsWith(".md") && !f.startsWith("_"));
+  const read = (file: string) =>
+    own ? fs.readFileSync(path.join(process.cwd(), "content", "blog", file), "utf8") : fs.readFileSync(/*turbopackIgnore: true*/ path.join(dir, file), "utf8");
+  const posts = files.map((file) => parsePost(read(file), file));
   posts.sort(byNewest);
   const today = todayJst();
   const out = posts.filter((p) => p.publishedAt <= today);
