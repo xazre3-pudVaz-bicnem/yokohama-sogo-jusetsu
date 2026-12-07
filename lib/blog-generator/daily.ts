@@ -24,6 +24,7 @@ import { loadFactSheet } from "@/lib/blog-generator/facts";
 import {
   generatePost,
   pickTopic,
+  seasonDeferredTopics,
   REVIEW_MODEL,
   todayJst,
   toMarkdown,
@@ -316,6 +317,8 @@ export type DailyResult = {
   /** 基準を満たさなかった題材（この回で試した順） */
   tried?: AttemptSummary[];
   /** この回の中で行った題材の補充（書ける題材が無かったとき） */
+  /** 今日は季節が合わず見送った題材（使わないことにはしていない。季節が来たら選ぶ） */
+  seasonDeferred?: { count: number; titles: string[] };
   topics?: { status: TopicsRunStatus; reason: string; added: number; rejected: number; cost: number; modelFallback?: ModelFallback };
   /** 新しいモデル（書く Sonnet 5.5・題材の Haiku 5.5）が依頼を受け付けず、前のモデル（Opus 5.5）でやり直した最初の記録 */
   modelFallback?: ModelFallback;
@@ -394,7 +397,7 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
 
     // 書ける題材が1つも無ければ、その場で1回だけ補充してから書く（題材の補充の回を待たない）
     let topicsRun: DailyResult["topics"];
-    if (auto && !resume && !pickTopic(existing, undefined, avoid, autoTopics, opts.curatedTopics)) {
+    if (auto && !resume && !pickTopic(existing, undefined, avoid, autoTopics, opts.curatedTopics, today)) {
       const r: TopicsRun = await replenishTopics({
         store,
         posts: existing,
@@ -519,7 +522,9 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
 
     const triedCost = tried.reduce((sum, t) => sum + t.cost, 0);
     const log = [...notes, ...result.log];
-    const common = { log, resumed, tried: tried.length ? tried : undefined, topics: topicsRun, modelFallback };
+    const deferred = seasonDeferredTopics(existing, { avoid, auto: autoTopics, curated: opts.curatedTopics, today });
+    const seasonDeferred = { count: deferred.length, titles: deferred.slice(0, 5).map((t) => `${t.title}（${t.words.join("・")}：${t.months.join("・")}月）`) };
+    const common = { log, resumed, tried: tried.length ? tried : undefined, topics: topicsRun, modelFallback, seasonDeferred };
     switch (result.status) {
       case "published":
         return done({

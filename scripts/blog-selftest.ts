@@ -18,7 +18,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { getLocalPosts } from "@/lib/blog";
 import { loadFactSheet, numericTokens, unknownNumericTokens } from "@/lib/blog-generator/facts";
-import { ArticleSchema, bodyChanged, dayFraction, decideMode, pickRefreshTarget, pickTopic, refreshReasons, toDraft, toMarkdown, toRefreshedDraft } from "@/lib/blog-generator/generate";
+import { availableTopics, seasonDeferredTopics, ArticleSchema, bodyChanged, dayFraction, decideMode, pickRefreshTarget, pickTopic, refreshReasons, toDraft, toMarkdown, toRefreshedDraft } from "@/lib/blog-generator/generate";
+import * as AT from "@/lib/blog-generator/auto-topics";
 import { diceBigram, shingleOverlap } from "@/lib/blog-generator/similarity";
 import { getTopic, topics } from "@/lib/blog-generator/topics";
 import { backlog } from "@/lib/blog-generator/backlog";
@@ -282,6 +283,36 @@ console.log("10. エアコン専門サイトとの分担");
   check(`公開済みのエアコンの記事（${airconPosts.length} 本）には、専門サイトのくわしいページの案内が付く`, airconPosts.length > 0 && airconPosts.every((p) => airconLinkForPost(p) !== null));
   const others = existing.filter((p) => airconLinkForPost(p) === null);
   check("エアコンの話でない記事には、エアコン専門サイトの案内を付けない", others.every((p) => specialtySiteForTopic(p.category, p.keywords[0] ?? "") !== "aircon"), others.length + " 本");
+}
+
+// ---- 季節の見張り（round 4）：季節の合わない題材は、その日は選ばない・数えない・作らない ----
+{
+  type T = (typeof topics)[number];
+  const mk = (slug: string, keyword: string, titleHint: string, createdAt: string) => ({ ...topics[0], cluster: "housing-equipment", slug, keyword, titleHint, intent: slug + "-intent-" + titleHint, createdAt, source: "auto" } as unknown as T);
+  const summer = mk("season-test-summer", "窓 遮熱 対策", "夏の日差しを防ぐ窓まわりの対策", "2026-01-01");
+  const plain = mk("season-test-plain", "蛇口 交換 手順", "蛇口の交換前に確かめること", "2026-01-02");
+  const winter = mk("season-test-winter", "窓 断熱 結露", "冬の結露を減らす窓まわりの工夫", "2026-01-03");
+  const pool = [summer, plain, winter];
+  const noPosts: typeof existing = [];
+  const dec = "2026-12-07";
+  const jul = "2026-07-10";
+  const pickDec = availableTopics(noPosts, { auto: pool, curated: [], today: dec }).map((t) => t.slug);
+  check("12月：夏の題材を飛ばして、次の題材を選ぶ（古い順は保つ）", pickDec.join() === "season-test-plain,season-test-winter", pickDec.join());
+  check("見送った題材は消えない：7月には、古い順の先頭で選ばれる", availableTopics(noPosts, { auto: pool, curated: [], today: jul })[0]?.slug === "season-test-summer");
+  check("見送った題材は記録に出る（seasonDeferred）が、題材の一覧からは消えていない", seasonDeferredTopics(noPosts, { auto: pool, curated: [], today: dec }).map((d) => d.slug).join() === "season-test-summer" && availableTopics(noPosts, { auto: pool, curated: [], today: dec, includeOffSeason: true }).length === 3);
+  check("今日の日付を渡さない呼び出し（試験・点検）は、これまでどおり季節を見ない", availableTopics(noPosts, { auto: pool, curated: [] }).length === 3);
+  check("補充の数え方：12月の使える題材は 3 件でなく 2 件", availableTopics(noPosts, { auto: pool, curated: [], today: dec }).length === 2);
+  check("指定した題材（TOPIC の指定）は季節に関わらず選べる", pickTopic(noPosts, "season-test-summer", undefined, pool, [], dec)?.slug === "season-test-summer");
+  const ctx = { sheet, titleLimit: 0.5, allowedSections: AT.allowedFactSections(sheet), now: "2026-12-07T00:00:00.000Z", today: dec, window: { from: 30, to: 75 } };
+  const cand = (titleHint: string, keyword: string) => ({ slug: "season-test-candidate", cluster: "housing-equipment", keyword, intent: "窓まわりの対策を知りたい", searchIntent: "know", titleHint, angle: ["a", "b", "c"], services: ["other"], areas: [], works: [], facts: [], factsUsed: ["x"] });
+  const bad = AT.checkCandidate(cand("夏の日差しを防ぐ窓まわりの対策のしかた", "窓 遮熱 対策"), ctx, AT.buildPool(noPosts, []));
+  check("生成：記事になる時期（1月〜2月ごろ）に合わない夏の候補は理由つきで落とす", bad.problems.some((x) => /^季節が合いません（.*：.*月。この題材は[0-9]+月〜[0-9]+月ごろに記事になります）/.test(x)), bad.problems.join(" / "));
+  const ok = AT.checkCandidate(cand("冬の結露を減らす窓まわりの工夫と手入れ", "窓 断熱 結露"), ctx, AT.buildPool(noPosts, []));
+  check("生成：時期に合う冬の候補・季節に触れない候補は季節で落とさない", !ok.problems.some((x) => x.startsWith("季節が合いません")) && !AT.checkCandidate(cand("蛇口の交換前に確かめることを整理する", "蛇口 交換 手順"), ctx, AT.buildPool(noPosts, [])).problems.some((x) => x.startsWith("季節が合いません")));
+  const usr = AT.topicsUser({ posts: [], auto: [], curated: [], today: dec, count: 20, allowedSections: [], recentFailed: [], rejectedBefore: [], window: { from: 30, to: 75 } });
+  const sys = AT.topicsSystem(sheet, 20, 0.5).map((b) => (b as { text: string }).text).join(" ");
+  check("プロンプト：今日の日付に合う季節の一文がある", usr.includes("月ごろに記事になります") && usr.includes("季節に触れない"));
+  check("プロンプト：「季節や年に縛られず」「季節は参考」の言い方が残っていない", !sys.includes("季節や年に縛られず") && !usr.includes("季節は参考") && !/寒暖差|梅雨の湿気|夏の日差し|冬の乾燥/.test(sys + usr));
 }
 
 console.log(failed ? `\n${failed} 件の確認に失敗しました` : "\nすべての確認に合格しました");

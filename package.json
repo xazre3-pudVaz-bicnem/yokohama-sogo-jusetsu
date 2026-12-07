@@ -15,6 +15,7 @@
     "blog:dry-run": "cross-env DRY_RUN=1 tsx scripts/generate-blog-post.ts",
     "blog:audit": "tsx scripts/blog-audit.ts",
     "blog:selftest": "tsx scripts/blog-selftest.ts",
+    "blog:season-test": "node --test scripts/season-guard.test.ts",
     "blog:e2e-blob": "tsx scripts/blog-e2e-blob.ts"
   },
   "dependencies": {

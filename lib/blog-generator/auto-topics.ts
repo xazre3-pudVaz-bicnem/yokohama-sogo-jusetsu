@@ -10,7 +10,8 @@ import { AUTO_TOPICS_PATH, RUNS_PREFIX, parseRunPath, type BlobOps, type TopicsR
 import { blogClusters, getCluster } from "@/lib/blog-clusters";
 import { backlog } from "@/lib/blog-generator/backlog";
 import { BASE_SECTIONS, loadFactSheet, sectionsFor, unknownNumericTokens, type FactSheet } from "@/lib/blog-generator/facts";
-import { availableTopics, PREVIOUS_MODEL, Session, StopError, TOPICS_MODEL, type CallRecord, type ModelFallback } from "@/lib/blog-generator/generate";
+import { availableTopics, topicSeason, PREVIOUS_MODEL, Session, StopError, TOPICS_MODEL, type CallRecord, type ModelFallback } from "@/lib/blog-generator/generate";
+import { fitsUseWindow, seasonPromptLine, windowMonths } from "@/lib/blog-generator/season-guard";
 import { diceBigram } from "@/lib/blog-generator/similarity";
 import { topics as curatedTopics, type Topic } from "@/lib/blog-generator/topics";
 import { BANNED } from "@/lib/blog-generator/validate";
@@ -254,7 +255,7 @@ export function allowedFactSections(sheet: FactSheet): string[] {
 /** 抜き出しの照らし合わせ用（行頭の「- 」と空白を除く） */
 const squash = (t: string) => t.replace(/^[ \t　]*[-・*][ \t　]*/gm, "").replace(/[\s　]+/g, "");
 
-export type CheckContext = { sheet: FactSheet; titleLimit: number; allowedSections: string[]; now: string };
+export type CheckContext = { sheet: FactSheet; titleLimit: number; allowedSections: string[]; now: string; today?: string; window?: { from: number; to: number } };
 
 /** 候補を1つ検査する。合格なら題材（topic）、不合格なら理由（problems） */
 export function checkCandidate(raw: unknown, ctx: CheckContext, pool: TopicPool): { topic?: AutoTopic; problems: string[] } {
@@ -277,6 +278,15 @@ export function checkCandidate(raw: unknown, ctx: CheckContext, pool: TopicPool)
   if (cluster && isHandedOverTopic(cluster.id, keyword)) p.push(`専門サイトが書く題材です（給湯器・エアコン・太陽光と蓄電池の一般的な話。data/specialty.ts）：${cluster.id}／${keyword}`);
   const owner = pool.keywords.get(normalizeKeyword(keyword));
   if (owner) p.push(`主キーワード「${keyword}」は、${owner} が担当しています（1検索意図＝1URL）`);
+
+  // 季節：記事になりそうな時期に合わない季節の題材は落とす（季節に触れない題材はいつでも通る）
+  if (ctx.today) {
+    const se = topicSeason({ keyword, titleHint: c.titleHint });
+    if (!fitsUseWindow(se.months, ctx.today, ctx.window)) {
+      const ms = windowMonths(ctx.today, ctx.window);
+      p.push(`季節が合いません（${se.words.join("・")}：${se.months.join("・")}月。この題材は${ms[0]}月〜${ms[ms.length - 1]}月ごろに記事になります）`);
+    }
+  }
 
   const intent = c.intent.trim();
   if (intent.length < 6 || intent.length > 60) p.push(`検索意図は 6〜60 字にします（${intent.length}字）`);
@@ -371,13 +381,13 @@ export function checkCandidate(raw: unknown, ctx: CheckContext, pool: TopicPool)
 /* ------------------------------------------------------------------ */
 const SEASONS = ["冬", "冬", "春", "春", "春", "夏", "夏", "夏", "秋", "秋", "秋", "冬"];
 
-function topicsSystem(sheet: FactSheet, count: number, limit: number): Anthropic.TextBlockParam[] {
+export function topicsSystem(sheet: FactSheet, count: number, limit: number): Anthropic.TextBlockParam[] {
   const rules = `あなたは、${siteConfig.name}（神奈川県横浜市戸塚区を中心に、住宅設備の工事・リフォームを行う会社）の公式サイトで、コラムを担当する編集者です。これから書くコラムの「題材」の候補を考えます。記事は別の担当が、下の「事実シート」にある事実だけを使って書きます。
 
 ## 題材の決まり（このサイトの記事の決まりと同じ）
 - 1題材＝1検索意図＝1主キーワード。自宅の設備や外まわりのことで困っている、または工事を考え始めた一般の方が、検索で持ってくる1つの具体的な疑問に答える題材にする。
 - 「検索語の担当」「すでにある記事」「すでにある題材」「書く予定の候補」の一覧と、同じ疑問・同じ検索語・言い換えただけの題名を作らない（同じ検索語を2つのページで取り合わない）。サービスや地域の固定ページが答えている疑問も題材にしない。
-- 季節や年に縛られず、毎年読まれる題材にする。価格・費用の金額や相場、日付、キャンペーン・セール・値引き、イベント、新製品、補助金・助成金などの制度（年度で変わる）は題材にしない。「何によって費用が変わるか」は題材にしてよい。
+- 年に縛られず、毎年読まれる題材にする（季節に触れる題材は、下の「今日」に書いた時期に合うものだけ）。価格・費用の金額や相場、日付、キャンペーン・セール・値引き、イベント、新製品、補助金・助成金などの制度（年度で変わる）は題材にしない。「何によって費用が変わるか」は題材にしてよい。
 - 題材の指示（keyword・intent・titleHint・angle）に数字を書かない。
 - angle は、事実シートの節に書いてあること、または数値を伴わない広く知られた仕組みの説明だけにする。事実シートに無い性能・寿命・効果・費用・法律の条件を前提にしない。
 - 会社について前提にしてよいのは、事実シートの「会社」「施工事例」の節にあることだけ（施工の件数・創業年・保証の年数・資格・料金・対応の速さ・順位・お客様の声は書けない）。施工事例は、題材に直接関係するときだけ works に入れる。
@@ -401,7 +411,7 @@ function topicsSystem(sheet: FactSheet, count: number, limit: number): Anthropic
   ];
 }
 
-function topicsUser(input: {
+export function topicsUser(input: {
   posts: Post[];
   auto: readonly Topic[];
   curated: readonly Topic[];
@@ -409,6 +419,8 @@ function topicsUser(input: {
   count: number;
   allowedSections: string[];
   recentFailed: string[];
+  /** 今日作る題材が記事になりそうな日数の範囲（使える題材の数 × 1日1本） */
+  window?: { from: number; to: number };
   rejectedBefore: { keyword?: string; titleHint?: string; problems: string[] }[];
 }): string {
   const { posts, auto, curated, today } = input;
@@ -422,7 +434,7 @@ function topicsUser(input: {
   });
   return [
     `## 今日（日本時間）`,
-    `${today}（${SEASONS[month - 1]}）。季節は参考。題材は季節に縛られないものにする。`,
+    `${today}（${SEASONS[month - 1]}）。${seasonPromptLine(today, input.window)}`,
     ``,
     `## カテゴリ（id … 名前 … 親ページ）`,
     ...blogClusters.map((c) => `- ${c.id} … ${c.name} … ${c.pillar.href}（${c.pillar.label}）${clusterNote(c.id)}`),
@@ -550,7 +562,7 @@ export async function replenishTopics(opts: {
     console.log(line);
   };
   let auto = await readAutoTopics(opts.store.ops);
-  const countNow = () => availableTopics(opts.posts, { auto, curated, avoid: opts.avoid }).length;
+  const countNow = () => availableTopics(opts.posts, { auto, curated, avoid: opts.avoid, today: opts.today }).length;
   const before = countNow();
   const accepted: AutoTopic[] = [];
   const rejected: TopicsRun["rejected"] = [];
@@ -594,7 +606,7 @@ export async function replenishTopics(opts: {
 
     const sheet = loadFactSheet();
     limits = titleLimit(opts.posts.map((p) => p.title));
-    const ctx: CheckContext = { sheet, titleLimit: limits.limit, allowedSections: allowedFactSections(sheet), now: new Date().toISOString() };
+    const ctx: CheckContext = { sheet, titleLimit: limits.limit, allowedSections: allowedFactSections(sheet), now: new Date().toISOString(), today: opts.today, window: { from: before, to: before + 45 } };
     const pool = buildPool(opts.posts, auto, curated);
     const recentFailed = await recentFailedTopics(opts.store.ops, opts.today).catch(() => []);
     note(`題材の補充：使える題材 ${before} 件（${threshold} 件未満）。題名の近さのしきい値 ${limits.limit}（公開済みの記事 ${limits.titles} 本の題名どうしの最大 ${limits.maxPair}＋${TITLE_MARGIN}、上限 ${TITLE_CAP}）`);
@@ -640,7 +652,7 @@ export async function replenishTopics(opts: {
         try {
           raw = await ask({
             system: topicsSystem(sheet, count, limits.limit),
-            user: topicsUser({ posts: opts.posts, auto, curated, today: opts.today, count, allowedSections: ctx.allowedSections, recentFailed, rejectedBefore: rejected }),
+            user: topicsUser({ posts: opts.posts, auto, curated, today: opts.today, count, allowedSections: ctx.allowedSections, recentFailed, window: ctx.window, rejectedBefore: rejected }),
             call,
             count,
             retry,

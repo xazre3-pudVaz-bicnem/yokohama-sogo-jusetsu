@@ -1,3 +1,5 @@
+import { inSeason, seasonOf, type SeasonInfo } from "@/lib/blog-generator/season-guard";
+import { SITE_NEUTRAL_WORDS } from "@/lib/blog-generator/season-config";
 import fs from "node:fs";
 import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
@@ -183,7 +185,7 @@ type TopicPost = Pick<Post, "slug" | "intent" | "category" | "keywords">;
  * 自動の題材は、さらに、公開済みの記事の副キーワードと同じ主キーワードのものも選ばない（足したあとに記事が増えて、重なった場合）。
  * curated は試験用（既定は topics.ts の題材）
  */
-export function availableTopics(existing: TopicPost[], opts: { avoid?: ReadonlySet<string>; auto?: readonly Topic[]; curated?: readonly Topic[] } = {}): Topic[] {
+export function availableTopics(existing: TopicPost[], opts: { avoid?: ReadonlySet<string>; auto?: readonly Topic[]; curated?: readonly Topic[]; today?: string; includeOffSeason?: boolean } = {}): Topic[] {
   const curatedList = opts.curated ?? topics;
   const count = new Map<string, number>();
   for (const p of existing) count.set(p.category, (count.get(p.category) ?? 0) + 1);
@@ -198,7 +200,9 @@ export function availableTopics(existing: TopicPost[], opts: { avoid?: ReadonlyS
     !isHandedOverTopic(t.cluster, t.keyword) &&
     !taken.has(normalizeKeyword(t.keyword)) &&
     !fixed.has(normalizeKeyword(t.keyword)) &&
-    !existing.some((e) => diceBigram(e.intent, t.intent) >= 0.78);
+    !existing.some((e) => diceBigram(e.intent, t.intent) >= 0.78) &&
+    // 季節の合わない題材は、その日は選ばない（使わないことにはしない。季節が来たら、古い順の位置のまま選ばれる）。today を渡さない呼び出しは判定しない
+    (opts.includeOffSeason || !opts.today || topicInSeason(t, opts.today));
   const curated = curatedList.map((t, index) => ({ t, index })).filter(({ t }) => open(t));
   curated.sort(
     (a, b) => PRIORITY_ORDER[a.t.priority] - PRIORITY_ORDER[b.t.priority] || (count.get(a.t.cluster) ?? 0) - (count.get(b.t.cluster) ?? 0) || a.index - b.index,
@@ -213,15 +217,27 @@ export function availableTopics(existing: TopicPost[], opts: { avoid?: ReadonlyS
   return [...curated.map((x) => x.t), ...auto.map((x) => x.t)];
 }
 
+/** 題材の季節（題名の方向＋主キーワード。長い説明は読まない）。この会社は季節の営業ではないので、季節の言葉は足さない（地名などの除外だけ） */
+export function topicSeason(t: Pick<Topic, "keyword" | "titleHint">): SeasonInfo {
+  return seasonOf(`${t.titleHint} ${t.keyword}`, { extraNeutral: SITE_NEUTRAL_WORDS });
+}
+export const topicInSeason = (t: Pick<Topic, "keyword" | "titleHint">, today: string) => inSeason(topicSeason(t).months, today, 14);
+
+/** 今日は季節が合わず見送る題材（ほかの条件は満たしている題材）。記録の seasonDeferred 用 */
+export function seasonDeferredTopics(existing: TopicPost[], opts: { avoid?: ReadonlySet<string>; auto?: readonly Topic[]; curated?: readonly Topic[]; today: string }): { slug: string; title: string; words: string[]; months: number[] }[] {
+  const all = availableTopics(existing, { ...opts, includeOffSeason: true });
+  return all.filter((t) => !topicInSeason(t, opts.today)).map((t) => ({ slug: t.slug, title: t.titleHint, ...topicSeason(t) }));
+}
+
 /** slug の題材（人が決めた題材 → 自動で足した題材の順に探す） */
 export function findTopic(slug: string, auto: readonly Topic[] = [], curated: readonly Topic[] = topics): Topic | undefined {
   return curated.find((t) => t.slug === slug) ?? auto.find((t) => t.slug === slug);
 }
 
 /** 次に書く題材（availableTopics の先頭）。override は題材の slug の指定 */
-export function pickTopic(existing: TopicPost[], override?: string, avoid?: ReadonlySet<string>, auto: readonly Topic[] = [], curated?: readonly Topic[]): Topic | null {
+export function pickTopic(existing: TopicPost[], override?: string, avoid?: ReadonlySet<string>, auto: readonly Topic[] = [], curated?: readonly Topic[], today?: string): Topic | null {
   if (override) return findTopic(override, auto, curated) ?? null;
-  return availableTopics(existing, { avoid, auto, curated })[0] ?? null;
+  return availableTopics(existing, { avoid, auto, curated, today })[0] ?? null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -951,7 +967,7 @@ export async function generatePost(opts: GenerateOptions = {}): Promise<Generate
 
   const sheet = loadFactSheet();
   const auto = opts.autoTopics ?? [];
-  const topic = refreshOverride ? null : pickTopic(existing, topicOverride, opts.avoid, auto, opts.curatedTopics);
+  const topic = refreshOverride ? null : pickTopic(existing, topicOverride, opts.avoid, auto, opts.curatedTopics, today);
   const target = topicOverride ? null : pickRefreshTarget(existing, sheet, today, refreshOverride, opts.avoid);
   const mode: GenerateMode = topicOverride ? "new" : refreshOverride ? "refresh" : (opts.mode ?? decideMode(today, !!target, !!topic));
 

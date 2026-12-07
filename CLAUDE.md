@@ -94,6 +94,7 @@
 
 ## コラムの自動投稿
 
+- 季節の見張り（2026-12-08）：題材の題名の方向＋主キーワードから季節の言葉を読み（`lib/blog-generator/season-guard.ts`・サイト固有は `season-config.ts`）、季節の合わない題材は、その日は選ばない・使える題材の数に入れない（使わないことにはしない。季節の14日前から選ぶ）。補充の依頼には「今日の日付と、記事になりそうな時期」の一文を入れ、時期に合わない季節の候補は機械の検査で落とす。見送った件数は実行の記録の `seasonDeferred` に出る。人が `TOPIC` で指定した題材は季節を見ない。試験は `npm run blog:season-test` と `blog:selftest`。
 - **2026-12-07 から Vercel Cron**（毎日 9:20 JST・予備 14:20）→ `app/api/cron/daily-post` → `lib/blog-generator/daily.ts` → 同じ `generatePost` →
   Vercel Blob の `blog/posts/<日付>/<slug>.md` → ISR で表示（ビルドは要らない）。記録は `blog/runs/`。くわしくは README の「コラムの自動投稿」。
 - 記事の一覧は `lib/blog.ts` の `getAllPosts()`（非同期。content/blog ＋ Blob。同じ slug は updatedAt の新しい方）。ページはこれだけを使い、
