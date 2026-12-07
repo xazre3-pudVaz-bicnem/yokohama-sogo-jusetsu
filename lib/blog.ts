@@ -146,7 +146,7 @@ export function getLocalPosts(dir: string = BLOG_DIR): Post[] {
   const names = own ? fs.readdirSync(path.join(process.cwd(), "content", "blog")) : fs.readdirSync(/*turbopackIgnore: true*/ dir);
   const files = names.filter((f) => f.endsWith(".md") && !f.startsWith("_"));
   const read = (file: string) =>
-    own ? fs.readFileSync(path.join(process.cwd(), "content", "blog", file), "utf8") : fs.readFileSync(/*turbopackIgnore: true*/ path.join(dir, file), "utf8");
+    own ? fs.readFileSync(path.join(process.cwd(), "content", "blog", file), "utf8") : fs.readFileSync(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ dir, file), "utf8");
   const posts = files.map((file) => parsePost(read(file), file));
   posts.sort(byNewest);
   const today = todayJst();
