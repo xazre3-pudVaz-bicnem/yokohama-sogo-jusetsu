@@ -15,7 +15,7 @@ import { SITE_URL } from "@/lib/seo";
  *   予備 14:20           GET /api/cron/daily-post?slot=backup … その日の記事が無ければ書く（朝の回が時間の上限で止めた記事は続きから直す。
  *                                                               朝に基準を満たさなかった題材は選ばない）。
  *                                                               あれば本番のページで公開を確かめる（出ていなければ、描き直しをもう一度指示する）
- *   題材の補充 3:50     GET /api/cron/daily-post?slot=topics … 使える題材が 30 件未満なら、題材の候補を出させて検査し、合格したものを
+ *   題材の補充 3:50     GET /api/cron/daily-post?slot=topics … 使える題材が 30 件未満なら、題材の候補を出させて（claude-haiku-5-5）検査し、合格したものを
  *                                                               Vercel Blob の blog/state/topics-auto.json に足す（API は最大2回。lib/blog-generator/auto-topics.ts）。
  *                                                               30 件以上なら API を呼ばずに見送る。記録は blog/runs/<日付>/<時刻>-topics-<結果>.json
  *   基準を満たさなかった記事は、公開しない・下書きにもしない。同じ回の中で別の題材を試す（3題材まで。lib/blog-generator/daily.ts）
@@ -135,7 +135,21 @@ async function topicsSlot(): Promise<Response> {
   const r = await runTopicsSlot({ store, today: jstDate(started) });
   const rec = topicsRecord(r);
   await store.recordTopics(jstDate(started), jstTime(started), r.status, { at: started.toISOString(), slot: "topics", ...rec });
-  const summary = { status: r.status, reason: r.reason, before: r.before, after: r.after, threshold: r.threshold, calls: r.calls, added: r.accepted.length, rejected: r.rejected.length, cost: r.cost, seconds: r.seconds };
+  const summary = {
+    status: r.status,
+    reason: r.reason,
+    before: r.before,
+    after: r.after,
+    threshold: r.threshold,
+    model: r.model,
+    calls: r.calls,
+    added: r.accepted.length,
+    rejected: r.rejected.length,
+    cost: r.cost,
+    seconds: r.seconds,
+    ...(r.halved ? { halved: r.halved } : {}),
+    ...(r.modelFallback ? { modelFallback: r.modelFallback } : {}),
+  };
   console.log(JSON.stringify({ evt: "blog.topics", ...summary, titles: r.accepted.map((t) => t.titleHint) }));
   return Response.json({ ok: r.status !== "failed", slot: "topics", ...summary, titles: r.accepted.map((t) => t.titleHint) }, { status: r.status === "failed" ? 500 : 200 });
 }

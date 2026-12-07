@@ -76,7 +76,7 @@ Node.js は 20.9 以上。
 | `ANTHROPIC_API_KEY` | Vercel | コラムの自動投稿（2026-12-07 から Vercel Cron。GitHub の Secrets の分は、旧方式の手動の実行用） |
 | `CRON_SECRET` | Vercel | 自動投稿の入口（`/api/cron/daily-post`）の鍵。Vercel Cron が自動で付ける |
 | `BLOB_READ_WRITE_TOKEN` | Vercel（Blob のストアをつなぐと入る） | 自動投稿の記事・記録の置き場所 |
-| `ANTHROPIC_MODEL` / `ANTHROPIC_REVIEW_MODEL` | Vercel（任意） | 書くモデル／読み直すモデル |
+| `ANTHROPIC_MODEL` / `ANTHROPIC_REVIEW_MODEL` / `ANTHROPIC_TOPICS_MODEL` | Vercel（任意。本番は未登録＝コードの既定） | 書くモデル（既定 `claude-sonnet-5-5`）／読み直すモデル（既定 `claude-opus-5-5`）／題材の候補を出すモデル（既定 `claude-haiku-5-5`） |
 | `ANTHROPIC_FALLBACKS` | Vercel（任意） | `off` で代替モデルへの切り替えを止める |
 | `BLOG_REFRESH_RATIO` | Vercel（任意） | 見直しに使う日の割合（既定 0.3。0 で新しい記事だけ） |
 | `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` | Vercel（任意） | 検索エンジンの所有確認 |
@@ -272,11 +272,34 @@ BLOG_MODE=refresh npm run blog:dry-run  # 見直しを試す（REFRESH=<slug> �
 
 ### モデルと費用
 
-- 書くモデル・読み直すモデルとも、既定は `claude-opus-5-5` です。費用を抑えるなら、書くモデルを
-  `claude-sonnet-5-5` にできます（Vercel の環境変数に `ANTHROPIC_MODEL` を登録）。読み直しは事実確認の要なので、Opus のままを勧めます。
-- 費用の目安は、毎回の実行の記録（`cost`）に残ります（`lib/blog-generator/generate.ts` の料金表から計算。料金が変わったら表を直してください）。
-- モデルが安全上の理由で応答を断った場合に備えて、代替モデルへ自動で切り替える機能（fallbacks）を有効にしています。
-  切り替わったときは実行結果に記録されます。使いたくない場合は `ANTHROPIC_FALLBACKS=off` にしてください。
+2026-12-07 夜から、役割ごとにモデルを分けています（依頼者「費用が無駄にかさんでるサイトは安く抑えれるようにして　なるべくクオリティを落とさずに」）。
+
+| 役割 | モデル（考える量 effort） | それまで |
+|---|---|---|
+| 書く・書き直す | `claude-sonnet-5-5`（考える：adaptive・effort high・fallbacks あり） | `claude-opus-5-5`（effort high） |
+| 読み直す（事実確認） | `claude-opus-5-5`（effort high。**変えない**：検査を弱くしないため） | 同じ |
+| 題材の候補を出す | `claude-haiku-5-5`（考える：adaptive・effort high。fallbacks は送らない） | `claude-opus-5-5`（effort high） |
+
+- どれもストリーミング・`max_tokens` 64000・決まった形の JSON（structured outputs）。temperature などの指定・応答の書き出し（prefill）は送りません。
+  回答は text のブロックだけをつないで読み、最後まで書き終えた回答（`stop_reason` が `end_turn`）だけを使います。
+  `max_tokens` で切れた・`refusal` で断られた回答は、その試行の失敗です（公開しない。断られた理由の分類は記録の `calls[].category`）。
+- 検査は1つも緩めていません（機械の検査・読み直し・公開の前の点検・書き直しの回数・試す題材の数・題材の候補の検査は、そのまま）。
+- **安全網**：新しいモデル（Sonnet 5.5・Haiku 5.5）が依頼そのものを受け付けなかったとき（HTTP 400 `invalid_request_error`・404 `not_found_error`）だけ、
+  その段階を1回、`claude-opus-5-5` とそれまでの依頼の形でやり直し、実行の記録に `modelFallback`（`step`・`from`・`to`・`status`・`message`）を残します
+  （その題材の書き直し・その回の題材の補充の残りの呼び出しも Opus 5.5 で行う）。混み合い（429）・障害（5xx）・時間切れ・断られた・検査の不合格では、やり直しません。
+  記録に `modelFallback` が出たら、モデルの指定を見直してください（Vercel の Logs で `blog.modelFallback` を検索）。
+- 題材の候補の呼び出しが `max_tokens` で切れたときは、候補の数を半分にして1回だけやり直します（その実行の残りの呼び出しも半分の数）。
+- **費用の目安**（1本・書き直しなし。2026-12-07 の本番の記録の使用量から）：書く 約 $0.13（Sonnet 5.5。Opus 5.5 では約 $0.25）＋
+  読み直し 約 $0.11（Opus 5.5）＝ **約 $0.23**（それまで約 $0.36）。題材の補充は1回 約 $0.02〜0.04（それまで約 $0.75）。
+  月に約 $13 → 約 $7（30本＋補充3回の目安。書き直しが入る日は増える）。
+- 毎回の費用は実行の記録の `cost`、呼び出しごとのモデル・量（キャッシュの読み書き `cacheRead`・`cacheWrite` も）・終わり方は `calls` に残ります
+  （`lib/blog-generator/generate.ts` の料金表から計算。料金が変わったら表を直してください）。
+- 事実シートは、プロンプトのキャッシュの印（`cache_control`）の付いたブロックに入れています（書き直し・2回目の読み直し・2回目の題材の呼び出しで読み出しになる）。
+- モデルは Vercel の環境変数 `ANTHROPIC_MODEL`（書く）・`ANTHROPIC_REVIEW_MODEL`（読み直す）・`ANTHROPIC_TOPICS_MODEL`（題材）で替えられます
+  （本番は未登録＝上の既定）。
+- モデルが安全上の理由で応答を断った場合に備えて、代替モデルへ自動で切り替える機能（fallbacks）を、書く・読み直すで有効にしています
+  （Haiku 5.5 には無いので、題材では送りません）。切り替わったときは実行結果に記録されます。使いたくない場合は `ANTHROPIC_FALLBACKS=off` にしてください。
+- 試験：`npm run blog:e2e-blob` の「10. モデルの切り替え」が、偽の API（ネットワークに出ない）で、依頼の形・応答の読み方・安全網を確かめます。
 
 ### 題材と事実を足す
 
@@ -295,9 +318,11 @@ BLOG_MODE=refresh npm run blog:dry-run  # 見直しを試す（REFRESH=<slug> �
 人が題材を足さなくても、毎日の投稿が止まらないようにする仕組みです（2026-12-07 から。`lib/blog-generator/auto-topics.ts`）。
 
 - **いつ**：毎日 3:50（日本時間）の題材の補充の回（`/api/cron/daily-post?slot=topics`）。使える題材（topics.ts の残り＋自動で足した題材）が
-  **30件より少なければ**補充します（API の呼び出しは最大2回。足りた時点で止める）。30件以上なら API を呼ばずに `skipped` を記録します。
+  **30件より少なければ**補充します（API の呼び出しは最大2回。足りた時点で止める。出力が上限で切れたときの、候補を半分にしたやり直しの1回は別。
+  新しい呼び出しを始めるのは、600 秒の枠に収まる見込みのときだけ）。30件以上なら API を呼ばずに `skipped` を記録します。
   記事を書く回で題材が1つも無いときも、その場で1回だけ補充してから書きます。
-- **どうやって**：記事を書くのと同じモデル（`claude-opus-5-5`・effort high）に、事実シート・すでにある記事と題材・固定ページの検索語・
+- **どうやって**：題材を出すモデル（`claude-haiku-5-5`・考える adaptive・effort high。2026-12-07 までは記事を書くのと同じ `claude-opus-5-5`）に、
+  事実シート・すでにある記事と題材・固定ページの検索語・
   候補（backlog.ts）の検索語・最近うまくいかなかった題材を渡して、12〜20個の候補を出させます。候補には、根拠にした事実シートの文を
   一字一句そのまま（`factsUsed`）書かせます。
 - **検査**（1つでも当たれば捨てる。理由は記録に残る）：slug・カテゴリ・サービス・施工事例・地域が実在する／主キーワードが、固定ページ・

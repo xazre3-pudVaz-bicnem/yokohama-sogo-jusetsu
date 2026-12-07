@@ -10,7 +10,7 @@ import { AUTO_TOPICS_PATH, RUNS_PREFIX, parseRunPath, type BlobOps, type TopicsR
 import { blogClusters, getCluster } from "@/lib/blog-clusters";
 import { backlog } from "@/lib/blog-generator/backlog";
 import { BASE_SECTIONS, loadFactSheet, sectionsFor, unknownNumericTokens, type FactSheet } from "@/lib/blog-generator/facts";
-import { availableTopics, Session, WRITER_MODEL, type CallRecord } from "@/lib/blog-generator/generate";
+import { availableTopics, PREVIOUS_MODEL, Session, StopError, TOPICS_MODEL, type CallRecord, type ModelFallback } from "@/lib/blog-generator/generate";
 import { diceBigram } from "@/lib/blog-generator/similarity";
 import { topics as curatedTopics, type Topic } from "@/lib/blog-generator/topics";
 import { BANNED } from "@/lib/blog-generator/validate";
@@ -21,7 +21,8 @@ import { siteConfig } from "@/lib/site";
  * 題材の自動補充（2026-12-07 から。依頼者「補充しなくても全てのページ完全自動で投稿されるようにして」）。
  *
  * 毎日の自動投稿は、まず lib/blog-generator/topics.ts の題材（人が決めた題材）を、これまでどおりの順で使う。
- * 使える題材が TOPICS_THRESHOLD（30）件より少なくなったら、記事を書くのと同じモデル（WRITER_MODEL・effort high・ストリーミング）に、
+ * 使える題材が TOPICS_THRESHOLD（30）件より少なくなったら、題材を出すモデル（TOPICS_MODEL＝claude-haiku-5-5・考える adaptive・effort high・
+ * ストリーミング・max_tokens 64000。2026-12-07 までは記事を書くのと同じ claude-opus-5-5）に、
  * 事実シート（docs/VERIFIED_FACTS.md）にある事実だけで書ける題材の候補を出させ、機械の検査に通ったものだけを
  * Vercel Blob の blog/state/topics-auto.json に足す（足すだけで、消さない）。
  * 足した題材は、人が決めた題材を使い切ったあとに、足した日の古い順に使う。書く・機械の検査・読み直し・公開の前の点検は、
@@ -32,6 +33,11 @@ import { siteConfig } from "@/lib/site";
  *     30 件以上なら、API を呼ばずに skipped を記録する
  *   - 記事を書く回で、使える題材が1つも無いとき … その場で1回だけ補充して、続けて書く
  *   補充は鍵（blog/locks/topics.json。日の鍵と同じ決まり）を持っているあいだだけ行う。
+ *   出力が上限（max_tokens）で切れたら、候補の数を半分にして1回だけやり直す（その実行の残りの呼び出しも半分の数で頼む）。
+ *   新しい呼び出しを始めるのは「経過した時間＋1.2×（いちばん長くかかった呼び出し×候補の数の比）＋15秒 ≦ 時間の枠」のときだけ
+ *   （題材の補充の回は 600 秒。記事を書く回の中の補充は、書く時間を残すため 330 秒。最初の1回は必ず呼ぶ）。
+ *   Haiku 5.5 が依頼そのものを受け付けなかったとき（400・404）は、その呼び出しを1回、claude-opus-5-5 とこれまでの依頼の形でやり直し、
+ *   記録に modelFallback を残す（generate.ts の Session.json）。
  *   記録は blog/runs/<日付>/<時刻>-topics-<added|skipped|failed>.json（足した題材・捨てた候補と理由・モデル・使った量・秒数）。
  *
  * 候補の検査（1つでも当たれば、その候補は捨てる。理由は記録に残す）。題材の決まり（npm run blog:selftest の 5）と、
@@ -53,8 +59,12 @@ import { siteConfig } from "@/lib/site";
 export const AUTO_TOPICS_VERSION = 1;
 /** 使える題材がこれより少なければ補充する */
 export const TOPICS_THRESHOLD = 30;
-/** 題材の補充の回で呼ぶ API の上限 */
+/** 題材の補充の回で呼ぶ API の上限（出力が上限で切れたときの、候補を半分にしたやり直しの1回は別） */
 export const MAX_TOPIC_CALLS = 2;
+/** 新しい呼び出しを始めてよい時間の枠（補充を始めてから）。題材の補充の回は 600 秒（関数の上限 800 秒の内側） */
+export const TOPICS_BUDGET_MS = 600_000;
+/** 記事を書く回の中で補充するときの枠（書く＋読み直す時間を残す。最初の1回は必ず呼ぶので、効くのは候補を半分にしたやり直しだけ） */
+export const INLINE_TOPICS_BUDGET_MS = 330_000;
 /** 題名の近さのしきい値：公開済みの記事の題名どうしの最大値＋MARGIN と CAP の小さい方 */
 const TITLE_CAP = 0.5;
 const TITLE_MARGIN = 0.05;
@@ -473,8 +483,8 @@ export interface TopicsStore {
   release(ref: string): Promise<void>;
 }
 
-/** 候補を出させる呼び出し（試験では API の代わりの関数を渡す） */
-export type TopicsAsk = (req: { system: Anthropic.TextBlockParam[]; user: string; call: number }) => Promise<unknown>;
+/** 候補を出させる呼び出し（試験では API の代わりの関数を渡す）。retry は、出力が上限で切れたあとの、候補を半分にしたやり直し */
+export type TopicsAsk = (req: { system: Anthropic.TextBlockParam[]; user: string; call: number; count: number; retry?: boolean }) => Promise<unknown>;
 
 export type TopicsRun = {
   status: TopicsRunStatus;
@@ -489,6 +499,10 @@ export type TopicsRun = {
   rejected: { slug?: string; keyword?: string; titleHint?: string; problems: string[] }[];
   titleLimit?: { maxPair: number; limit: number; titles: number };
   model: string;
+  /** Haiku 5.5 が依頼を受け付けず、前のモデル（claude-opus-5-5）でやり直した記録 */
+  modelFallback?: ModelFallback;
+  /** 出力が上限（max_tokens）で切れて、候補の数を半分にしてやり直した（前 → 後の数） */
+  halved?: { from: number; to: number };
   usage: CallRecord[];
   cost: number;
   seconds: number;
@@ -506,7 +520,8 @@ export function topicsRecord(r: TopicsRun) {
 
 /**
  * 使える題材が threshold より少なければ、候補を出させて検査し、合格したものを Blob に足す。
- * API の呼び出しは maxCalls 回まで（足りた時点で止める）。鍵は、どの結果でも消す
+ * API の呼び出しは maxCalls 回まで（足りた時点で止める。出力が上限で切れたときの、候補を半分にしたやり直しの1回は別）。
+ * 新しい呼び出しは、時間の枠（budgetMs）に収まる見込みのときだけ始める。鍵は、どの結果でも消す
  */
 export async function replenishTopics(opts: {
   store: TopicsStore;
@@ -517,13 +532,18 @@ export async function replenishTopics(opts: {
   threshold?: number;
   ask?: TopicsAsk;
   deadline?: number;
+  /** 新しい呼び出しを始めてよい時間の枠（補充を始めてから。既定 TOPICS_BUDGET_MS） */
+  budgetMs?: number;
+  /** 試験用：API の代わり（偽の fetch を持つ Anthropic。依頼の形と、応答の読み方を確かめる） */
+  client?: Anthropic;
   curated?: readonly Topic[];
   avoid?: ReadonlySet<string>;
 }): Promise<TopicsRun> {
   const started = Date.now();
   const threshold = opts.threshold ?? TOPICS_THRESHOLD;
+  const budget = opts.budgetMs ?? TOPICS_BUDGET_MS;
   const curated = opts.curated ?? curatedTopics;
-  const session = new Session(opts.deadline);
+  const session = new Session(opts.deadline, undefined, opts.client);
   const log: string[] = [];
   const note = (line: string) => {
     log.push(line);
@@ -536,6 +556,7 @@ export async function replenishTopics(opts: {
   const rejected: TopicsRun["rejected"] = [];
   let calls = 0;
   let limits: TopicsRun["titleLimit"];
+  let halved: TopicsRun["halved"];
   const finish = (status: TopicsRunStatus, reason: string): TopicsRun => {
     note(reason);
     return {
@@ -549,7 +570,9 @@ export async function replenishTopics(opts: {
       accepted: accepted.map((t) => ({ slug: t.slug, cluster: t.cluster, keyword: t.keyword, titleHint: t.titleHint, searchIntent: t.searchIntent, facts: t.facts, factsUsed: t.factsUsed })),
       rejected,
       titleLimit: limits,
-      model: WRITER_MODEL,
+      model: TOPICS_MODEL,
+      modelFallback: session.modelFallback,
+      halved,
       usage: session.calls,
       cost: Math.round(session.cost * 10000) / 10000,
       seconds: Math.round((Date.now() - started) / 1000),
@@ -559,7 +582,7 @@ export async function replenishTopics(opts: {
   };
 
   if (before >= threshold) return finish("skipped", `使える題材が ${before} 件あります（${threshold} 件以上）。補充しません（API は呼びません）`);
-  if (!opts.ask && !process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
+  if (!opts.ask && !opts.client && !process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
     return finish("failed", "ANTHROPIC_API_KEY が Vercel の環境変数にないため、題材を補充できませんでした");
   }
   const lock = await opts.store.acquireTopicsLock();
@@ -578,27 +601,71 @@ export async function replenishTopics(opts: {
     const ask: TopicsAsk =
       opts.ask ??
       ((req) =>
-        session.json({ model: WRITER_MODEL, system: req.system, user: req.user, schema: TopicsResponseSchema, effort: "high", label: `題材の補充（${req.call}回目）`, kind: "write" }));
+        session.json({
+          model: TOPICS_MODEL,
+          previous: PREVIOUS_MODEL,
+          system: req.system,
+          user: req.user,
+          schema: TopicsResponseSchema,
+          effort: "high",
+          label: `題材の補充（${req.call}回目${req.retry ? "・候補を半分にしたやり直し" : ""}）`,
+          kind: "write",
+        }));
     const errors: string[] = [];
+    // 時間の見込み：これまでの呼び出しの、候補1個あたりのいちばん長い時間 × 候補の数 × 1.2 ＋ 15 秒（最初の1回は必ず呼ぶ）
+    let msPerCandidate = 0;
+    const expected = (count: number) => 1.2 * msPerCandidate * count + 15_000;
+    const fits = (count: number) => !msPerCandidate || Date.now() - started + expected(count) <= budget;
+    const sec = (ms: number) => Math.round(ms / 1000);
 
     for (let call = 1; call <= opts.maxCalls; call++) {
       const need = threshold - countNow();
       if (need <= 0) break;
-      const count = Math.min(20, Math.max(12, need + 6));
-      calls = call;
+      const full = Math.min(20, Math.max(12, need + 6));
+      let count = halved ? Math.ceil(full / 2) : full;
+      let retry = false;
+      let cut = "";
       let raw: unknown;
-      try {
-        raw = await ask({
-          system: topicsSystem(sheet, count, limits.limit),
-          user: topicsUser({ posts: opts.posts, auto, curated, today: opts.today, count, allowedSections: ctx.allowedSections, recentFailed, rejectedBefore: rejected }),
-          call,
-        });
-      } catch (e) {
-        const msg = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
-        errors.push(msg);
-        note(`  ${call}回目の呼び出しに失敗しました：${msg}`);
-        break;
+      let stop = false;
+      for (;;) {
+        if (!fits(count)) {
+          const why = `${call}回目${retry ? "の、候補を半分にしたやり直し" : ""}は呼びません（経過 ${sec(Date.now() - started)} 秒＋見込み ${sec(expected(count))} 秒が、時間の枠 ${sec(budget)} 秒を超えるため）`;
+          if (retry) errors.push(`${cut}／${why}`);
+          note(`  ${why}`);
+          stop = true;
+          break;
+        }
+        const t0 = Date.now();
+        calls += 1;
+        try {
+          raw = await ask({
+            system: topicsSystem(sheet, count, limits.limit),
+            user: topicsUser({ posts: opts.posts, auto, curated, today: opts.today, count, allowedSections: ctx.allowedSections, recentFailed, rejectedBefore: rejected }),
+            call,
+            count,
+            retry,
+          });
+          msPerCandidate = Math.max(msPerCandidate, (Date.now() - t0) / count);
+          break;
+        } catch (e) {
+          msPerCandidate = Math.max(msPerCandidate, (Date.now() - t0) / count);
+          const msg = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+          // 出力が上限（max_tokens）で切れた：その実行で1回だけ、候補の数を半分にしてやり直す（切れた候補は使わない）
+          if (!halved && e instanceof StopError && e.kind === "max_tokens") {
+            halved = { from: count, to: Math.ceil(count / 2) };
+            note(`  ${call}回目：出力が上限（max_tokens）で切れたため、候補の数を ${halved.from} → ${halved.to} 個に減らして、1回だけやり直します`);
+            count = halved.to;
+            retry = true;
+            cut = msg;
+            continue;
+          }
+          errors.push(msg);
+          note(`  ${call}回目${retry ? "（候補を半分にしたやり直し）" : ""}の呼び出しに失敗しました：${msg}`);
+          stop = true;
+          break;
+        }
       }
+      if (stop) break;
       const list = Array.isArray((raw as { candidates?: unknown } | null)?.candidates) ? (raw as { candidates: unknown[] }).candidates : [];
       if (!list.length) note(`  ${call}回目：候補を受け取れませんでした`);
       const fresh: AutoTopic[] = [];

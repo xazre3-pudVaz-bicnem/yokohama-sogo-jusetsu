@@ -103,7 +103,7 @@
   ただのファイルにして revalidate が効かなくなるため（静的に戻すと、自動投稿の記事が次のデプロイまで sitemap に載らない）。
 - 題材は `lib/blog-generator/topics.ts`（1題材＝1検索意図）。数値は、題材の `facts` に挙げた事実シートの節にあるものだけ通る。
 - **題材は尽きない（2026-12-07 から）**：使える題材が 30 件より少なくなると、毎日 3:50 JST の題材の補充の回
-  （`/api/cron/daily-post?slot=topics`。API は最大2回）が、書くのと同じモデルに事実シートだけで書ける候補を出させ、機械の検査に通ったものを
+  （`/api/cron/daily-post?slot=topics`。API は最大2回）が、題材を出すモデル（`claude-haiku-5-5`）に事実シートだけで書ける候補を出させ、機械の検査に通ったものを
   Vercel Blob の `blog/state/topics-auto.json` に足す（足すだけで消さない。鍵は `blog/locks/topics.json`）。30 件以上なら API を呼ばない。
   記事を書く回で題材が1つも無いときは、その場で1回だけ補充して書く。選ぶ順は topics.ts の題材が先、使い切ったら自動の題材を古い順。
   自動の題材も、書く・検査・読み直し・公開の前の点検はまったく同じ。`lib/blog-generator/auto-topics.ts`。
@@ -115,6 +115,15 @@
 - **下書きは作らない（2026-12-07 から）**：検査・読み直し・公開の前の点検のすべてに通った記事は、そのまま公開する（検査は1つも緩めていない）。
   通らなかった記事は公開しない・残さない。原稿と指摘は `blog/runs/<日付>/<時刻>-<回>-failed-<題材>.json` にだけ残り、その日はその題材を選ばない。
   同じ回の中で別の題材を試す（3題材まで。始めるのは「経過＋1.3×最長の題材＋60秒 ＜ 600秒」のときだけ）。朝の回が公開できなければ、予備の回がほかの題材で試す。
+- **モデル（2026-12-07 夜から。依頼者「費用が無駄にかさんでるサイトは安く抑えれるようにして　なるべくクオリティを落とさずに」）**：
+  書く・書き直す＝`claude-sonnet-5-5`（adaptive・effort high・fallbacks あり。それまで Opus 5.5）、読み直す＝`claude-opus-5-5`（effort high。変えない）、
+  題材の候補＝`claude-haiku-5-5`（adaptive・effort high・fallbacks は送らない・`max_tokens` で切れたら候補を半分にして1回だけやり直す。それまで Opus 5.5）。
+  どれもストリーミング・max_tokens 64000・structured outputs。temperature などの指定・prefill は送らない。回答は text のブロックをつないで読み、
+  `end_turn` 以外（`max_tokens`・`refusal`）はその試行の失敗（公開しない。`refusal` の分類は `calls[].category`）。
+  **安全網**：新しいモデルが 400 `invalid_request_error`／404 `not_found_error` を返したときだけ、その段階を1回 `claude-opus-5-5` とそれまでの依頼の形で
+  やり直し、実行の記録に `modelFallback` を残す（429・5xx・時間切れ・refusal・検査の不合格ではやり直さない。`generate.ts` の `Session.json`）。
+  費用は1本 約 $0.36 → 約 $0.23（書く $0.25 → $0.13・読み直し $0.11 のまま）、題材の補充 約 $0.75 → 約 $0.03／回。検査・回数は1つも緩めていない。
+  環境変数 `ANTHROPIC_MODEL`・`ANTHROPIC_REVIEW_MODEL`・`ANTHROPIC_TOPICS_MODEL` で替えられる（本番は未登録＝既定）。試験は `blog:e2e-blob` の 10（偽の API）。
 - 検査の規則は `lib/blog-generator/validate.ts` の1か所。生成と点検（`blog:audit`）で同じ関数を使う。
 - 題材は優先度（P0→P1→P2）の順に選ぶ。まだ書けない候補は `lib/blog-generator/backlog.ts`（`needs` に、要る確認を書く。自動の題材はこの検索語を取らない）。
 - 給湯器の題材は書かない（給湯器専門サイトの自動投稿が書く。`data/specialty.ts` の `isBoilerTopic`）。公開済みの給湯器の記事は残し、

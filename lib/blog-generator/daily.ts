@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type Anthropic from "@anthropic-ai/sdk";
 import { getLocalPosts, mergePosts, parsePost, readBlobPosts, type Post } from "@/lib/blog";
 import {
   LOCKS_PREFIX,
@@ -18,7 +19,7 @@ import {
   type TopicsRunStatus,
 } from "@/lib/blog-blob";
 import { auditPost } from "@/lib/blog-generator/audit";
-import { MAX_TOPIC_CALLS, readAutoTopics, replenishTopics, topicsRecord, TOPICS_THRESHOLD, type TopicsAsk, type TopicsRun } from "@/lib/blog-generator/auto-topics";
+import { INLINE_TOPICS_BUDGET_MS, MAX_TOPIC_CALLS, readAutoTopics, replenishTopics, topicsRecord, TOPICS_THRESHOLD, type TopicsAsk, type TopicsRun } from "@/lib/blog-generator/auto-topics";
 import { loadFactSheet } from "@/lib/blog-generator/facts";
 import {
   generatePost,
@@ -31,6 +32,7 @@ import {
   type CallRecord,
   type GenerateMode,
   type GenerateResult,
+  type ModelFallback,
   type ResumeState,
 } from "@/lib/blog-generator/generate";
 import type { Topic } from "@/lib/blog-generator/topics";
@@ -314,7 +316,9 @@ export type DailyResult = {
   /** 基準を満たさなかった題材（この回で試した順） */
   tried?: AttemptSummary[];
   /** この回の中で行った題材の補充（書ける題材が無かったとき） */
-  topics?: { status: TopicsRunStatus; reason: string; added: number; rejected: number; cost: number };
+  topics?: { status: TopicsRunStatus; reason: string; added: number; rejected: number; cost: number; modelFallback?: ModelFallback };
+  /** 新しいモデル（書く Sonnet 5.5・題材の Haiku 5.5）が依頼を受け付けず、前のモデル（Opus 5.5）でやり直した最初の記録 */
+  modelFallback?: ModelFallback;
   log?: string[];
 };
 
@@ -341,6 +345,8 @@ export type DailyOptions = {
   /** 試験用：人が決めた題材の代わり（既定は topics.ts）と、題材の補充で API の代わりに候補を返す関数 */
   curatedTopics?: readonly Topic[];
   topicsAsk?: TopicsAsk;
+  /** 試験用：API の代わり（偽の fetch を持つ Anthropic。書く・読み直す・題材の補充の依頼の形と、応答の読み方を確かめる） */
+  client?: Anthropic;
 };
 
 /**
@@ -354,7 +360,7 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
   const slot = opts.slot ?? "main";
   const done = (r: Omit<DailyResult, "durationMs" | "model" | "reviewModel">): DailyResult => ({ ...r, durationMs: Date.now() - started, model: WRITER_MODEL, reviewModel: REVIEW_MODEL });
 
-  if (!opts.fixtures && !process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
+  if (!opts.fixtures && !opts.client && !process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
     // GitHub Actions の旧方式と同じく、キーが無い日は失敗にする（2026-12-02 から。何もしない日が続いても気づけないため）
     return done({ status: "failed", reason: "ANTHROPIC_API_KEY が Vercel の環境変数にないため、記事を書きませんでした" });
   }
@@ -383,6 +389,8 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
     let autoTopics: Topic[] = await readAutoTopics(store.ops);
     const notes: string[] = [];
     let extraCost = 0;
+    // 新しいモデルが依頼を受け付けず、前のモデルでやり直した最初の記録（この回の記録の modelFallback）
+    let modelFallback: ModelFallback | undefined;
 
     // 書ける題材が1つも無ければ、その場で1回だけ補充してから書く（題材の補充の回を待たない）
     let topicsRun: DailyResult["topics"];
@@ -395,14 +403,18 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
         maxCalls: 1,
         threshold: TOPICS_THRESHOLD,
         ask: opts.topicsAsk,
+        client: opts.client,
         deadline: started + (opts.hardBudgetMs ?? HARD_BUDGET_MS),
+        // 書く＋読み直す時間を残す（最初の1回は必ず呼ぶ。効くのは、出力が上限で切れたときの候補を半分にしたやり直しだけ）
+        budgetMs: INLINE_TOPICS_BUDGET_MS,
         curated: opts.curatedTopics,
         avoid,
       });
       await store.recordTopics(today, jstTime(new Date()), r.status, { at: new Date().toISOString(), slot, ...topicsRecord(r) });
       autoTopics = r.topics;
       extraCost += r.cost;
-      topicsRun = { status: r.status, reason: r.reason, added: r.accepted.length, rejected: r.rejected.length, cost: r.cost };
+      modelFallback ??= r.modelFallback;
+      topicsRun = { status: r.status, reason: r.reason, added: r.accepted.length, rejected: r.rejected.length, cost: r.cost, ...(r.modelFallback ? { modelFallback: r.modelFallback } : {}) };
       notes.push(`書ける題材が残っていなかったため、その場で題材を補充しました（${r.status}・足した題材 ${r.accepted.length} 件）：${r.reason}`);
     }
 
@@ -444,10 +456,12 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
         softDeadline: started + (opts.softBudgetMs ?? SOFT_BUDGET_MS),
         gate: (draft, markdown) => prePublishCheck(draft, markdown, existing, today, autoTopics),
         store: { save: (draft, markdown) => store.save(markdown, draft.slug, today, forced) },
+        client: opts.client,
       });
       const ms = Date.now() - t0;
       longest = Math.max(longest, ms);
       if (useResume) resumed = true;
+      if (result.status !== "skipped") modelFallback ??= result.modelFallback;
 
       // 続きの状態の片付け：時間で止めた回は置き直し、それ以外（公開・不合格・見送り）は消す
       if (auto) {
@@ -491,6 +505,7 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
           model: WRITER_MODEL,
           reviewModel: REVIEW_MODEL,
           calls: result.calls,
+          modelFallback: result.modelFallback,
           log: result.log,
           article: result.lastDraft ? toMarkdown(result.lastDraft) : undefined,
         });
@@ -504,7 +519,7 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
 
     const triedCost = tried.reduce((sum, t) => sum + t.cost, 0);
     const log = [...notes, ...result.log];
-    const common = { log, resumed, tried: tried.length ? tried : undefined, topics: topicsRun };
+    const common = { log, resumed, tried: tried.length ? tried : undefined, topics: topicsRun, modelFallback };
     switch (result.status) {
       case "published":
         return done({
@@ -556,7 +571,9 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
  * 題材の補充の回（Vercel Cron：/api/cron/daily-post?slot=topics。毎日 3:50）。
  * 使える題材が TOPICS_THRESHOLD 件未満なら補充する（API は MAX_TOPIC_CALLS 回まで）。それ以上なら API を呼ばずに見送る
  */
-export async function runTopicsSlot(opts: { store?: BlobPostStore; today?: string; ask?: TopicsAsk; curatedTopics?: readonly Topic[]; hardBudgetMs?: number } = {}): Promise<TopicsRun> {
+export async function runTopicsSlot(
+  opts: { store?: BlobPostStore; today?: string; ask?: TopicsAsk; curatedTopics?: readonly Topic[]; hardBudgetMs?: number; client?: Anthropic } = {},
+): Promise<TopicsRun> {
   const started = Date.now();
   const today = opts.today ?? todayJst();
   const store = opts.store ?? new BlobPostStore();
@@ -569,6 +586,7 @@ export async function runTopicsSlot(opts: { store?: BlobPostStore; today?: strin
     maxCalls: MAX_TOPIC_CALLS,
     threshold: TOPICS_THRESHOLD,
     ask: opts.ask,
+    client: opts.client,
     curated: opts.curatedTopics,
     deadline: started + (opts.hardBudgetMs ?? HARD_BUDGET_MS),
   });

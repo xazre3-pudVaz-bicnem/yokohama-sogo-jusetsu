@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import matter from "gray-matter";
 import { z } from "zod";
@@ -45,8 +44,9 @@ import { siteConfig } from "@/lib/site";
  *
  * 環境変数
  *   ANTHROPIC_API_KEY       … 必須（DRY_RUN_FIXTURE を使うときは不要）
- *   ANTHROPIC_MODEL         … 書くモデル（既定 claude-opus-5-5）
+ *   ANTHROPIC_MODEL         … 書くモデル（既定 claude-sonnet-5-5。2026-12-07 まで claude-opus-5-5）
  *   ANTHROPIC_REVIEW_MODEL  … 読み直すモデル（既定 claude-opus-5-5）
+ *   ANTHROPIC_TOPICS_MODEL  … 題材の候補を出すモデル（既定 claude-haiku-5-5。lib/blog-generator/auto-topics.ts）
  *   ANTHROPIC_FALLBACKS     … "off" にすると、モデルが応答を断ったときの代替モデルへの切り替えを使わない
  *   TOPIC                   … 題材の slug を指定して書かせる（省略時は自動で選ぶ）
  *   BLOG_MODE               … "new"（新しい記事）か "refresh"（見直し）に固定する（省略時は日付から決める）
@@ -56,8 +56,20 @@ import { siteConfig } from "@/lib/site";
  *   DRY_RUN_FIXTURE=<path>  … API を呼ばず、JSON ファイルの原稿を検査に通す（仕組みの確認用）
  *   FORCE=1                 … 今日の記事がすでにあっても、もう1本書く
  */
-export const WRITER_MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
+/**
+ * 役割ごとのモデル（2026-12-07 夜から。依頼者「費用が無駄にかさんでるサイトは安く抑えれるようにして　なるべくクオリティを落とさずに」）
+ *   書く・書き直す … claude-sonnet-5-5（考える量 effort は high のまま。それまでは claude-opus-5-5）
+ *   読み直す（事実確認）… claude-opus-5-5（変えない。検査を弱くしないため）
+ *   題材の候補を出す … claude-haiku-5-5（effort high。それまでは書くのと同じ claude-opus-5-5。候補は機械の検査を通ったものだけ使う）
+ */
+export const WRITER_MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
 export const REVIEW_MODEL = process.env.ANTHROPIC_REVIEW_MODEL || "claude-opus-5-5";
+export const TOPICS_MODEL = process.env.ANTHROPIC_TOPICS_MODEL || "claude-haiku-5-5";
+/**
+ * 2026-12-07 まで、書く・題材を出すのに使っていたモデル。新しいモデル（Sonnet 5.5・Haiku 5.5）が依頼そのものを受け付けなかったとき
+ * （400 invalid_request_error・404 not_found_error）だけ、その段階を1回、このモデルとこれまでの依頼の形でやり直す（Session.json）
+ */
+export const PREVIOUS_MODEL = "claude-opus-5-5";
 /**
  * 書く回数の上限（最初の執筆＋書き直し）。2026-12-07 に 4 → 5（書き直しを 3 → 4 回に。Vercel Cron へ移すときの方針で、書き直しの回数を 4 回にそろえた）。
  * Vercel の関数の時間の上限（800 秒）があるため、1回の実行で書き切れないときは、続きを次の回（予備の回）が引き継ぐ（合わせて5回まで）
@@ -94,8 +106,12 @@ type ReviewOutput = z.infer<typeof ReviewSchema>;
 
 export type GenerateMode = "new" | "refresh";
 
-/** API の呼び出し1回の記録（かかった時間と量。Vercel の関数の時間の上限の見積もりと、実行の記録に使う） */
-export type CallRecord = { label: string; model: string; ms: number; input: number; output: number; cacheRead: number; cacheWrite: number };
+/**
+ * API の呼び出し1回の記録（かかった時間と量。Vercel の関数の時間の上限の見積もりと、実行の記録に使う）。
+ * cacheRead・cacheWrite はキャッシュの読み出し・書き込みの量（cache_read_input_tokens・cache_creation_input_tokens）。
+ * stop は終わり方（stop_reason）、category は応答を断られたときの理由の分類（stop_details.category）
+ */
+export type CallRecord = { label: string; model: string; ms: number; input: number; output: number; cacheRead: number; cacheWrite: number; stop?: string; category?: string };
 
 /**
  * 関数の時間の上限（Vercel の maxDuration）が近くて、書き直しの途中で止めた記事の状態。
@@ -120,9 +136,15 @@ export type ResumeState = {
   log: string[];
 };
 
+/**
+ * 新しいモデルが依頼を受け付けず（400・404）、前のモデル（PREVIOUS_MODEL）でやり直した記録。実行の記録に modelFallback として残す。
+ * step は段階の名前（「試行1（執筆）」など）、from は受け付けなかったモデル、to はやり直したモデル
+ */
+export type ModelFallback = { step: string; from: string; to: string; status: number; message: string };
+
 export type GenerateResult =
-  | { status: "published"; mode: GenerateMode; slug: string; draft: ArticleDraft; file: string; attempts: number; cost: number; log: string[]; calls: CallRecord[] }
-  | { status: "dry-run"; mode: GenerateMode; slug: string; draft: ArticleDraft; file: string; attempts: number; cost: number; log: string[]; calls: CallRecord[] }
+  | { status: "published"; mode: GenerateMode; slug: string; draft: ArticleDraft; file: string; attempts: number; cost: number; log: string[]; calls: CallRecord[]; modelFallback?: ModelFallback }
+  | { status: "dry-run"; mode: GenerateMode; slug: string; draft: ArticleDraft; file: string; attempts: number; cost: number; log: string[]; calls: CallRecord[]; modelFallback?: ModelFallback }
   /** alreadyPosted：今日の分は公開・更新済み（正常）。それ以外の skipped は「書くものが無かった」（題材切れなど。ワークフローは失敗にして知らせる） */
   | { status: "skipped"; reason: string; log: string[]; alreadyPosted?: boolean }
   /**
@@ -142,6 +164,7 @@ export type GenerateResult =
       calls?: CallRecord[];
       timedOut?: boolean;
       resume?: ResumeState;
+      modelFallback?: ModelFallback;
     };
 
 /* ------------------------------------------------------------------ */
@@ -436,19 +459,50 @@ const REVIEW_SYSTEM_RULES = `あなたは、住宅設備会社の公式サイト
 /* ------------------------------------------------------------------ */
 /* API の呼び出し                                                      */
 /* ------------------------------------------------------------------ */
-/** 1M トークンあたりの料金（USD）。費用の目安の表示に使う */
-const PRICES: Record<string, { input: number; output: number }> = {
-  "claude-opus-5-5": { input: 4, output: 20 },
-  "claude-sonnet-5-5": { input: 2, output: 10 },
-  "claude-haiku-4-5": { input: 1, output: 5 },
+type Price = { input: number; output: number; cacheRead: number };
+/**
+ * 1M トークンあたりの料金（USD）。費用の目安の表示に使う。cacheRead はキャッシュの読み出し、キャッシュの書き込みは input の 1.25 倍（5分）。
+ * Haiku 5.5 は、1回の依頼（キャッシュの分も含む）が 100K トークンを超えると long の料金になる
+ */
+const PRICES: Record<string, Price & { long?: Price }> = {
+  "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2 },
+  "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1 },
+  "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01, long: { input: 0.5, output: 2.5, cacheRead: 0.05 } },
+  "claude-haiku-4-5": { input: 1, output: 5, cacheRead: 0.1 },
 };
 
+type Effort = "medium" | "high" | "xhigh";
+
+/**
+ * モデルごとの依頼の形（2026-12-07 夜から）。
+ *   - Opus 5.5（読み直し・前のモデル）… これまでと同じ形（thinking は送らない。Opus 5.5 は常に考える）
+ *   - Sonnet 5.5（書く）… 考える（adaptive）。応答を断られたときの代替モデルへの切り替え（fallbacks）は、これまでどおり使う
+ *   - Haiku 5.5（題材）… 考える（adaptive）。fallbacks は送らない（Haiku 5.5 には無く、送ると 400 になる）
+ * どれも temperature・top_p・top_k・budget_tokens・応答の書き出し（prefill）は送らない。effort は output_config に入れる
+ */
+function requestShape(model: string): { thinking?: { type: "adaptive" }; fallbacks: boolean } {
+  if (/^claude-haiku-5/.test(model)) return { thinking: { type: "adaptive" }, fallbacks: false };
+  if (/^claude-sonnet-5/.test(model)) return { thinking: { type: "adaptive" }, fallbacks: true };
+  return { fallbacks: true };
+}
+
+/** 依頼そのものを受け付けなかった（400 invalid_request_error・404 not_found_error）。混み合い（429）・障害（5xx）・時間切れは含めない */
+function rejectedRequest(e: unknown): e is InstanceType<typeof Anthropic.APIError> {
+  if (e instanceof Anthropic.BadRequestError) return !e.type || e.type === "invalid_request_error";
+  if (e instanceof Anthropic.NotFoundError) return !e.type || e.type === "not_found_error";
+  return false;
+}
+
 export class Session {
-  client = new Anthropic();
+  readonly client: Anthropic;
   useFallbacks = process.env.ANTHROPIC_FALLBACKS !== "off";
   cost = 0;
   log: string[] = [];
   calls: CallRecord[] = [];
+  /** 新しいモデルが依頼を受け付けず、前のモデルでやり直した最初の記録（実行の記録の modelFallback） */
+  modelFallback?: ModelFallback;
+  /** 依頼を受け付けなかったモデル → この Session の残りの呼び出しで代わりに使う前のモデル（同じ誤りを繰り返さない） */
+  private readonly replaced = new Map<string, string>();
   /**
    * 呼び出しにかかる時間の見込み（ミリ秒）。この実行で実際にかかった時間で置き換える。
    * deadline（Vercel の関数の時間の上限の手前）までに、書く＋読み直す が終わる見込みが無ければ、始めない（lib/blog-generator/daily.ts）
@@ -462,7 +516,11 @@ export class Session {
   constructor(
     private readonly deadline?: number,
     private readonly softDeadline?: number,
-  ) {}
+    /** 試験用：API の代わり（偽の fetch を持つ Anthropic）。既定は本物 */
+    client?: Anthropic,
+  ) {
+    this.client = client ?? new Anthropic();
+  }
 
   note(line: string) {
     this.log.push(line);
@@ -478,43 +536,67 @@ export class Session {
   }
 
   private addCost(model: string, usage: { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null }) {
-    const p = PRICES[model] ?? PRICES["claude-opus-5-5"];
+    const base = PRICES[model] ?? PRICES["claude-opus-5-5"];
     const write = usage.cache_creation_input_tokens ?? 0;
     const read = usage.cache_read_input_tokens ?? 0;
-    this.cost += (usage.input_tokens * p.input + write * p.input * 1.25 + read * p.input * 0.1 + usage.output_tokens * p.output) / 1_000_000;
+    const p = base.long && usage.input_tokens + write + read > 100_000 ? base.long : base;
+    this.cost += (usage.input_tokens * p.input + write * p.input * 1.25 + read * p.cacheRead + usage.output_tokens * p.output) / 1_000_000;
   }
 
   /**
    * 決まった形（schema）の JSON を返させる。長い出力に備えて、ストリーミングで受ける。
-   * モデルが安全上の理由で応答を断った場合に備えて、既定では代替モデルへの切り替え（fallbacks）を有効にしている。
-   * 切り替えの指定が受け付けられない環境では、指定を外して1回だけやり直す。
+   * モデルが安全上の理由で応答を断った場合に備えて、既定では代替モデルへの切り替え（fallbacks）を有効にしている（Haiku 5.5 には無いので送らない）。
+   * previous（前のモデル）を渡した呼び出しは、model が依頼そのものを受け付けなかったとき（400 invalid_request_error・404 not_found_error）だけ、
+   * その段階を1回、previous とこれまでの依頼の形でやり直し、modelFallback に記録する（2026-12-07 夜にモデルを替えたときの安全網。
+   * 混み合い・障害・時間切れ・応答を断られた・検査の不合格では、やり直さない）。
    */
-  async json<T>(args: { model: string; system: Anthropic.TextBlockParam[]; user: string; schema: z.ZodType<T>; effort: "medium" | "high" | "xhigh"; label: string; kind: "write" | "review" }): Promise<T> {
+  async json<T>(args: JsonArgs<T>): Promise<T> {
+    const model = this.replaced.get(args.model) ?? args.model;
+    const previous = args.previous && args.previous !== model ? args.previous : undefined;
+    try {
+      // 新しいモデルの依頼が受け付けられないときは、fallbacks を外して同じモデルでやり直すのではなく、前のモデルでやり直す（下）
+      return await this.request(model, args, !previous);
+    } catch (e) {
+      if (!previous || !rejectedRequest(e)) throw e;
+      const fb: ModelFallback = { step: args.label, from: model, to: previous, status: e.status ?? 0, message: e.message.slice(0, 300) };
+      this.modelFallback ??= fb;
+      this.replaced.set(args.model, previous);
+      this.note(`  （${args.label}：${model} が依頼を受け付けなかったため（${fb.status}）、前のモデル ${previous} とこれまでの依頼の形で、この段階をやり直します：${fb.message}）`);
+      console.error(JSON.stringify({ evt: "blog.modelFallback", ...fb }));
+      return await this.request(previous, args, true);
+    }
+  }
+
+  /** 1回の依頼。dropFallbacks のときは、fallbacks の指定が受け付けられなければ、指定を外して1回やり直す（これまでの動き） */
+  private async request<T>(model: string, args: JsonArgs<T>, dropFallbacks: boolean): Promise<T> {
+    const shape = requestShape(model);
+    // 決まった形の指定。返ってきた文の読み取り（JSON と形の検査）は、下で text のブロックをつないでから、この parse で行う
+    const fmt = zodOutputFormat(args.schema);
     const base = {
-      model: args.model,
+      model,
       max_tokens: MAX_TOKENS,
+      ...(shape.thinking ? { thinking: shape.thinking } : {}),
       system: args.system,
       messages: [{ role: "user" as const, content: args.user }],
+      output_config: { effort: args.effort, format: { type: fmt.type, schema: fmt.schema } },
     };
     // 締め切りがあれば（Vercel の Cron）、そこで呼び出しを打ち切る（関数ごと止められて、記録も鍵の片付けも残らない、を防ぐ）
     const options = this.deadline ? { signal: AbortSignal.timeout(Math.max(1_000, this.deadline - Date.now())) } : undefined;
     const started = Date.now();
 
-    let message: { stop_reason: string | null; usage: Anthropic.Usage | Anthropic.Beta.BetaUsage; parsed_output: T | null; model: string };
+    let message: Reply;
     try {
-      if (this.useFallbacks) {
+      if (shape.fallbacks && this.useFallbacks) {
         try {
-          message = await this.client.beta.messages
-            .stream({ ...base, betas: [FALLBACK_BETA], fallbacks: "default", output_config: { effort: args.effort, format: betaZodOutputFormat(args.schema) } }, options)
-            .finalMessage();
+          message = await this.client.beta.messages.stream({ ...base, betas: [FALLBACK_BETA], fallbacks: "default" }, options).finalMessage();
         } catch (e) {
-          if (!(e instanceof Anthropic.BadRequestError)) throw e;
+          if (!dropFallbacks || !(e instanceof Anthropic.BadRequestError)) throw e;
           this.note(`  （代替モデルへの切り替えの指定が受け付けられなかったため、指定を外してやり直します：${e.message.slice(0, 120)}）`);
           this.useFallbacks = false;
-          message = await this.client.messages.stream({ ...base, output_config: { effort: args.effort, format: zodOutputFormat(args.schema) } }, options).finalMessage();
+          message = await this.client.messages.stream(base, options).finalMessage();
         }
       } else {
-        message = await this.client.messages.stream({ ...base, output_config: { effort: args.effort, format: zodOutputFormat(args.schema) } }, options).finalMessage();
+        message = await this.client.messages.stream(base, options).finalMessage();
       }
     } catch (e) {
       // 締め切りで打ち切った（または時間切れ）→ 書き直しでは解決しない止まり方として、呼び出し元が続きの状態を残す
@@ -527,18 +609,66 @@ export class Session {
     const ms = Date.now() - started;
     this.estimate[args.kind] = Math.max(ms * 1.1, args.kind === "write" ? 60_000 : 30_000);
     const u = message.usage;
-    this.calls.push({ label: args.label, model: message.model || args.model, ms, input: u.input_tokens, output: u.output_tokens, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0 });
-    this.addCost(args.model, message.usage);
-    if (message.model && message.model !== args.model) this.note(`  （${args.label}：${args.model} が応答を断ったため、${message.model} が応答しました）`);
-    if (message.stop_reason === "refusal") throw new StopError(`${args.label}：モデルが応答を断りました（refusal）`);
-    if (message.stop_reason === "max_tokens") throw new StopError(`${args.label}：出力が上限（max_tokens）で途中で切れました`);
-    if (!message.parsed_output) throw new StopError(`${args.label}：決まった形の JSON を受け取れませんでした（stop_reason=${message.stop_reason}）`);
-    return message.parsed_output;
+    const category = message.stop_details?.category ?? undefined;
+    this.calls.push({
+      label: args.label,
+      model: message.model || model,
+      ms,
+      input: u.input_tokens,
+      output: u.output_tokens,
+      cacheRead: u.cache_read_input_tokens ?? 0,
+      cacheWrite: u.cache_creation_input_tokens ?? 0,
+      stop: message.stop_reason ?? undefined,
+      ...(category ? { category } : {}),
+    });
+    this.addCost(model, u);
+    if (message.model && message.model !== model) this.note(`  （${args.label}：${model} が応答を断ったため、${message.model} が応答しました）`);
+    // 終わり方を、回答を読む前に確かめる。最後まで書き終えた回答（end_turn）だけを使う（途中で切れた文は、検査にも保存にも回さない）
+    if (message.stop_reason === "refusal") throw new StopError(`${args.label}：モデルが応答を断りました（refusal${category ? `：${category}` : ""}）`, "refusal", category);
+    if (message.stop_reason === "max_tokens") throw new StopError(`${args.label}：出力が上限（max_tokens）で途中で切れました`, "max_tokens");
+    if (message.stop_reason !== "end_turn") throw new StopError(`${args.label}：回答が最後まで書かれていません（stop_reason=${message.stop_reason}）`, "incomplete");
+    // 回答は、ブロックの種類（type）で読む。先頭に考えた内容（thinking）のブロックが来るので、text のブロックだけをつないで読む
+    const text = message.content.map((b) => (b.type === "text" && typeof b.text === "string" ? b.text : "")).join("");
+    try {
+      return fmt.parse(text);
+    } catch (e) {
+      throw new StopError(`${args.label}：決まった形の JSON を受け取れませんでした（${e instanceof Error ? e.message.slice(0, 160) : String(e)}）`, "format");
+    }
   }
 }
 
-/** 書き直しでは解決しない止まり方（応答を断られた・途中で切れた） */
-export class StopError extends Error {}
+type JsonArgs<T> = {
+  model: string;
+  /** 新しいモデルが依頼を受け付けなかったときに、この段階を1回やり直す前のモデル（PREVIOUS_MODEL）。読み直しには付けない */
+  previous?: string;
+  system: Anthropic.TextBlockParam[];
+  user: string;
+  schema: z.ZodType<T>;
+  effort: Effort;
+  label: string;
+  kind: "write" | "review";
+};
+
+/** 受け取った応答のうち、ここで使う部分（通常の API とベータの API の応答の、共通の形） */
+type Reply = {
+  model: string;
+  stop_reason: string | null;
+  stop_details?: { category?: string | null } | null;
+  usage: Anthropic.Usage | Anthropic.Beta.BetaUsage;
+  content: ReadonlyArray<{ type: string; text?: unknown }>;
+};
+
+/** 書き直しでは解決しない止まり方（応答を断られた・途中で切れた・最後まで書かれていない・決まった形でない） */
+export class StopError extends Error {
+  constructor(
+    message: string,
+    readonly kind: "refusal" | "max_tokens" | "incomplete" | "format" = "format",
+    /** 応答を断られたときの理由の分類（stop_details.category） */
+    readonly category?: string,
+  ) {
+    super(message);
+  }
+}
 
 /** 関数の時間の上限（締め切り）で、呼び出しを打ち切った */
 export class TimeoutStop extends Error {}
@@ -796,6 +926,8 @@ export type GenerateOptions = {
   autoTopics?: readonly Topic[];
   /** 試験用：人が決めた題材の代わり（既定は topics.ts） */
   curatedTopics?: readonly Topic[];
+  /** 試験用：API の代わり（偽の fetch を持つ Anthropic。依頼の形と、応答の読み方を確かめる） */
+  client?: Anthropic;
 };
 
 export async function generatePost(opts: GenerateOptions = {}): Promise<GenerateResult> {
@@ -805,7 +937,7 @@ export async function generatePost(opts: GenerateOptions = {}): Promise<Generate
   // 確認用の原稿（fixture）は、公開する記事ではない。DRY_RUN を付け忘れても保存しない
   const dryRun = opts.dryRun ?? (process.env.DRY_RUN === "1" || !!fixture);
   const store = opts.store ?? fileStore();
-  const session = new Session(opts.deadline, opts.softDeadline);
+  const session = new Session(opts.deadline, opts.softDeadline, opts.client);
   const skipped = (reason: string): GenerateResult => ({ status: "skipped", reason, log: session.log });
 
   const resume = opts.resume && opts.resume.v === 1 && opts.resume.date === today ? opts.resume : undefined;
@@ -886,6 +1018,7 @@ export async function generatePost(opts: GenerateOptions = {}): Promise<Generate
       lastDraft: draft,
       problems,
       calls: session.calls,
+      modelFallback: session.modelFallback,
       timedOut: true,
       resume: lastOut
         ? { v: 1, date: today, mode: job.mode, slug: job.slug, attempts, out: lastOut, problems: at === "review" ? [] : problems, pendingReview: at === "review", cost: session.cost, log: session.log }
@@ -913,10 +1046,11 @@ export async function generatePost(opts: GenerateOptions = {}): Promise<Generate
           if (!session.fits("write")) return stopForTime("write");
           attempts += 1;
           if (!draft) {
-            out = await session.json({ model: WRITER_MODEL, system, user: `${job.brief}\n\n${job.ask}`, schema: ArticleSchema, effort: "high", label: `試行${attempts}（執筆）`, kind: "write" });
+            out = await session.json({ model: WRITER_MODEL, previous: PREVIOUS_MODEL, system, user: `${job.brief}\n\n${job.ask}`, schema: ArticleSchema, effort: "high", label: `試行${attempts}（執筆）`, kind: "write" });
           } else {
             out = await session.json({
               model: WRITER_MODEL,
+              previous: PREVIOUS_MODEL,
               system,
               user: `${job.brief}\n\n## 前回の原稿\n\`\`\`json\n${JSON.stringify(toOutput(draft), null, 2)}\n\`\`\`\n\n## 直してほしい点\n${problems.map((p, i) => `${i + 1}. ${p}`).join("\n")}\n\n前回の原稿を、上の点だけ直してください。指摘されていない文は、一字も変えないでください（全体を書き直すと、別の場所に新しい誤りが入るためです）。数値を直すときは、事実シートの記述に合わせるか、その文を削ってください。`,
               schema: ArticleSchema,
@@ -975,18 +1109,18 @@ export async function generatePost(opts: GenerateOptions = {}): Promise<Generate
       if (gateProblems.length) {
         problems = gateProblems;
         session.note(`公開前の点検で不合格（保存しません）\n${gateProblems.map((p) => `  - ${p}`).join("\n")}`);
-        return { status: "rejected", ...base, reason: `公開前の点検（記事の点検・検索語の取り合い）に通らなかったため、今日は公開しません`, attempts, cost: session.cost, log: session.log, lastDraft: draft, problems, calls: session.calls };
+        return { status: "rejected", ...base, reason: `公開前の点検（記事の点検・検索語の取り合い）に通らなかったため、今日は公開しません`, attempts, cost: session.cost, log: session.log, lastDraft: draft, problems, calls: session.calls, modelFallback: session.modelFallback };
       }
 
       /* 保存 */
       const file = path.join(BLOG_DIR, `${draft.slug}.md`);
       if (dryRun) {
         session.note(`（DRY_RUN のため保存しません）\n----- 原稿 -----\n${markdown}`);
-        return { status: "dry-run", ...base, draft, file, attempts, cost: session.cost, log: session.log, calls: session.calls };
+        return { status: "dry-run", ...base, draft, file, attempts, cost: session.cost, log: session.log, calls: session.calls, modelFallback: session.modelFallback };
       }
       const where = await store.save(draft, markdown);
       session.note(`保存しました：${where}`);
-      return { status: "published", ...base, draft, file: where, attempts, cost: session.cost, log: session.log, calls: session.calls };
+      return { status: "published", ...base, draft, file: where, attempts, cost: session.cost, log: session.log, calls: session.calls, modelFallback: session.modelFallback };
     }
   } catch (e) {
     if (e instanceof TimeoutStop) {
@@ -996,7 +1130,8 @@ export async function generatePost(opts: GenerateOptions = {}): Promise<Generate
       return stopForTime(stage, e.message);
     }
     if (e instanceof StopError) {
-      return { status: "rejected", ...base, reason: e.message, attempts, cost: session.cost, log: session.log, lastDraft: draft, problems, calls: session.calls };
+      // 応答を断られた・上限で切れた・最後まで書かれていない・形が違う：この題材はここで止める（切れた文は検査にも保存にも回さない）
+      return { status: "rejected", ...base, reason: e.message, attempts, cost: session.cost, log: session.log, lastDraft: draft, problems, calls: session.calls, modelFallback: session.modelFallback };
     }
     throw e;
   }
@@ -1012,5 +1147,6 @@ export async function generatePost(opts: GenerateOptions = {}): Promise<Generate
     lastDraft: draft,
     problems,
     calls: session.calls,
+    modelFallback: session.modelFallback,
   };
 }
