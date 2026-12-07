@@ -62,6 +62,8 @@ export const BOILER_PAGES = {
   yokohama: { label: "横浜市の給湯器交換", url: boilerSiteUrl("/area/yokohama") },
   photo: { label: "写真でかんたん見積もり", url: boilerSiteUrl("/contact/photo") },
   products: { label: "給湯器を条件から探す", url: boilerSiteUrl("/products") },
+  // 専門サイトの施工事例の一覧（2026-12-07 に、会社の LINE アルバムから5件が載った。このサイトには同じ事例を載せない）
+  works: { label: "給湯器の施工事例", url: boilerSiteUrl("/works") },
 } satisfies Record<string, SpecialtyLink>;
 
 /** 公開済みの記事ごとの、専門サイトのくわしいページ */
@@ -193,9 +195,12 @@ export const AIRCON_PAGES = {
   tes: { label: "TESエアコンから電気のエアコンへの交換", url: airconSiteUrl("/home-aircon/tes-aircon") },
   gas: { label: "ガスエアコンから電気のエアコンへの交換", url: airconSiteUrl("/home-aircon/gas-aircon") },
   business: { label: "業務用エアコン工事", url: airconSiteUrl("/business-aircon") },
-  area: { label: "エアコン工事の対応エリア", url: airconSiteUrl("/area") },
+  // 「戸塚区 エアコン工事」を受け持つ、専門サイトの戸塚区のページ（2026-11-04 にできた。それまでは /area）
+  area: { label: "戸塚区のエアコン工事", url: airconSiteUrl("/area/totsuka") },
   coverWork: { label: "エアコンの取り替えと、配管の化粧カバー仕上げ（施工事例）", url: airconSiteUrl("/works/aircon-replace-decorative-cover") },
   laggingWork: { label: "業務用空調の屋外配管のラッキングカバー（施工事例）", url: airconSiteUrl("/works/air-conditioning-pipe-lagging") },
+  // 専門サイトの施工事例の一覧（2026-12-07 に、会社の LINE アルバムから6件が増えた。このサイトには同じ事例を載せない）
+  works: { label: "エアコン工事の施工事例", url: airconSiteUrl("/works") },
   photo: { label: "写真でかんたん見積もり", url: airconSiteUrl("/contact/photo") },
 } satisfies Record<string, SpecialtyLink>;
 

@@ -56,7 +56,8 @@ export default async function WorksByServicePage({ params }: { params: Promise<{
   if (!data) notFound();
   const { service, list } = data;
   const posts = [...getPostsByService(service.slug, 4), ...getPostsByClusters(service.blogClusters.slice(0, 1), 4)].filter((p, i, a) => a.findIndex((x) => x.slug === p.slug) === i).slice(0, 4);
-  const categories = Array.from(new Set(list.map((w) => w.category)));
+  // 説明文では「〜の工事」と続けるので、区分の名前の末尾の「工事」は外す（「配線工事の工事」にしない）
+  const categories = Array.from(new Set(list.map((w) => w.category.replace(/工事$/, ""))));
 
   return (
     <>

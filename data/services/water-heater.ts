@@ -201,7 +201,7 @@ export const waterHeater: Service = {
   specialtySite: {
     site: "boiler",
     title: "給湯器の機種と補助金は、専門サイトでくわしく",
-    note: "ガス給湯器・エコジョーズの機種と号数の選び方、補助金、戸塚区・横浜市の地域ごとの案内は、当社の給湯器専門サイトにまとめています。",
-    links: [BOILER_PAGES.gas, BOILER_PAGES.ecoJozu, BOILER_PAGES.subsidy],
+    note: "ガス給湯器・エコジョーズの機種と号数の選び方、補助金、戸塚区・横浜市の地域ごとの案内は、当社の給湯器専門サイトにまとめています。当社が施工した給湯器の交換・取り付けの事例（工事の前と後の写真）も、専門サイトに載せています。",
+    links: [BOILER_PAGES.gas, BOILER_PAGES.ecoJozu, BOILER_PAGES.subsidy, BOILER_PAGES.works],
   },
 };

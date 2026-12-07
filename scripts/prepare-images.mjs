@@ -280,6 +280,83 @@ for (const [file, key, region, angle] of ALBUM_2026_10_20) {
   await emit(key, source.resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }));
 }
 
+// 2026-12-07 に、依頼者（織田さん）経由で受け取った会社の LINE アルバム。受け取ったときは public/ に置かれていたので、
+// assets/line/2026-12-07/<アルバム>/NN.jpg に移した（元のファイル名「LINE_ALBUM_<アルバムの名前>_261207_N.jpg」との対応は、同じフォルダの index.json）。
+// このサイトで使うのは、下の4つのアルバムだけ。エアコン・給湯器の工事の写真は、それぞれの専門サイトが使う（同じ内容をこのサイトに書かない）。
+// どの写真がどの事例かは data/works.ts。元の写真には撮影データ（位置など）が付いているが、書き出した webp には残らない。
+// 3つ目に切り出す範囲、4つ目に回転の角度、5つ目にぼかす範囲（どちらも、回転したあと・切り出す前の座標）
+const ALBUM_2026_12_07 = [
+  // 「R8.10.08ガス接続工事」（ビルトインコンロ）。01 キッチン／04 ガスの入口／02・03 キャビネットの中の接続／08 銘板
+  ["2026-10-08-gas-connection/01.jpg", "works/stove-gas-connection-kitchen"],
+  // キャビネットの中から、コンロの下を見上げて撮った写真で、上下が逆さに写っている（奥の板の点検口の位置で確かめた）。
+  // 回したあと、ほかの写真と並ぶよう 4:3 で、入口のまわりだけを切り出す
+  ["2026-10-08-gas-connection/04.jpg", "works/stove-gas-connection-inlet", { left: 0, top: 180, width: 1108, height: 831 }, 180],
+  ["2026-10-08-gas-connection/02.jpg", "works/stove-gas-connection-cabinet"],
+  ["2026-10-08-gas-connection/03.jpg", "works/stove-gas-connection-pipe"],
+  // 銘板だけを切り出し、製造番号の行と QR コードをぼかす（品名コード・都市ガス用・メーカー名は読めるまま）
+  [
+    "2026-10-08-gas-connection/08.jpg",
+    "works/stove-gas-connection-nameplate",
+    { left: 380, top: 220, width: 800, height: 500 },
+    0,
+    [
+      { left: 535, top: 412, width: 275, height: 88 },
+      { left: 818, top: 545, width: 134, height: 139 },
+    ],
+  ],
+  // 05・06（入口に付いた金具）と 07（入口をななめから撮った、ぶれた写真）は、何をしているところかが写真だけでは言えないので使わない
+
+  // 「R8.10.30屋外新規水栓取付工事」。02 取り付ける前の壁／08 正面から／07 ななめから
+  // 右のお客様の物（ほうき）を切り落とす
+  ["2026-10-30-outdoor-faucet-new/02.jpg", "works/outdoor-faucet-before-wall", { left: 0, top: 260, width: 760, height: 1100 }],
+  // 施工前と並べると 3:4 の枠に収まるので、3:4 で切り出し、蛇口の上に余白を残す（柱の足もとは少し切れる）
+  ["2026-10-30-outdoor-faucet-new/08.jpg", "works/outdoor-faucet-after-front", { left: 0, top: 130, width: 830, height: 1107 }],
+  // 右のほうき・飲み物の容器と、左下の植木を切り落とす
+  ["2026-10-30-outdoor-faucet-new/07.jpg", "works/outdoor-faucet-after-side", { left: 0, top: 120, width: 760, height: 1100 }],
+  // 使わない：01・09・10（家の横の通路の全体。ご近所の家と、お客様のタイヤ・段ボール・植木が写り、切り落とすと残らない）、
+  // 03（通路にある既設のエコキュート。奥にご近所の家とお客様の物）、04（お客様の物）、
+  // 05・06（エコキュートの下の配管。何をしたかが写真だけでは言えない）
+
+  // 「解体工事」（日付は分からない）
+  // 窓の外（向かいの建物と、窓ガラスに貼った紙）が見える2か所をぼかす
+  [
+    "demolition/01.jpg",
+    "works/interior-demolition-overview",
+    null,
+    0,
+    [
+      { left: 420, top: 385, width: 188, height: 143 },
+      { left: 695, top: 385, width: 33, height: 123 },
+    ],
+  ],
+  ["demolition/02.jpg", "works/interior-demolition-water-area"],
+  ["demolition/03.jpg", "works/interior-demolition-room-floor"],
+  ["demolition/04.jpg", "works/interior-demolition-hallway"],
+  ["demolition/06.jpg", "works/interior-demolition-ceiling-wiring"],
+  // 05（天井の電線。06 と同じ所を寄って撮ったもの）は使わない
+
+  // 「R8.11.09 HD AC取替工事」の 01〜05（浴室の天井の機器）。06〜09 のエアコンは、エアコン専門サイトが使う
+  // 01・03 は、窓の外（車・隣の壁）とドアの枠を切り落とし、天井の機器と照明だけにする
+  ["2026-11-09-hd-aircon-replacement/01.jpg", "works/bath-dryer-mitsubishi-before-unit", { left: 150, top: 40, width: 858, height: 643 }],
+  ["2026-11-09-hd-aircon-replacement/03.jpg", "works/bath-dryer-mitsubishi-after-unit", { left: 150, top: 60, width: 858, height: 643 }],
+  // 02・05 は、ほかの写真と並ぶよう 4:3 で切り出す。02 は下の窓（シート越し）を外し、天井の開口と養生だけにする
+  ["2026-11-09-hd-aircon-replacement/02.jpg", "works/bath-dryer-mitsubishi-opening", { left: 0, top: 150, width: 1108, height: 831 }],
+  ["2026-11-09-hd-aircon-replacement/04.jpg", "works/bath-dryer-mitsubishi-attic-duct"],
+  // リモコンのまわりだけ（右の、ドアの向こうの浴室を外す）
+  ["2026-11-09-hd-aircon-replacement/05.jpg", "works/bath-dryer-mitsubishi-remote", { left: 190, top: 300, width: 760, height: 570 }],
+];
+for (const [file, key, region, angle, blurs] of ALBUM_2026_12_07) {
+  // 向きを直して、いったん PNG にする（回転・合成は、1つの処理の中で1回しかできないため）
+  let buf = await sharp(path.join(lineDir, "2026-12-07", file)).rotate().png().toBuffer();
+  if (angle) buf = await sharp(buf).rotate(angle).png().toBuffer();
+  if (blurs?.length) {
+    const patches = await Promise.all(blurs.map(async (r) => ({ input: await sharp(buf).extract(r).blur(18).toBuffer(), left: r.left, top: r.top })));
+    buf = await sharp(buf).composite(patches).png().toBuffer();
+  }
+  const source = region ? sharp(buf).extract(region) : sharp(buf);
+  await emit(key, source.resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }));
+}
+
 /* ------------------------------------------------------------------ */
 /* 4. 会社の写真・出典の表示が必要な写真                                */
 /* ------------------------------------------------------------------ */

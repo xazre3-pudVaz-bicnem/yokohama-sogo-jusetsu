@@ -6,6 +6,8 @@ import type { Service } from "./types";
  * 重要：会社の資料に「リフォームに伴う解体工事のみ対応」と明記されている。
  *       建物をまるごと取り壊す解体（建て替え・更地化）を引き受けるような書き方をしないこと。
  * 石綿（アスベスト）の事前調査については、厚生労働省・環境省の公開情報の範囲で書く。
+ * 施工事例：リフォームに伴う内装の解体（/works/reform-interior-demolition。2026-12-07 に LINE で受け取ったアルバム「解体工事」）。
+ *           対応工事のすぐあとに出す（layout の works）。
  */
 export const demolition: Service = {
   slug: "demolition",
@@ -25,7 +27,7 @@ export const demolition: Service = {
   },
   h1: "リフォームに伴う解体工事",
   lead: "キッチンや浴室などの設備の撤去と、内装の解体を行っています。対応しているのは、リフォームに伴う解体工事です。次に付ける設備と仕上げを踏まえて、どこまで壊し、何を残すかを決めてから着工します。",
-  updatedAt: "2026-10-06",
+  updatedAt: "2026-12-07",
   scope: "当社が対応しているのは、リフォームに伴う解体工事です。建て替えや更地にするための、建物全体の解体のみのご依頼は承っていません。",
   worries: [
     "解体業者とリフォーム業者を別々に探すのが手間",
@@ -146,6 +148,7 @@ export const demolition: Service = {
   layout: [
     { type: "scope", heading: "対応範囲" },
     { type: "menu", heading: "解体工事の内容", variant: "columns" },
+    { type: "works" },
     { type: "guide", id: "before", variant: "rows" },
     { type: "note" },
     { type: "guide", id: "merit", variant: "columns" },

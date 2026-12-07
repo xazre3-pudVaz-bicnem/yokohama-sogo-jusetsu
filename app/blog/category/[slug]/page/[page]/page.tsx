@@ -20,6 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `「${cluster.name}」のコラム一覧（${page}ページ目）`,
     description: `${cluster.description}横浜市戸塚区の横浜総合住設が書く、住宅設備コラム「${cluster.name}」の記事一覧の${page}ページ目。`,
     path: `/blog/category/${slug}/page/${page}`,
+    // 2ページ目以降は、記事へのリンクはたどらせるが、検索結果には出さない（lib/routes.ts の index: false と合わせる）
+    noindex: true,
   });
 }
 

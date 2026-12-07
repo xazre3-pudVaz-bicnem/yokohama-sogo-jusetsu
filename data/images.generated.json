@@ -649,6 +649,31 @@
     "width": 1108,
     "height": 831
   },
+  "works/bath-dryer-mitsubishi-after-unit": {
+    "src": "/images/works/bath-dryer-mitsubishi-after-unit.webp",
+    "width": 858,
+    "height": 643
+  },
+  "works/bath-dryer-mitsubishi-attic-duct": {
+    "src": "/images/works/bath-dryer-mitsubishi-attic-duct.webp",
+    "width": 1477,
+    "height": 1108
+  },
+  "works/bath-dryer-mitsubishi-before-unit": {
+    "src": "/images/works/bath-dryer-mitsubishi-before-unit.webp",
+    "width": 858,
+    "height": 643
+  },
+  "works/bath-dryer-mitsubishi-opening": {
+    "src": "/images/works/bath-dryer-mitsubishi-opening.webp",
+    "width": 1108,
+    "height": 831
+  },
+  "works/bath-dryer-mitsubishi-remote": {
+    "src": "/images/works/bath-dryer-mitsubishi-remote.webp",
+    "width": 760,
+    "height": 570
+  },
   "works/bath-dryer-working": {
     "src": "/images/works/bath-dryer-working.webp",
     "width": 1108,
@@ -704,6 +729,31 @@
     "width": 1108,
     "height": 1477
   },
+  "works/interior-demolition-ceiling-wiring": {
+    "src": "/images/works/interior-demolition-ceiling-wiring.webp",
+    "width": 1108,
+    "height": 1477
+  },
+  "works/interior-demolition-hallway": {
+    "src": "/images/works/interior-demolition-hallway.webp",
+    "width": 1108,
+    "height": 1477
+  },
+  "works/interior-demolition-overview": {
+    "src": "/images/works/interior-demolition-overview.webp",
+    "width": 1477,
+    "height": 1108
+  },
+  "works/interior-demolition-room-floor": {
+    "src": "/images/works/interior-demolition-room-floor.webp",
+    "width": 1108,
+    "height": 1477
+  },
+  "works/interior-demolition-water-area": {
+    "src": "/images/works/interior-demolition-water-area.webp",
+    "width": 1108,
+    "height": 1477
+  },
   "works/lagging-1": {
     "src": "/images/works/lagging-1.webp",
     "width": 1107,
@@ -728,6 +778,21 @@
     "src": "/images/works/lagging-5.webp",
     "width": 1107,
     "height": 830
+  },
+  "works/outdoor-faucet-after-front": {
+    "src": "/images/works/outdoor-faucet-after-front.webp",
+    "width": 830,
+    "height": 1107
+  },
+  "works/outdoor-faucet-after-side": {
+    "src": "/images/works/outdoor-faucet-after-side.webp",
+    "width": 760,
+    "height": 1100
+  },
+  "works/outdoor-faucet-before-wall": {
+    "src": "/images/works/outdoor-faucet-before-wall.webp",
+    "width": 760,
+    "height": 1100
   },
   "works/painting-coat-one": {
     "src": "/images/works/painting-coat-one.webp",
@@ -773,6 +838,31 @@
     "src": "/images/works/painting-roof-mid.webp",
     "width": 368,
     "height": 276
+  },
+  "works/stove-gas-connection-cabinet": {
+    "src": "/images/works/stove-gas-connection-cabinet.webp",
+    "width": 1477,
+    "height": 1108
+  },
+  "works/stove-gas-connection-inlet": {
+    "src": "/images/works/stove-gas-connection-inlet.webp",
+    "width": 1108,
+    "height": 831
+  },
+  "works/stove-gas-connection-kitchen": {
+    "src": "/images/works/stove-gas-connection-kitchen.webp",
+    "width": 1108,
+    "height": 1477
+  },
+  "works/stove-gas-connection-nameplate": {
+    "src": "/images/works/stove-gas-connection-nameplate.webp",
+    "width": 800,
+    "height": 500
+  },
+  "works/stove-gas-connection-pipe": {
+    "src": "/images/works/stove-gas-connection-pipe.webp",
+    "width": 1477,
+    "height": 1108
   },
   "works/tatami-before": {
     "src": "/images/works/tatami-before.webp",

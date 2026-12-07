@@ -4,6 +4,8 @@ import type { Service } from "./types";
  * ビルトインコンロ・レンジフード
  * 取りにいく検索語と検索意図は data/seo-keyword-map.ts に書く（1つの検索意図は、1つの URL だけが担当する）。
  * 書かないこと：システムキッチン全体の入れ替え（/service/reform）
+ * 対応工事の区画の写真は、当社の現場の写真（ノーリツのビルトインコンロのガス接続。2026-12-07 に LINE で受け取ったアルバム「R8.10.08ガス接続工事」）。
+ * 冒頭の写真は、コンロとレンジフードの両方が写る当社の写真が無いので、イメージ写真のまま。
  */
 export const kitchenEquipment: Service = {
   slug: "kitchen-equipment",
@@ -12,8 +14,8 @@ export const kitchenEquipment: Service = {
   shortName: "コンロ・レンジフード",
   image: "photos/kitchen-stove-hood",
   imageAlt: "ビルトインのガスコンロとステンレスのレンジフードがあるキッチン",
-  subImage: "photos/kitchen-open",
-  subImageAlt: "ガスコンロと薄型のレンジフードを備えた対面キッチン",
+  subImage: "works/stove-gas-connection-kitchen",
+  subImageAlt: "ガスをつないだ、ノーリツのビルトインコンロ（横浜総合住設の施工）",
   catch: "ビルトインコンロとレンジフードの交換",
   summary:
     "ビルトインコンロとレンジフードの交換に対応します。いまのキッチンの寸法とガスの種類を確認し、同時交換で使える連動機能まで含めてご提案します。",
@@ -24,7 +26,7 @@ export const kitchenEquipment: Service = {
   },
   h1: "横浜市戸塚区のビルトインコンロ・レンジフード交換",
   lead: "ビルトインコンロとレンジフードは、キッチン全体を入れ替えなくても、機器だけを交換できます。いまのキッチンの寸法とガスの種類を確認し、収まる機種をご提案します。火がつきにくい、換気扇の音が大きくなったといったご相談もお受けしています。",
-  updatedAt: "2026-10-06",
+  updatedAt: "2026-12-07",
   worries: [
     "コンロの火がつきにくい、途中で消える",
     "グリルが汚れて使わなくなった",

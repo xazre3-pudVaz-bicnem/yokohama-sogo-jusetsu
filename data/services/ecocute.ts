@@ -234,7 +234,7 @@ export const ecocute: Service = {
   specialtySite: {
     site: "boiler",
     title: "エコキュートの機種と補助金は、専門サイトでくわしく",
-    note: "エコキュートの機種とタンク容量の比べ方、国と横浜市の補助金の額は、当社の給湯器専門サイトにまとめています。",
-    links: [BOILER_PAGES.ecocute, BOILER_PAGES.subsidyEcocute],
+    note: "エコキュートの機種とタンク容量の比べ方、国と横浜市の補助金の額は、当社の給湯器専門サイトにまとめています。当社が施工したエコキュートの交換の事例も、専門サイトに載せています。",
+    links: [BOILER_PAGES.ecocute, BOILER_PAGES.subsidyEcocute, BOILER_PAGES.works],
   },
 };

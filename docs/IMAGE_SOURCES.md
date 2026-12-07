@@ -1,16 +1,40 @@
 # 画像の出典と、AI で作ったイラストの記録
 
-最後に直した日：2026-10-20。
+最後に直した日：2026-12-07。
 
 ## 1. 写真
 
 - 当社の現場の写真（`works/`）… 公式 Instagram の投稿と、会社から LINE で受け取った写真。「当社施工」と添える。
   2026-10-20 に受け取ったアルバム「工事写真」15枚（代表の説明つき）は、`assets/line/2026-10-20/` に置き、`scripts/prepare-images.mjs` の
   `ALBUM_2026_10_20` で書き出す。お客様の持ち物・窓の外の街並み・人の手や映り込みが写った部分は切り落とした。どの写真がどの事例かは `data/works.ts`。
+  2026-12-07 に受け取ったアルバムは、下の 1'。
 - イメージ写真（`photos/`）… 依頼者が用意した生成画像と、Codex の画像生成で作った写真（`photos/window-inner`。下の 2'）。
   「写真はイメージです」と添え、施工事例のように見せない。
 - 出典の表示が必要な写真（`area/`）… `data/company.ts` の `photoCredits`（横浜市オープンデータなど）。
 - 元の画像は `assets/`（Git に入れない）。`npm run images:prepare`（`scripts/prepare-images.mjs`）で `public/images/` に書き出す。
+
+## 1'. 2026-12-07 に受け取った LINE のアルバム（`works/` の 18 枚）
+
+- 出どころ：会社（代表）の LINE アルバム。2026-12-07 に、依頼者（織田さん）が「全部 public に入れた」と転送してきたもの
+  （アルバム 20、写真の元のファイル名は `LINE_ALBUM_<アルバムの名前>_261207_<番号>.jpg`）。
+- 受け取ったときは `public/` に置かれていた（そのままでは、撮影データつきの元の写真が公開される）。`assets/line/2026-12-07/<アルバム>/NN.jpg` に移し、
+  元のファイル名との対応は同じフォルダの `index.json` に残した。元の写真は Git に入れない。
+- 書き出し：`scripts/prepare-images.mjs` の `ALBUM_2026_12_07`。sharp で向きを直してから、切り出し・ぼかし・縮小をして WebP にする。撮影データ（位置など）は残らない。
+- 分担：エアコンの工事のアルバムはエアコン専門サイト、給湯器・エコキュートの工事のアルバムは給湯器専門サイトが使う（このサイトの事例にしない）。
+  このサイトで使うのは、下の4つのアルバムだけ。「カップボード完成まで」（`cupboard-again`）と「工事写真」（`koji-shashin-again`）は、
+  このサイトがすでに使っている写真（`assets/line/cupboard-*.jpg`・`assets/line/2026-10-20/`）と同じなので、書き出していない。
+- アルバムの名前にある日付（R8＝令和8年＝2026年）は、施工時期（年と月）として事例に書いた。施工地域・建物の種類・お客様・作業の時間と人数は分からないので書かない。
+
+| アルバム（`assets/line/2026-12-07/`） | 事例 | 使った写真（書き出した名前） | 切り落とした・ぼかしたもの | 使わなかった写真と理由 |
+| --- | --- | --- | --- | --- |
+| `2026-10-08-gas-connection`（R8.10.08ガス接続工事） | `/works/builtin-stove-gas-connection` | 01 `stove-gas-connection-kitchen`／04 `stove-gas-connection-inlet`（上下が逆さに写っていたので 180° 回し、入口のまわりを 4:3 で切り出し）／02 `stove-gas-connection-cabinet`／03 `stove-gas-connection-pipe`／08 `stove-gas-connection-nameplate`（銘板だけを切り出し） | 08 の製造番号の行と QR コードをぼかした | 05・06（ガスの入口に付いた金具。何の金具か写真だけでは言えない）、07（ななめから撮った、ぶれた写真） |
+| `2026-10-30-outdoor-faucet-new`（R8.10.30屋外新規水栓取付工事） | `/works/outdoor-standpipe-faucet` | 02 `outdoor-faucet-before-wall`／08 `outdoor-faucet-after-front`／07 `outdoor-faucet-after-side` | 02・07・08 の右のお客様の物（ほうき）、07 の飲み物の容器と左下の植木 | 01・09・10（通路の全体。ご近所の家と、お客様のタイヤ・段ボール・植木が写り、切り落とすと何も残らない）、03（既設のエコキュート。奥にご近所の家）、04（お客様の物）、05・06（エコキュートの下の配管。何をしたかが写真だけでは言えない） |
+| `demolition`（解体工事。日付なし） | `/works/reform-interior-demolition` | 01 `interior-demolition-overview`／02 `interior-demolition-water-area`／03 `interior-demolition-room-floor`／04 `interior-demolition-hallway`／06 `interior-demolition-ceiling-wiring` | 01 の窓の外が見える2か所（向かいの建物・窓ガラスに貼った紙）をぼかした（事例のページに注記） | 05（06 と同じ天井の電線を寄って撮ったもの） |
+| `2026-11-09-hd-aircon-replacement` の 01〜05（R8.11.09 HD AC取替工事） | `/works/bathroom-heater-dryer-mitsubishi` | 01 `bath-dryer-mitsubishi-before-unit`／03 `bath-dryer-mitsubishi-after-unit`／02 `bath-dryer-mitsubishi-opening`／04 `bath-dryer-mitsubishi-attic-duct`／05 `bath-dryer-mitsubishi-remote` | 01・03 の窓の外（車・隣の壁）とドアの枠、02 の下の窓（シート越し）、05 のドアの向こうの浴室 | 06〜09（エアコン。エアコン専門サイトの担当） |
+
+- 当社の写真に差し替えた区画：ビルトインコンロ・レンジフードのページ（`/service/kitchen-equipment`）の「対応工事」の写真
+  （イメージ写真 `photos/kitchen-open` → `works/stove-gas-connection-kitchen`。説明に「横浜総合住設の施工」）。
+  冒頭の写真は、コンロとレンジフードの両方が写る当社の写真が無いので、イメージ写真のまま。
 
 ## 2. AI で作ったイラスト（`public/images/ai/`）
 

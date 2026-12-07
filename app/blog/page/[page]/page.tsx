@@ -18,6 +18,8 @@ export async function generateMetadata({ params }: { params: Promise<{ page: str
     title: `住宅設備コラム（${page}ページ目）`,
     description: `横浜総合住設の住宅設備コラムの一覧です（${page}ページ目）。給湯器・エアコン・外壁塗装・リフォームなどの交換時期や選び方をまとめています。`,
     path: `/blog/page/${page}`,
+    // 2ページ目以降は、記事へのリンクはたどらせるが、検索結果には出さない（lib/routes.ts の index: false と合わせる）
+    noindex: true,
   });
 }
 
