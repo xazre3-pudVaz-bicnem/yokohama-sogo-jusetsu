@@ -14,10 +14,12 @@
     "blog:generate": "tsx scripts/generate-blog-post.ts",
     "blog:dry-run": "cross-env DRY_RUN=1 tsx scripts/generate-blog-post.ts",
     "blog:audit": "tsx scripts/blog-audit.ts",
-    "blog:selftest": "tsx scripts/blog-selftest.ts"
+    "blog:selftest": "tsx scripts/blog-selftest.ts",
+    "blog:e2e-blob": "tsx scripts/blog-e2e-blob.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",
+    "@vercel/blob": "^2.9.0",
     "budoux": "^0.9.3",
     "gray-matter": "^4.0.3",
     "next": "16.4.6",

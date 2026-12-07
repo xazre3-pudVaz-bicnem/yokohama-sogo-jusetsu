@@ -31,16 +31,19 @@ import { officeAddress, siteConfig } from "@/lib/site";
  * 役割：1つの検索意図に答える。答えたあと、サービスページ・施工事例・地域ページへ送る。
  * 構造化データ：BlogPosting、FAQPage（この記事に表示している質問だけ）、BreadcrumbList。
  * 問い合わせのボタンは本文に置かない（ヘッダーとページの最後にある）。
+ * 記事は content/blog（Git）と Vercel Blob（2026-12-07 からの自動投稿）の両方。ビルドの後に Blob に足された記事も表示できるように、
+ * dynamicParams は true（無い slug は notFound で 404）。公開の合図（Cron の revalidatePath）と1時間ごとに描き直す。
  */
-export function generateStaticParams() {
-  return getAllPosts().map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getAllPosts()).map((p) => ({ slug: p.slug }));
 }
 
-export const dynamicParams = false;
+export const dynamicParams = true;
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const p = getPost(slug);
+  const p = getPost(await getAllPosts(), slug);
   if (!p) return {};
   const cover = img(p.photo.image);
   return buildMetadata({
@@ -59,7 +62,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = getPost(slug);
+  const all = await getAllPosts();
+  const p = getPost(all, slug);
   if (!p) notFound();
 
   const relatedServices = p.relatedServices.map(getService).filter((s) => s !== undefined);
@@ -67,7 +71,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const airconLink = boilerLink ? null : airconLinkForPost(p);
   const relatedAreas = p.relatedAreas.map(getArea).filter((a) => a !== undefined);
   const works = relatedServices.length ? worksByService(relatedServices[0].slug).slice(0, 3) : [];
-  const relatedPosts = getRelatedPosts(p, 3);
+  const relatedPosts = getRelatedPosts(all, p, 3);
   const cover = img(p.photo.image);
   const coverCredit = creditOf(p.photo.image);
   const toc = p.headings.filter((h) => h.level === 2);

@@ -1,7 +1,7 @@
 import { publishedAreas } from "@/data/areas";
 import { services, servicePath } from "@/data/services";
 import { serviceSlugsWithWorkList, workUpdatedAt, works, worksOfMainService } from "@/data/works";
-import { activeClusters, getAllPosts, MIN_POSTS_TO_INDEX, pageCount } from "@/lib/blog";
+import { activeClusters, MIN_POSTS_TO_INDEX, pageCount, type Post } from "@/lib/blog";
 import { siteConfig } from "@/lib/site";
 
 /**
@@ -40,10 +40,10 @@ const FIXED_UPDATED: Record<string, string> = {
   "/blog": "2026-10-06",
 };
 
-export function allRoutes(): RouteEntry[] {
+/** posts … 公開中のコラム（ページ・sitemap は lib/blog.ts の getAllPosts＝Git と Vercel Blob の記事を合わせた一覧） */
+export function allRoutes(posts: Post[]): RouteEntry[] {
   const fallback = siteConfig.contentUpdatedAt;
   const fixedDate = (path: string) => FIXED_UPDATED[path] ?? fallback;
-  const posts = getAllPosts();
   const max = (...dates: string[]) => dates.reduce((a, b) => (a > b ? a : b));
   const latestPost = posts.length ? max(...posts.map((p) => p.updatedAt)) : fixedDate("/blog");
   const latestWork = works.length ? max(...works.map(workUpdatedAt)) : fixedDate("/works");
@@ -83,7 +83,7 @@ export function allRoutes(): RouteEntry[] {
     changeFrequency: "daily" as const,
     index: false,
   }));
-  const categoryRoutes: RouteEntry[] = activeClusters().flatMap(({ cluster, count }) => {
+  const categoryRoutes: RouteEntry[] = activeClusters(posts).flatMap(({ cluster, count }) => {
     const latest = max(...posts.filter((p) => p.category === cluster.id).map((p) => p.updatedAt));
     return [
       { path: `/blog/category/${cluster.id}`, lastModified: latest, priority: 0.5, changeFrequency: "weekly" as const, index: count >= MIN_POSTS_TO_INDEX },

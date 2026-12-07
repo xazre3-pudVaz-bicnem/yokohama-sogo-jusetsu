@@ -17,7 +17,10 @@ import { siteConfig } from "@/lib/site";
  * 書かないこと：個々の工事のくわしい説明（サービスページ）、地域のくわしい話（/area/totsuka）。
  *               トップですべてを説明し切ろうとしない。サービスの紹介は「事業内容」の1か所だけにし、同じ一覧を繰り返さない。
  * 問い合わせの案内は、ヘッダー・ページの最後・スマホ下部の固定ボタンだけ（冒頭や区画の途中には置かない）。
+ * コラムの区画は、毎日の自動投稿（Vercel Cron → Vercel Blob）の公開の合図（revalidatePath）と1時間ごとに描き直す（ISR）。
  */
+export const revalidate = 3600;
+
 export const metadata: Metadata = buildMetadata({
   // 社名から始める。「横浜市戸塚区の住宅設備・リフォーム」で始めると /area/totsuka の title と同じ文になり、同じ検索語を取り合うため
   title: `${siteConfig.shortName}｜横浜市戸塚区の住宅設備・リフォーム会社`,

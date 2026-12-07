@@ -1,5 +1,7 @@
 /**
  * コラムを1本、自動で書いて content/blog/ に保存する（新しい記事を書くか、公開済みの記事を1本見直すか、のどちらか）。
+ * 2026-12-07 から、毎日の自動投稿は Vercel Cron（app/api/cron/daily-post → lib/blog-generator/daily.ts。保存先は Vercel Blob）。
+ * これは手元での試し書きと、GitHub Actions の旧方式（daily-blog.yml の legacy）用。
  *   npm run blog:generate          … 生成して保存（ANTHROPIC_API_KEY が必要）
  *   npm run blog:dry-run           … 生成と検査だけ（保存しない）
  *   DRY_RUN_FIXTURE=scripts/fixtures/blog-good.json npm run blog:dry-run … API を呼ばずに仕組みだけ確かめる

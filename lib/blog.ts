@@ -1,17 +1,23 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { unstable_cache } from "next/cache";
+import { cache as reactCache } from "react";
 import { postFrontmatterSchema, type PostFrontmatter } from "@/lib/blog-schema";
 import { blogClusters, getCluster, type BlogCluster } from "@/lib/blog-clusters";
+import { BLOB_TAG, POSTS_PREFIX, isBlobConfigured, mapLimit, slugFromPath, vercelBlobOps, type BlobEntry } from "@/lib/blog-blob";
 import { getService, servicePath } from "@/data/services";
 import { hasImage, type ImageKey } from "@/lib/images";
 
 /**
- * コラム記事の読み込み（サーバー専用。content/blog/*.md）。
- * WordPress などの外部システムは使わず、記事はリポジトリ内の Markdown として持つ。
- * 毎日の自動投稿（scripts/generate-blog-post.ts）は、このフォルダに1ファイル足してコミットする。
+ * コラム記事の読み込み（サーバー専用）。記事は前付け（frontmatter）つきの Markdown で、置き場所は2つ。
+ *   - content/blog/*.md（Git）… 手書きの記事と、2026-12-05 までの自動投稿（GitHub Actions が足してコミットしていた）
+ *   - Vercel Blob（lib/blog-blob.ts）… 2026-12-07 からの毎日の自動投稿（Vercel Cron → app/api/cron/daily-post）。同じ形の Markdown
+ * サイトの表示（ページ・sitemap・RSS）は getAllPosts（両方を合わせた一覧・非同期）を使い、絞り込みの関数（getPostsBy… など）に
+ * その一覧を渡す。手元の検査のスクリプトは getLocalPosts（Git だけ・同期）でもよい。
  *
- * frontmatter が検査に通らない記事があると、ビルドを失敗させる（壊れた記事を公開しないため）。
+ * frontmatter が検査に通らない Git の記事があると、ビルドを失敗させる（壊れた記事を公開しないため）。
+ * Blob の記事は、保存の前にサイトと同じ読み方（parsePost）で読めることを確かめてから置く。読めない記事があれば、その1本だけ外す。
  */
 export const BLOG_DIR = path.join(process.cwd(), "content", "blog");
 export const POSTS_PER_PAGE = 12;
@@ -90,47 +96,140 @@ function photoOf(fm: PostFrontmatter, cluster: BlogCluster, file: string): Post[
   return { image: cluster.image, alt: cluster.imageAlt };
 }
 
+/** 日本時間の今日（YYYY-MM-DD） */
+function todayJst(): string {
+  return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+/**
+ * 記事の Markdown（前付けつき）を、記事の形にする。content/blog のファイルと Vercel Blob の記事で同じ読み方。
+ * 形の誤り（frontmatter・ファイル名と slug・カテゴリ・cover の画像）があれば例外にする。
+ */
+export function parsePost(raw: string, file: string): Post {
+  const { data, content } = matter(raw);
+  const parsed = postFrontmatterSchema.safeParse(data);
+  if (!parsed.success) {
+    const detail = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join(" / ");
+    throw new Error(`[blog] ${file} の frontmatter が正しくありません → ${detail}`);
+  }
+  const fm = parsed.data;
+  if (`${fm.slug}.md` !== file) throw new Error(`[blog] ${file}: ファイル名と slug（${fm.slug}）が一致していません`);
+  const cluster = getCluster(fm.category);
+  if (!cluster) throw new Error(`[blog] ${file}: カテゴリ ${fm.category} がありません`);
+  const body = content.trim();
+  return { ...fm, body, cluster, photo: photoOf(fm, cluster, file), length: bodyLength(body), headings: extractHeadings(body) };
+}
+
+/** 新しい順。同じ日は slug 順で固定する */
+const byNewest = (a: Post, b: Post) => b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug);
+
 let cache: Post[] | null = null;
 
-export function getAllPosts(): Post[] {
-  if (cache && process.env.NODE_ENV === "production") return cache;
-  if (!fs.existsSync(BLOG_DIR)) return [];
-  const files = fs.readdirSync(BLOG_DIR).filter((f) => f.endsWith(".md") && !f.startsWith("_"));
-  const posts: Post[] = [];
-  for (const file of files) {
-    const raw = fs.readFileSync(path.join(BLOG_DIR, file), "utf8");
-    const { data, content } = matter(raw);
-    const parsed = postFrontmatterSchema.safeParse(data);
-    if (!parsed.success) {
-      const detail = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join(" / ");
-      throw new Error(`[blog] ${file} の frontmatter が正しくありません → ${detail}`);
+/**
+ * content/blog（Git）の記事（新しい順。今日より先の日付の記事＝予約投稿は含めない）。同期で読める（スクリプト・検査用）。
+ * サイトの表示は、Vercel Blob の自動投稿も合わせた getAllPosts を使う。dir は試験用
+ */
+export function getLocalPosts(dir: string = BLOG_DIR): Post[] {
+  const own = dir === BLOG_DIR;
+  if (own && cache && process.env.NODE_ENV === "production") return cache;
+  if (!fs.existsSync(dir)) {
+    // 本番の描き直し（ISR）・Cron でフォルダが見つからないのは、記事のファイルの同梱の失敗（next.config.ts の outputFileTracingIncludes）。
+    // 空の一覧で描き直すと記事が黙って消えるので、例外にして前のページを出しつづけてもらう
+    if (own && process.env.VERCEL && process.env.NEXT_PHASE !== "phase-production-build") {
+      throw new Error("[blog] content/blog が見つかりません（記事のファイルが関数に同梱されていない可能性）");
     }
-    const fm = parsed.data;
-    if (`${fm.slug}.md` !== file) throw new Error(`[blog] ${file}: ファイル名と slug（${fm.slug}）が一致していません`);
-    const cluster = getCluster(fm.category);
-    if (!cluster) throw new Error(`[blog] ${file}: カテゴリ ${fm.category} がありません`);
-    const body = content.trim();
-    posts.push({ ...fm, body, cluster, photo: photoOf(fm, cluster, file), length: bodyLength(body), headings: extractHeadings(body) });
+    return [];
   }
-  // 新しい順。同じ日は slug 順で固定する
-  posts.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug));
-  // 今日より先の日付の記事は出さない（予約投稿）
-  const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-  cache = posts.filter((p) => p.publishedAt <= today);
-  return cache;
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith(".md") && !f.startsWith("_"));
+  const posts = files.map((file) => parsePost(fs.readFileSync(path.join(dir, file), "utf8"), file));
+  posts.sort(byNewest);
+  const today = todayJst();
+  const out = posts.filter((p) => p.publishedAt <= today);
+  if (own) cache = out;
+  return out;
 }
 
-export function getPost(slug: string): Post | undefined {
-  return getAllPosts().find((p) => p.slug === slug);
+/**
+ * Vercel Blob の記事（blog/posts/<日付>/<slug>.md）を記事の形にする。読めない記事（前付けの欠けなど）は、その1本だけ外して記録に残す
+ * （Git の記事と違い、ビルドで止められないため。一覧全体は止めない）。read は、ページからは Next.js のキャッシュで包んだもの、Cron からはそのまま
+ */
+export async function readBlobPosts(entries: BlobEntry[], read: (e: BlobEntry) => Promise<string | null>): Promise<Post[]> {
+  const files = entries.filter((e) => e.pathname.startsWith(POSTS_PREFIX) && e.pathname.endsWith(".md"));
+  const texts = await mapLimit(files, 8, read);
+  const posts: Post[] = [];
+  files.forEach((e, k) => {
+    const raw = texts[k];
+    if (raw === null) return; // 一覧と読み出しの間に消された
+    try {
+      posts.push(parsePost(raw, `${slugFromPath(e.pathname)}.md`));
+    } catch (err) {
+      console.error(`[blog] Vercel Blob の記事を読めませんでした（${e.pathname}）`, err);
+    }
+  });
+  return posts;
 }
 
-export function getPostsByCluster(id: string): Post[] {
-  return getAllPosts().filter((p) => p.category === id);
+/**
+ * Git の記事と Blob の記事を1つの一覧にする（新しい順。今日より先の日付は含めない）。
+ * 同じ slug が両方（または Blob に2つ）あるときは、updatedAt の新しい方を出す。同じ日なら Git を優先する
+ * （見直し＝リライトした記事は、Blob のその日のフォルダに同じ slug で置かれる。Blob の記事を content/blog に移したときは二重にならない）
+ */
+export function mergePosts(fromGit: Post[], fromBlob: Post[], today: string = todayJst()): Post[] {
+  const bySlug = new Map<string, Post>(fromGit.map((p) => [p.slug, p]));
+  for (const p of [...fromBlob].sort((a, b) => a.updatedAt.localeCompare(b.updatedAt))) {
+    const cur = bySlug.get(p.slug);
+    if (!cur || p.updatedAt > cur.updatedAt) bySlug.set(p.slug, p);
+  }
+  return [...bySlug.values()].filter((p) => p.publishedAt <= today).sort(byNewest);
+}
+
+/**
+ * Vercel Blob の自動投稿（2026-12-07 から）。Next.js のキャッシュで包む：
+ * - 一覧はタグ BLOB_TAG・1時間。Cron が公開したら revalidateTag(BLOB_TAG) ですぐ捨てる（app/api/cron/daily-post）
+ * - 本文は pathname と ETag を鍵に持ちつづける（記事は上書きしない。変われば ETag が変わる＝別の鍵）
+ */
+const cachedBlobList = unstable_cache(async (): Promise<BlobEntry[]> => vercelBlobOps().list(POSTS_PREFIX), ["yokoju-blob-list-v1"], { tags: [BLOB_TAG], revalidate: 3600 });
+const cachedBlobText = unstable_cache(
+  async (pathname: string, etag: string): Promise<string | null> => {
+    void etag; // 鍵にだけ使う
+    return vercelBlobOps().read(pathname);
+  },
+  ["yokoju-blob-text-v1"],
+);
+
+async function blobPosts(): Promise<Post[]> {
+  if (!isBlobConfigured()) return [];
+  try {
+    return await readBlobPosts(await cachedBlobList(), (e) => cachedBlobText(e.pathname, e.etag));
+  } catch (e) {
+    // Next.js の外（tsx のスクリプト・試験）では unstable_cache が使えない → そのまま読む
+    if (String(e).includes("incrementalCache missing")) {
+      const ops = vercelBlobOps();
+      return readBlobPosts(await ops.list(POSTS_PREFIX), (x) => ops.read(x.pathname));
+    }
+    // 読めないときは投げる：実行時は ISR が前のページを出しつづけ、ビルド時は公開が止まる（前の本番がそのまま）。
+    // 「記事が消えた一覧」を作って配らないため
+    console.error("[blog] Vercel Blob の記事を読めませんでした", e);
+    throw e;
+  }
+}
+
+/**
+ * 公開中の記事（新しい順）。ページ・sitemap・RSS はここだけを使い、下の絞り込みの関数に渡す。
+ * content/blog（手書きの記事と 12/5 までの自動投稿）＋ Vercel Blob（12/7 からの自動投稿・見直し）。1回の描画の中では1回だけ読む（react の cache）
+ */
+export const getAllPosts = reactCache(async (): Promise<Post[]> => mergePosts(getLocalPosts(), await blobPosts()));
+
+export function getPost(all: Post[], slug: string): Post | undefined {
+  return all.find((p) => p.slug === slug);
+}
+
+export function getPostsByCluster(all: Post[], id: string): Post[] {
+  return all.filter((p) => p.category === id);
 }
 
 /** 複数のカテゴリにまたがる関連記事（サービスページの「関連コラム」用）。先に挙げたカテゴリを優先 */
-export function getPostsByClusters(ids: string[], limit = 4): Post[] {
-  const all = getAllPosts();
+export function getPostsByClusters(all: Post[], ids: string[], limit = 4): Post[] {
   const out: Post[] = [];
   for (const id of ids) {
     for (const p of all) {
@@ -141,10 +240,8 @@ export function getPostsByClusters(ids: string[], limit = 4): Post[] {
 }
 
 /** そのサービスを relatedServices に挙げている記事 */
-export function getPostsByService(serviceSlug: string, limit = 4): Post[] {
-  return getAllPosts()
-    .filter((p) => p.relatedServices.includes(serviceSlug))
-    .slice(0, limit);
+export function getPostsByService(all: Post[], serviceSlug: string, limit = 4): Post[] {
+  return all.filter((p) => p.relatedServices.includes(serviceSlug)).slice(0, limit);
 }
 
 /**
@@ -152,8 +249,7 @@ export function getPostsByService(serviceSlug: string, limit = 4): Post[] {
  * 1. 事例のデータで指定した記事　2. 本文からその事例へリンクしている記事・その事例の写真を冒頭に使っている記事
  * 3. 同じサービスを扱う記事　の順に選ぶ。
  */
-export function getPostsForWork(work: { slug: string; services: string[]; relatedArticles?: string[]; imageKeys: string[] }, limit = 3): Post[] {
-  const all = getAllPosts();
+export function getPostsForWork(all: Post[], work: { slug: string; services: string[]; relatedArticles?: string[]; imageKeys: string[] }, limit = 3): Post[] {
   const picked: Post[] = [];
   const add = (p?: Post) => {
     if (p && !picked.includes(p) && picked.length < limit) picked.push(p);
@@ -166,27 +262,25 @@ export function getPostsForWork(work: { slug: string; services: string[]; relate
   return picked;
 }
 
-export function getPostsByArea(areaSlug: string, limit = 4): Post[] {
-  return getAllPosts()
-    .filter((p) => p.relatedAreas.includes(areaSlug) || p.category === areaSlug)
-    .slice(0, limit);
+export function getPostsByArea(all: Post[], areaSlug: string, limit = 4): Post[] {
+  return all.filter((p) => p.relatedAreas.includes(areaSlug) || p.category === areaSlug).slice(0, limit);
 }
 
 /**
  * 記事の下に出す関連記事。指定があればそれを、足りなければ 同じカテゴリ → 同じサービス →
  * 主なサービスの「関連するサービス」を扱う記事 の順に補う（記事どうしを2本以上つなぐため）。
  */
-export function getRelatedPosts(post: Post, limit = 3): Post[] {
-  const all = getAllPosts().filter((p) => p.slug !== post.slug);
+export function getRelatedPosts(all: Post[], post: Post, limit = 3): Post[] {
+  const others = all.filter((p) => p.slug !== post.slug);
   const picked: Post[] = [];
   const add = (p?: Post) => {
     if (p && !picked.includes(p) && picked.length < limit) picked.push(p);
   };
-  post.relatedArticles.forEach((slug) => add(all.find((p) => p.slug === slug)));
-  all.filter((p) => p.category === post.category).forEach(add);
-  all.filter((p) => p.relatedServices.some((s) => post.relatedServices.includes(s))).forEach(add);
+  post.relatedArticles.forEach((slug) => add(others.find((p) => p.slug === slug)));
+  others.filter((p) => p.category === post.category).forEach(add);
+  others.filter((p) => p.relatedServices.some((s) => post.relatedServices.includes(s))).forEach(add);
   const neighbors = getService(post.relatedServices[0] ?? "")?.related ?? [];
-  all.filter((p) => neighbors.includes(p.relatedServices[0])).forEach(add);
+  others.filter((p) => neighbors.includes(p.relatedServices[0])).forEach(add);
   return picked;
 }
 
@@ -199,9 +293,9 @@ export function paginate<T>(items: T[], page: number): T[] {
 }
 
 /** 記事が1本以上あるカテゴリ（一覧のタブ・サイトマップ用） */
-export function activeClusters(): { cluster: BlogCluster; count: number }[] {
+export function activeClusters(all: Post[]): { cluster: BlogCluster; count: number }[] {
   const counts = new Map<string, number>();
-  for (const p of getAllPosts()) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+  for (const p of all) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
   return [...counts.entries()]
     .map(([id, count]) => ({ cluster: getCluster(id)!, count }))
     .sort((a, b) => b.count - a.count || a.cluster.name.localeCompare(b.cluster.name, "ja"));

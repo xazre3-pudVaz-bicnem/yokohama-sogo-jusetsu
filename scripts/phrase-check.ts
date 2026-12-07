@@ -11,7 +11,7 @@ import { publishedAreas } from "@/data/areas";
 import { allFaqs } from "@/data/faq";
 import { services } from "@/data/services";
 import { works } from "@/data/works";
-import { getAllPosts } from "@/lib/blog";
+import { getLocalPosts } from "@/lib/blog";
 
 const texts = new Set<string>();
 for (const s of services) {
@@ -20,7 +20,7 @@ for (const s of services) {
 for (const w of works) [w.title, ...w.points.map((p) => p.title)].forEach((t) => texts.add(t));
 for (const a of publishedAreas) [a.h1, ...a.facts.map((f) => f.value), ...a.sections.flatMap((sec) => [sec.heading, ...(sec.items ?? []).map((i) => i.title)]), ...a.serviceNotes.map((n) => n.title), ...a.faqs.map((f) => f.q)].forEach((t) => texts.add(t));
 for (const f of allFaqs) texts.add(f.q);
-for (const p of getAllPosts()) [p.title, ...p.headings.map((h) => h.text)].forEach((t) => texts.add(t));
+for (const p of getLocalPosts()) [p.title, ...p.headings.map((h) => h.text)].forEach((t) => texts.add(t));
 
 let bad = 0;
 for (const t of texts) {

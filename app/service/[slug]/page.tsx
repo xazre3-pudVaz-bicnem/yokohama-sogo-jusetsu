@@ -12,6 +12,8 @@ export function generateStaticParams() {
 }
 
 export const dynamicParams = false;
+// 関連するコラムの一覧（Vercel Blob の自動投稿を含む）を、公開の合図（Cron の revalidatePath）と1時間ごとに描き直す（ISR）
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

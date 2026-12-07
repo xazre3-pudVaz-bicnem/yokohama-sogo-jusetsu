@@ -10,7 +10,7 @@ import { fixedKeywordOwners, normalizeKeyword, seoPageFor } from "@/data/seo-key
 import { servicePath, services } from "@/data/services";
 import { isHandedOverTopic } from "@/data/specialty";
 import { serviceSlugsWithWorkList, works } from "@/data/works";
-import { BLOG_DIR, getAllPosts, type Post } from "@/lib/blog";
+import { BLOG_DIR, getAllPosts, getLocalPosts, type Post } from "@/lib/blog";
 import { getCluster } from "@/lib/blog-clusters";
 import { backlog } from "@/lib/blog-generator/backlog";
 import { BASE_SECTIONS, loadFactSheet, type FactSheet } from "@/lib/blog-generator/facts";
@@ -36,7 +36,8 @@ import { siteConfig } from "@/lib/site";
  *   2. 書く … Claude に、事実シート（docs/VERIFIED_FACTS.md）と題材を渡して原稿を書かせる
  *   3. 機械の検査 … lib/blog-generator/validate.ts（決まり文句・数値・リンク・重複）
  *   4. 読み直し … 別の呼び出しで、原稿の主張を事実シートと1つずつ照らし合わせる
- *   5. 3 と 4 の両方に通ったときだけ、content/blog/<slug>.md に保存する
+ *   5. 3 と 4 の両方に通ったときだけ保存する。保存先は、毎日の自動投稿（2026-12-07 から Vercel Cron。lib/blog-generator/daily.ts）は
+ *      Vercel Blob の blog/posts/<日付>/<slug>.md、手で動かす npm run blog:generate は content/blog/<slug>.md（どちらも同じ形）
  *      通らなければ、指摘を渡して書き直させる（最大 MAX_ATTEMPTS 回）。それでも通らなければ、その日は公開しない
  *
  * 「毎日かならず公開する」より「基準を満たした日だけ公開する」を優先している。
@@ -56,7 +57,11 @@ import { siteConfig } from "@/lib/site";
  */
 export const WRITER_MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
 export const REVIEW_MODEL = process.env.ANTHROPIC_REVIEW_MODEL || "claude-opus-5-5";
-const MAX_ATTEMPTS = 4;
+/**
+ * 書く回数の上限（最初の執筆＋書き直し）。2026-12-07 に 4 → 5（書き直しを 3 → 4 回に。Vercel Cron へ移すときの方針で、書き直しの回数を 4 回にそろえた）。
+ * Vercel の関数の時間の上限（800 秒）があるため、1回の実行で書き切れないときは、続きを次の回（予備の回）が引き継ぐ（合わせて5回まで）
+ */
+const MAX_ATTEMPTS = 5;
 const MAX_TOKENS = 64000;
 const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 
@@ -87,12 +92,56 @@ const ReviewSchema = z.object({
 type ReviewOutput = z.infer<typeof ReviewSchema>;
 
 export type GenerateMode = "new" | "refresh";
+
+/** API の呼び出し1回の記録（かかった時間と量。Vercel の関数の時間の上限の見積もりと、実行の記録に使う） */
+export type CallRecord = { label: string; model: string; ms: number; input: number; output: number; cacheRead: number; cacheWrite: number };
+
+/**
+ * 関数の時間の上限（Vercel の maxDuration）が近くて、書き直しの途中で止めた記事の状態。
+ * 次の回（予備の回など）が、ここから続きを直す（書き直しの回数は合わせて MAX_ATTEMPTS まで）。lib/blog-generator/daily.ts が Vercel Blob に置く
+ */
+export type ResumeState = {
+  v: 1;
+  /** 始めた日（日本時間）。別の日には使わない */
+  date: string;
+  mode: GenerateMode;
+  /** 題材の slug（新しい記事）か、見直す記事の slug */
+  slug: string;
+  /** 書いた回数（執筆・書き直しの呼び出しの数） */
+  attempts: number;
+  /** 最後に書いた原稿 */
+  out: ArticleOutput;
+  /** その原稿への指摘（pendingReview のときは空） */
+  problems: string[];
+  /** 機械の検査には通ったが、読み直しの前で止まった */
+  pendingReview: boolean;
+  cost: number;
+  log: string[];
+};
+
 export type GenerateResult =
-  | { status: "published"; mode: GenerateMode; slug: string; draft: ArticleDraft; file: string; attempts: number; cost: number; log: string[] }
-  | { status: "dry-run"; mode: GenerateMode; slug: string; draft: ArticleDraft; file: string; attempts: number; cost: number; log: string[] }
+  | { status: "published"; mode: GenerateMode; slug: string; draft: ArticleDraft; file: string; attempts: number; cost: number; log: string[]; calls: CallRecord[] }
+  | { status: "dry-run"; mode: GenerateMode; slug: string; draft: ArticleDraft; file: string; attempts: number; cost: number; log: string[]; calls: CallRecord[] }
   /** alreadyPosted：今日の分は公開・更新済み（正常）。それ以外の skipped は「書くものが無かった」（題材切れなど。ワークフローは失敗にして知らせる） */
   | { status: "skipped"; reason: string; log: string[]; alreadyPosted?: boolean }
-  | { status: "rejected"; mode: GenerateMode; slug: string; reason: string; attempts: number; cost: number; log: string[]; lastDraft?: ArticleDraft };
+  /**
+   * 基準を満たさなかった（公開しない）。problems は最後の指摘。
+   * timedOut は、関数の時間の上限が近くて途中で止めたもの（resume に続きの状態。基準の不合格ではない）
+   */
+  | {
+      status: "rejected";
+      mode: GenerateMode;
+      slug: string;
+      reason: string;
+      attempts: number;
+      cost: number;
+      log: string[];
+      lastDraft?: ArticleDraft;
+      problems?: string[];
+      calls?: CallRecord[];
+      timedOut?: boolean;
+      resume?: ResumeState;
+    };
 
 /* ------------------------------------------------------------------ */
 /* 題材選び                                                            */
@@ -104,7 +153,7 @@ const PRIORITY_ORDER = { P0: 0, P1: 1, P2: 2 } as const;
  * すでに記事がある題材、主キーワードが公開済みの記事・固定ページと同じ題材、検索意図が近い題材は選ばない
  * （同じ検索意図の記事を2本作らない。内容を足したいときは、既存の記事を見直す）。
  */
-export function pickTopic(existing: Pick<Post, "slug" | "intent" | "category" | "keywords">[], override?: string): Topic | null {
+export function pickTopic(existing: Pick<Post, "slug" | "intent" | "category" | "keywords">[], override?: string, avoid?: ReadonlySet<string>): Topic | null {
   if (override) return getTopic(override) ?? null;
   const count = new Map<string, number>();
   for (const p of existing) count.set(p.category, (count.get(p.category) ?? 0) + 1);
@@ -113,6 +162,8 @@ export function pickTopic(existing: Pick<Post, "slug" | "intent" | "category" | 
   const candidates = topics
     .map((t, index) => ({ t, index }))
     .filter(({ t }) => !existing.some((e) => e.slug === t.slug))
+    // その日に基準を満たさなかった題材（Vercel Cron の予備の回が、同じ題材を同じ日に書き直さない。次の日はまた選ばれる）
+    .filter(({ t }) => !avoid?.has(t.slug))
     // 給湯器の題材と、太陽光・蓄電池の一般的な題材と、エアコンの題材は、同じ会社の専門サイトの自動投稿が書く
     // （2つのサイトで同じ検索語を取り合わないため。data/specialty.ts）
     .filter(({ t }) => !isHandedOverTopic(t.cluster, t.keyword))
@@ -204,14 +255,14 @@ export function refreshReasons(post: Post, sheet: FactSheet): RefreshReason[] {
 const isOptionalReason = (r: RefreshReason) => r.instruction.startsWith("このサービスの施工事例があります");
 
 /** 見直す記事を選ぶ。理由の多い記事を先に、同じなら更新日の古い記事を先に。直近7日以内に更新した記事は選ばない */
-export function pickRefreshTarget(posts: Post[], sheet: FactSheet, today: string, override?: string): { post: Post; reasons: RefreshReason[] } | null {
+export function pickRefreshTarget(posts: Post[], sheet: FactSheet, today: string, override?: string, avoid?: ReadonlySet<string>): { post: Post; reasons: RefreshReason[] } | null {
   if (override) {
     const post = posts.find((p) => p.slug === override);
     return post ? { post, reasons: refreshReasons(post, sheet) } : null;
   }
   const cooldown = new Date(Date.parse(`${today}T00:00:00Z`) - 7 * 86_400_000).toISOString().slice(0, 10);
   const candidates = posts
-    .filter((p) => p.updatedAt <= cooldown)
+    .filter((p) => p.updatedAt <= cooldown && !avoid?.has(p.slug))
     .map((post) => ({ post, reasons: refreshReasons(post, sheet) }))
     .filter((c) => c.reasons.some((r) => !isOptionalReason(r)));
   candidates.sort((a, b) => b.reasons.length - a.reasons.length || a.post.updatedAt.localeCompare(b.post.updatedAt) || a.post.slug.localeCompare(b.post.slug));
@@ -371,10 +422,33 @@ class Session {
   useFallbacks = process.env.ANTHROPIC_FALLBACKS !== "off";
   cost = 0;
   log: string[] = [];
+  calls: CallRecord[] = [];
+  /**
+   * 呼び出しにかかる時間の見込み（ミリ秒）。この実行で実際にかかった時間で置き換える。
+   * deadline（Vercel の関数の時間の上限の手前）までに、書く＋読み直す が終わる見込みが無ければ、始めない（lib/blog-generator/daily.ts）
+   */
+  private estimate = { write: 180_000, review: 90_000 };
+
+  /**
+   * deadline … この時刻で API の呼び出しを打ち切る（関数ごと止められる前に、記録と鍵の片付けをするため）
+   * softDeadline … この時刻を過ぎたら、新しく書き始めない（1回の実行を 560 秒ほどに収める。読み直しは deadline まで）
+   */
+  constructor(
+    private readonly deadline?: number,
+    private readonly softDeadline?: number,
+  ) {}
 
   note(line: string) {
     this.log.push(line);
     console.log(line);
+  }
+
+  /** 書く（＋そのあとの読み直し）／読み直す呼び出しを、締め切りまでに終えられる見込みがあるか */
+  fits(kind: "write" | "review"): boolean {
+    if (kind === "write" && this.softDeadline && Date.now() >= this.softDeadline) return false;
+    if (!this.deadline) return true;
+    const left = this.deadline - Date.now();
+    return kind === "write" ? left >= this.estimate.write + this.estimate.review : left >= this.estimate.review;
   }
 
   private addCost(model: string, usage: { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null }) {
@@ -389,30 +463,45 @@ class Session {
    * モデルが安全上の理由で応答を断った場合に備えて、既定では代替モデルへの切り替え（fallbacks）を有効にしている。
    * 切り替えの指定が受け付けられない環境では、指定を外して1回だけやり直す。
    */
-  async json<T>(args: { model: string; system: Anthropic.TextBlockParam[]; user: string; schema: z.ZodType<T>; effort: "medium" | "high" | "xhigh"; label: string }): Promise<T> {
+  async json<T>(args: { model: string; system: Anthropic.TextBlockParam[]; user: string; schema: z.ZodType<T>; effort: "medium" | "high" | "xhigh"; label: string; kind: "write" | "review" }): Promise<T> {
     const base = {
       model: args.model,
       max_tokens: MAX_TOKENS,
       system: args.system,
       messages: [{ role: "user" as const, content: args.user }],
     };
+    // 締め切りがあれば（Vercel の Cron）、そこで呼び出しを打ち切る（関数ごと止められて、記録も鍵の片付けも残らない、を防ぐ）
+    const options = this.deadline ? { signal: AbortSignal.timeout(Math.max(1_000, this.deadline - Date.now())) } : undefined;
+    const started = Date.now();
 
     let message: { stop_reason: string | null; usage: Anthropic.Usage | Anthropic.Beta.BetaUsage; parsed_output: T | null; model: string };
-    if (this.useFallbacks) {
-      try {
-        message = await this.client.beta.messages
-          .stream({ ...base, betas: [FALLBACK_BETA], fallbacks: "default", output_config: { effort: args.effort, format: betaZodOutputFormat(args.schema) } })
-          .finalMessage();
-      } catch (e) {
-        if (!(e instanceof Anthropic.BadRequestError)) throw e;
-        this.note(`  （代替モデルへの切り替えの指定が受け付けられなかったため、指定を外してやり直します：${e.message.slice(0, 120)}）`);
-        this.useFallbacks = false;
-        message = await this.client.messages.stream({ ...base, output_config: { effort: args.effort, format: zodOutputFormat(args.schema) } }).finalMessage();
+    try {
+      if (this.useFallbacks) {
+        try {
+          message = await this.client.beta.messages
+            .stream({ ...base, betas: [FALLBACK_BETA], fallbacks: "default", output_config: { effort: args.effort, format: betaZodOutputFormat(args.schema) } }, options)
+            .finalMessage();
+        } catch (e) {
+          if (!(e instanceof Anthropic.BadRequestError)) throw e;
+          this.note(`  （代替モデルへの切り替えの指定が受け付けられなかったため、指定を外してやり直します：${e.message.slice(0, 120)}）`);
+          this.useFallbacks = false;
+          message = await this.client.messages.stream({ ...base, output_config: { effort: args.effort, format: zodOutputFormat(args.schema) } }, options).finalMessage();
+        }
+      } else {
+        message = await this.client.messages.stream({ ...base, output_config: { effort: args.effort, format: zodOutputFormat(args.schema) } }, options).finalMessage();
       }
-    } else {
-      message = await this.client.messages.stream({ ...base, output_config: { effort: args.effort, format: zodOutputFormat(args.schema) } }).finalMessage();
+    } catch (e) {
+      // 締め切りで打ち切った（または時間切れ）→ 書き直しでは解決しない止まり方として、呼び出し元が続きの状態を残す
+      if (this.deadline && (e instanceof Anthropic.APIUserAbortError || e instanceof Anthropic.APIConnectionTimeoutError || Date.now() >= this.deadline)) {
+        throw new TimeoutStop(`${args.label}：関数の時間の上限が近いため、呼び出しを打ち切りました（${Math.round((Date.now() - started) / 1000)}秒）`);
+      }
+      throw e;
     }
 
+    const ms = Date.now() - started;
+    this.estimate[args.kind] = Math.max(ms * 1.1, args.kind === "write" ? 60_000 : 30_000);
+    const u = message.usage;
+    this.calls.push({ label: args.label, model: message.model || args.model, ms, input: u.input_tokens, output: u.output_tokens, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0 });
     this.addCost(args.model, message.usage);
     if (message.model && message.model !== args.model) this.note(`  （${args.label}：${args.model} が応答を断ったため、${message.model} が応答しました）`);
     if (message.stop_reason === "refusal") throw new StopError(`${args.label}：モデルが応答を断りました（refusal）`);
@@ -424,6 +513,9 @@ class Session {
 
 /** 書き直しでは解決しない止まり方（応答を断られた・途中で切れた） */
 class StopError extends Error {}
+
+/** 関数の時間の上限（締め切り）で、呼び出しを打ち切った */
+class TimeoutStop extends Error {}
 
 /* ------------------------------------------------------------------ */
 /* 原稿 → 記事                                                          */
@@ -447,10 +539,11 @@ function toSources(urls: string[], sheet: FactSheet, today: string): ArticleDraf
  * 書いた記事の副キーワードがこれと重なると、公開前の検査（npm run seo:audit）で「同じ検索語を2つのページが狙っている」となり、
  * その日の記事が捨てられる（2026-10-14 に、候補と同じ「エコキュート 排水 膨張水」を副キーワードにして止まった）。
  * 重なる語は、保存する前に外す（主キーワードは題材で決めた語のまま）。
+ * posts は公開中の記事（自動投稿は Git と Vercel Blob を合わせた一覧を渡す。既定は content/blog だけ）。
  */
-export function reservedKeywords(selfSlug: string): Set<string> {
+export function reservedKeywords(selfSlug: string, posts: Post[] = getLocalPosts()): Set<string> {
   const out = new Set<string>(fixedKeywordOwners().keys());
-  for (const p of getAllPosts()) if (p.slug !== selfSlug) for (const k of p.keywords) out.add(normalizeKeyword(k));
+  for (const p of posts) if (p.slug !== selfSlug) for (const k of p.keywords) out.add(normalizeKeyword(k));
   for (const w of works) if (w.keyword) out.add(normalizeKeyword(w.keyword));
   for (const t of topics) if (t.slug !== selfSlug) out.add(normalizeKeyword(t.keyword));
   for (const c of backlog) out.add(normalizeKeyword(c.keyword));
@@ -473,14 +566,14 @@ function withPrimary(primary: string, rest: string[], reserved: Set<string>): st
   return [primary, ...kept].slice(0, 8);
 }
 
-/** 新しい記事：原稿に、題材で決めた項目（slug・カテゴリ・主キーワード・日付など）を足す */
-export function toDraft(out: ArticleOutput, topic: Topic, sheet: FactSheet, today: string): ArticleDraft {
+/** 新しい記事：原稿に、題材で決めた項目（slug・カテゴリ・主キーワード・日付など）を足す。posts は reservedKeywords に渡す公開中の記事 */
+export function toDraft(out: ArticleOutput, topic: Topic, sheet: FactSheet, today: string, posts?: Post[]): ArticleDraft {
   return {
     title: out.title.trim(),
     slug: topic.slug,
     description: out.description.trim(),
     category: topic.cluster,
-    keywords: withPrimary(topic.keyword, out.keywords, reservedKeywords(topic.slug)),
+    keywords: withPrimary(topic.keyword, out.keywords, reservedKeywords(topic.slug, posts)),
     intent: topic.intent,
     publishedAt: today,
     updatedAt: today,
@@ -499,7 +592,7 @@ export function toDraft(out: ArticleOutput, topic: Topic, sheet: FactSheet, toda
  * 見直し：公開済みの記事の項目（slug・カテゴリ・主キーワード・検索意図・公開日・写真など）はそのままに、
  * 題名・説明文・本文・質問と答え・関連記事・出典だけを原稿のものに替え、更新日を今日にする。
  */
-export function toRefreshedDraft(out: ArticleOutput, post: Post, sheet: FactSheet, today: string): ArticleDraft {
+export function toRefreshedDraft(out: ArticleOutput, post: Post, sheet: FactSheet, today: string, posts?: Post[]): ArticleDraft {
   const { body: _body, cluster: _cluster, photo: _photo, length: _length, headings: _headings, ...front } = post;
   void _body;
   void _cluster;
@@ -510,7 +603,7 @@ export function toRefreshedDraft(out: ArticleOutput, post: Post, sheet: FactShee
     ...front,
     title: out.title.trim(),
     description: out.description.trim(),
-    keywords: withPrimary(post.keywords[0], out.keywords, reservedKeywords(post.slug)),
+    keywords: withPrimary(post.keywords[0], out.keywords, reservedKeywords(post.slug, posts)),
     faq: out.faq.map((f) => ({ q: f.q.trim(), a: f.a.trim() })),
     relatedArticles: out.relatedArticles,
     sources: toSources(out.sources, sheet, today),
@@ -563,7 +656,7 @@ function newJob(topic: Topic, existing: Post[], sheet: FactSheet, today: string)
     headline: `新しい記事：${topic.slug}（${cluster.name}・${topic.priority}）… ${topic.intent}`,
     brief: topicBrief(topic, existing, today),
     ask: "上の題材で、記事を書いてください。",
-    build: (out) => toDraft(out, topic, sheet, today),
+    build: (out) => toDraft(out, topic, sheet, today, existing),
     factSections: topic.facts,
     others: existing,
     reviewNote: `- 答える検索意図：${topic.intent}\n- この記事で数値を使ってよい事実シートの節：${[...BASE_SECTIONS, ...topic.facts].join("、")}`,
@@ -613,7 +706,7 @@ function refreshJob(post: Post, reasons: RefreshReason[], existing: Post[], shee
     headline: `見直し：${post.slug}（${cluster.name}）… 理由 ${reasons.length} 件\n${reasons.map((r) => `  - ${r.instruction}`).join("\n")}`,
     brief,
     ask: "上の理由に沿って、いまの記事を見直してください。",
-    build: (out) => toRefreshedDraft(out, post, sheet, today),
+    build: (out) => toRefreshedDraft(out, post, sheet, today, existing),
     factSections,
     others,
     reviewNote: `- 公開済みの記事の見直し\n- 答える検索意図：${post.intent}\n- この記事で数値を使ってよい事実シートの節：${scope}`,
@@ -625,72 +718,178 @@ function refreshJob(post: Post, reasons: RefreshReason[], existing: Post[], shee
   };
 }
 
-export async function generatePost(): Promise<GenerateResult> {
-  const today = todayJst();
-  const existing = getAllPosts();
+/** 記事の保存先。GitHub Actions の方式（scripts/generate-blog-post.ts）は content/blog、Vercel Cron の方式は Vercel Blob（lib/blog-generator/daily.ts） */
+export type PostStore = {
+  /** 保存した記事の置き場所（記録に出す） */
+  save(draft: ArticleDraft, markdown: string): Promise<string>;
+};
+
+/** content/blog/<slug>.md に書く（GitHub Actions の方式。2026-12-05 までの本番） */
+export function fileStore(dir: string = BLOG_DIR): PostStore {
+  return {
+    async save(draft, markdown) {
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, `${draft.slug}.md`), markdown, "utf8");
+      return `content/blog/${draft.slug}.md`;
+    },
+  };
+}
+
+export type GenerateOptions = {
+  /** 公開中の記事（既定は getAllPosts()＝content/blog と Vercel Blob を合わせた一覧） */
+  posts?: Post[];
+  /** 今日（日本時間。既定は実行した日） */
+  today?: string;
+  /** 保存先（既定は content/blog） */
+  store?: PostStore;
+  /**
+   * 保存の前の点検（GitHub Actions では保存のあとに blog:audit・build・seo:audit で確かめていたもの）。
+   * 指摘が1つでもあれば保存しない（書き直しには回さない。GitHub Actions で push しなかったのと同じ）
+   */
+  gate?: (draft: ArticleDraft, markdown: string) => string[];
+  /** 以下は、指定しなければ環境変数（DRY_RUN・TOPIC・REFRESH・FORCE）から決める。BLOG_MODE・BLOG_REFRESH_RATIO は decideMode が読む */
+  dryRun?: boolean;
+  topic?: string;
+  refresh?: string;
+  force?: boolean;
+  /** 新しい記事か見直しかを固定する（指定しなければ BLOG_MODE、それも無ければ日付から決める） */
+  mode?: GenerateMode;
+  /** 試験用：API を呼ばずに、この原稿を順に使う（読み直しは行わない。DRY_RUN_FIXTURE と違い、保存先に保存する） */
+  fixtures?: ArticleOutput[];
+  /** この時刻（ミリ秒）までに API の呼び出しを終える（Vercel の関数の時間の上限）。間に合わなければ、続きの状態（resume）を返して止める */
+  deadline?: number;
+  /** この時刻を過ぎたら、新しく書き始めない（読み直しは deadline まで行う） */
+  softDeadline?: number;
+  /** 前の回が時間の上限で止めた続き（同じ日のものだけ使う） */
+  resume?: ResumeState;
+  /** 選ばない題材・記事の slug（その日に基準を満たさなかったもの。Vercel Cron の予備の回） */
+  avoid?: ReadonlySet<string>;
+};
+
+export async function generatePost(opts: GenerateOptions = {}): Promise<GenerateResult> {
+  const today = opts.today ?? todayJst();
+  const existing = opts.posts ?? (await getAllPosts());
   const fixture = process.env.DRY_RUN_FIXTURE;
   // 確認用の原稿（fixture）は、公開する記事ではない。DRY_RUN を付け忘れても保存しない
-  const dryRun = process.env.DRY_RUN === "1" || !!fixture;
-  const session = new Session();
+  const dryRun = opts.dryRun ?? (process.env.DRY_RUN === "1" || !!fixture);
+  const store = opts.store ?? fileStore();
+  const session = new Session(opts.deadline, opts.softDeadline);
   const skipped = (reason: string): GenerateResult => ({ status: "skipped", reason, log: session.log });
 
-  const forced = process.env.FORCE || process.env.TOPIC || process.env.REFRESH;
+  const resume = opts.resume && opts.resume.v === 1 && opts.resume.date === today ? opts.resume : undefined;
+  const topicOverride = resume ? (resume.mode === "new" ? resume.slug : undefined) : (opts.topic ?? process.env.TOPIC);
+  const refreshOverride = resume ? (resume.mode === "refresh" ? resume.slug : undefined) : (opts.refresh ?? process.env.REFRESH);
+  // 題材・記事を指定した実行は、今日の記事があっても書く（GitHub Actions の手動の実行と同じ）。force を明示したときは、それに従う
+  const forced = opts.force ?? Boolean(process.env.FORCE || (!resume && (topicOverride || refreshOverride)));
   if (!forced && existing.some((p) => p.publishedAt === today || p.updatedAt === today)) {
     return { status: "skipped", reason: `今日（${today}）は、すでに記事を公開または更新しています（1日1本）`, log: session.log, alreadyPosted: true };
   }
 
   const sheet = loadFactSheet();
-  const topic = process.env.REFRESH ? null : pickTopic(existing, process.env.TOPIC);
-  const target = process.env.TOPIC ? null : pickRefreshTarget(existing, sheet, today, process.env.REFRESH);
-  const mode: GenerateMode = process.env.TOPIC ? "new" : process.env.REFRESH ? "refresh" : decideMode(today, !!target, !!topic);
+  const topic = refreshOverride ? null : pickTopic(existing, topicOverride, opts.avoid);
+  const target = topicOverride ? null : pickRefreshTarget(existing, sheet, today, refreshOverride, opts.avoid);
+  const mode: GenerateMode = topicOverride ? "new" : refreshOverride ? "refresh" : (opts.mode ?? decideMode(today, !!target, !!topic));
 
   let job: Job;
   if (mode === "refresh") {
-    if (!target) return skipped(process.env.REFRESH ? `記事 ${process.env.REFRESH} がありません` : "見直す理由のある記事がありません（日付だけの更新はしません）");
+    if (!target) return skipped(refreshOverride ? `記事 ${refreshOverride} がありません` : "見直す理由のある記事がありません（日付だけの更新はしません）");
     if (!target.reasons.length) return skipped(`記事 ${target.post.slug} には、見直す理由がありません（日付だけの更新はしません）`);
     job = refreshJob(target.post, target.reasons, existing, sheet, today);
   } else {
     if (!topic) {
-      return skipped(process.env.TOPIC ? `題材 ${process.env.TOPIC} が topics.ts にありません` : "書ける題材が残っていません（lib/blog-generator/topics.ts に題材を足してください）");
+      return skipped(topicOverride ? `題材 ${topicOverride} が topics.ts にありません` : "書ける題材が残っていません（lib/blog-generator/topics.ts に題材を足してください）");
     }
     if (existing.some((p) => p.slug === topic.slug)) return skipped(`題材 ${topic.slug} の記事はすでにあります`);
     job = newJob(topic, existing, sheet, today);
   }
 
   const ctx = { sheet, existing: job.others, factSections: job.factSections };
-  session.note(job.headline);
-  session.note(fixture ? `確認用の原稿を使います：${fixture}` : `書くモデル：${WRITER_MODEL}／読み直すモデル：${REVIEW_MODEL}`);
+  if (resume) {
+    session.log.push(...resume.log);
+    session.cost = resume.cost;
+    session.note(`（前の回が時間の上限で止めた続き：${resume.attempts}回書いたところから${resume.pendingReview ? "、読み直しを行います" : "、書き直します"}）`);
+  } else {
+    session.note(job.headline);
+  }
+  const testFixtures = opts.fixtures;
+  session.note(fixture ? `確認用の原稿を使います：${fixture}` : testFixtures ? "試験用の原稿を使います（API は呼びません）" : `書くモデル：${WRITER_MODEL}／読み直すモデル：${REVIEW_MODEL}`);
 
   const system = writerSystem(sheet);
-  const fixtures: ArticleOutput[] = fixture ? [JSON.parse(fs.readFileSync(fixture, "utf8"))].flat() : [];
+  const fixtures: ArticleOutput[] = testFixtures ?? (fixture ? [JSON.parse(fs.readFileSync(fixture, "utf8"))].flat() : []);
+  const useFixtures = Boolean(fixture || testFixtures);
+  /** この回で使った確認用の原稿の数 */
+  let used = 0;
   const base = { mode: job.mode, slug: job.slug };
 
   let draft: ArticleDraft | undefined;
+  let lastOut: ArticleOutput | undefined;
   let problems: string[] = [];
-  let attempts = 0;
+  let attempts = resume?.attempts ?? 0;
+  let pendingReview = false;
+  if (resume) {
+    lastOut = resume.out;
+    draft = job.build(resume.out);
+    problems = resume.problems;
+    pendingReview = resume.pendingReview;
+  }
+  /** いまの段階（締め切りで止めたときに、どこから続けるかを決める） */
+  let stage: "write" | "review" = "write";
+
+  /** 締め切りが近いので止める（続きの状態を返す。次の回が続きから直す） */
+  const stopForTime = (at: "write" | "review", detail?: string): GenerateResult => {
+    const reason = `${detail ? `${detail}。` : ""}関数の時間の上限が近いため、${at === "write" ? `${attempts + 1}回目の${attempts ? "書き直し" : "執筆"}` : `${attempts}回目の読み直し`}の前で止めました（次の回が${lastOut ? "続きから直します" : "はじめから書きます"}）`;
+    session.note(reason);
+    return {
+      status: "rejected",
+      ...base,
+      reason,
+      attempts,
+      cost: session.cost,
+      log: session.log,
+      lastDraft: draft,
+      problems,
+      calls: session.calls,
+      timedOut: true,
+      resume: lastOut
+        ? { v: 1, date: today, mode: job.mode, slug: job.slug, attempts, out: lastOut, problems: at === "review" ? [] : problems, pendingReview: at === "review", cost: session.cost, log: session.log }
+        : undefined,
+    };
+  };
 
   try {
-    for (attempts = 1; attempts <= MAX_ATTEMPTS; attempts++) {
-      /* 書く／書き直す */
+    for (;;) {
+      /* 書く／書き直す（前の回が読み直しの前で止めた原稿は、書かずに検査と読み直しから） */
       let out: ArticleOutput;
-      if (fixture) {
-        const fx = fixtures[attempts - 1];
-        if (!fx) {
-          attempts -= 1; // 確認用の原稿が尽きた（この回は書いていない）
-          break;
-        }
-        out = ArticleSchema.parse(fx);
-      } else if (!draft) {
-        out = await session.json({ model: WRITER_MODEL, system, user: `${job.brief}\n\n${job.ask}`, schema: ArticleSchema, effort: "high", label: `試行${attempts}（執筆）` });
+      if (pendingReview && lastOut) {
+        out = lastOut;
+        pendingReview = false;
       } else {
-        out = await session.json({
-          model: WRITER_MODEL,
-          system,
-          user: `${job.brief}\n\n## 前回の原稿\n\`\`\`json\n${JSON.stringify(toOutput(draft), null, 2)}\n\`\`\`\n\n## 直してほしい点\n${problems.map((p, i) => `${i + 1}. ${p}`).join("\n")}\n\n前回の原稿を、上の点だけ直してください。指摘されていない文は、一字も変えないでください（全体を書き直すと、別の場所に新しい誤りが入るためです）。数値を直すときは、事実シートの記述に合わせるか、その文を削ってください。`,
-          schema: ArticleSchema,
-          effort: "high",
-          label: `試行${attempts}（書き直し）`,
-        });
+        if (attempts >= MAX_ATTEMPTS) break;
+        if (useFixtures) {
+          const fx = fixtures[used];
+          if (!fx) break; // 確認用の原稿が尽きた（この回は書いていない）
+          used += 1;
+          attempts += 1;
+          out = ArticleSchema.parse(fx);
+        } else {
+          stage = "write";
+          if (!session.fits("write")) return stopForTime("write");
+          attempts += 1;
+          if (!draft) {
+            out = await session.json({ model: WRITER_MODEL, system, user: `${job.brief}\n\n${job.ask}`, schema: ArticleSchema, effort: "high", label: `試行${attempts}（執筆）`, kind: "write" });
+          } else {
+            out = await session.json({
+              model: WRITER_MODEL,
+              system,
+              user: `${job.brief}\n\n## 前回の原稿\n\`\`\`json\n${JSON.stringify(toOutput(draft), null, 2)}\n\`\`\`\n\n## 直してほしい点\n${problems.map((p, i) => `${i + 1}. ${p}`).join("\n")}\n\n前回の原稿を、上の点だけ直してください。指摘されていない文は、一字も変えないでください（全体を書き直すと、別の場所に新しい誤りが入るためです）。数値を直すときは、事実シートの記述に合わせるか、その文を削ってください。`,
+              schema: ArticleSchema,
+              effort: "high",
+              label: `試行${attempts}（書き直し）`,
+              kind: "write",
+            });
+          }
+        }
+        lastOut = out;
       }
       draft = job.build(out);
 
@@ -705,9 +904,14 @@ export async function generatePost(): Promise<GenerateResult> {
       v.warnings.forEach((w) => session.note(`  注意：${w}`));
 
       /* 読み直し */
-      if (fixture) {
+      if (useFixtures) {
         session.note(`試行${attempts}：機械の検査に合格（${v.length}字）。確認用のため、読み直しは行いません`);
       } else {
+        stage = "review";
+        if (!session.fits("review")) {
+          problems = [];
+          return stopForTime("review");
+        }
         const review: ReviewOutput = await session.json({
           model: REVIEW_MODEL,
           system: [
@@ -718,6 +922,7 @@ export async function generatePost(): Promise<GenerateResult> {
           schema: ReviewSchema,
           effort: "high",
           label: `試行${attempts}（読み直し）`,
+          kind: "review",
         });
         if (review.verdict === "fail" && review.issues.length) {
           problems = review.issues.map((i) => `「${i.quote}」… ${i.problem} → ${i.fix}`);
@@ -727,20 +932,34 @@ export async function generatePost(): Promise<GenerateResult> {
         session.note(`試行${attempts}：機械の検査と読み直しに合格（${v.length}字）`);
       }
 
+      /* 保存の前の点検（GitHub Actions では、保存のあとの blog:audit・build・seo:audit に当たる。通らなければ保存しない） */
+      const markdown = toMarkdown(draft);
+      const gateProblems = opts.gate?.(draft, markdown) ?? [];
+      if (gateProblems.length) {
+        problems = gateProblems;
+        session.note(`公開前の点検で不合格（保存しません）\n${gateProblems.map((p) => `  - ${p}`).join("\n")}`);
+        return { status: "rejected", ...base, reason: `公開前の点検（記事の点検・検索語の取り合い）に通らなかったため、今日は公開しません`, attempts, cost: session.cost, log: session.log, lastDraft: draft, problems, calls: session.calls };
+      }
+
       /* 保存 */
       const file = path.join(BLOG_DIR, `${draft.slug}.md`);
       if (dryRun) {
-        session.note(`（DRY_RUN のため保存しません）\n----- 原稿 -----\n${toMarkdown(draft)}`);
-        return { status: "dry-run", ...base, draft, file, attempts, cost: session.cost, log: session.log };
+        session.note(`（DRY_RUN のため保存しません）\n----- 原稿 -----\n${markdown}`);
+        return { status: "dry-run", ...base, draft, file, attempts, cost: session.cost, log: session.log, calls: session.calls };
       }
-      fs.mkdirSync(BLOG_DIR, { recursive: true });
-      fs.writeFileSync(file, toMarkdown(draft), "utf8");
-      session.note(`保存しました：content/blog/${draft.slug}.md`);
-      return { status: "published", ...base, draft, file, attempts, cost: session.cost, log: session.log };
+      const where = await store.save(draft, markdown);
+      session.note(`保存しました：${where}`);
+      return { status: "published", ...base, draft, file: where, attempts, cost: session.cost, log: session.log, calls: session.calls };
     }
   } catch (e) {
+    if (e instanceof TimeoutStop) {
+      // 書いている途中で打ち切った回は、書いた回数に数えない（続きは、前の回の原稿と指摘から書き直す）
+      if (stage === "write") attempts -= 1;
+      else problems = [];
+      return stopForTime(stage, e.message);
+    }
     if (e instanceof StopError) {
-      return { status: "rejected", ...base, reason: e.message, attempts, cost: session.cost, log: session.log, lastDraft: draft };
+      return { status: "rejected", ...base, reason: e.message, attempts, cost: session.cost, log: session.log, lastDraft: draft, problems, calls: session.calls };
     }
     throw e;
   }
@@ -754,5 +973,7 @@ export async function generatePost(): Promise<GenerateResult> {
     cost: session.cost,
     log: session.log,
     lastDraft: draft,
+    problems,
+    calls: session.calls,
   };
 }

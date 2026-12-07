@@ -15,6 +15,8 @@ export function generateStaticParams() {
 }
 
 export const dynamicParams = false;
+// 関連するコラムの一覧（Vercel Blob の自動投稿を含む）を、公開の合図（Cron の revalidatePath）と1時間ごとに描き直す（ISR）
+export const revalidate = 3600;
 
 function find(slug: string, sub: string) {
   const s = getService(sub);

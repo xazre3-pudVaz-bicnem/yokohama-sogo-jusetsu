@@ -33,6 +33,7 @@ Node.js は 20.9 以上。
 | `npm run build && npm run seo:audit` | 検索語の取り合い・内部リンクのそろい方・ページの一覧との食い違い。結果は [docs/seo-audit-report.md](docs/seo-audit-report.md) |
 | `npm run blog:audit` | 公開済みのコラムを、自動投稿と同じ基準で点検 |
 | `npm run blog:selftest` | コラムの検査の仕組みが正しく働いているか（API は呼ばない） |
+| `npm run blog:e2e-blob` | 毎日の自動投稿（Vercel Cron）の流れ：鍵・1日1本・不合格・時間の上限の続き（メモリーの中の Blob。API は呼ばない） |
 | `npx tsx scripts/phrase-check.ts` | 見出しの折り返し位置（文節の区切り）が、語の途中になっていないか |
 
 文章やデータを直したら、`build`・`site:check`・`seo:audit` を通してから push してください。
@@ -46,7 +47,7 @@ Node.js は 20.9 以上。
 2. GitHub にリポジトリを作って push し、Vercel に接続する
 3. 本番ドメインを `lib/site.ts` の `productionUrl` に書く（設定済み：`https://www.yokohama-sogo-jusetsu.com`。変えるときも、ここを書き換えるだけ）
 4. Vercel に環境変数を登録する（下の表）
-5. GitHub に `ANTHROPIC_API_KEY` を登録する（コラムの自動投稿を使う場合）
+5. Vercel に `ANTHROPIC_API_KEY`・`CRON_SECRET` を登録し、Blob のストアをつなぐ（コラムの自動投稿。2026-12-07 から Vercel Cron）
 6. 公開後、Google Search Console に sitemap（`/sitemap.xml`）を登録する
 
 ### 公開前のサイトが検索に載らない仕組み
@@ -72,9 +73,12 @@ Node.js は 20.9 以上。
 | `CONTACT_TO_EMAIL` | Vercel | お問い合わせを受け取るアドレス（カンマ区切りで複数可） |
 | `CONTACT_FROM_EMAIL` | Vercel（任意） | 差出人。空なら、本番ドメインの `noreply@`（横浜総合住設 お問い合わせフォーム <noreply@yokohama-sogo-jusetsu.com>）から送る |
 | `CONTACT_AUTOREPLY` | Vercel（任意） | `1` でお客様にも受付の控えを送る |
-| `ANTHROPIC_API_KEY` | GitHub の Secrets | コラムの自動投稿 |
-| `ANTHROPIC_MODEL` / `ANTHROPIC_REVIEW_MODEL` | GitHub の Variables（任意） | 書くモデル／読み直すモデル |
-| `ANTHROPIC_FALLBACKS` | GitHub の Variables（任意） | `off` で代替モデルへの切り替えを止める |
+| `ANTHROPIC_API_KEY` | Vercel | コラムの自動投稿（2026-12-07 から Vercel Cron。GitHub の Secrets の分は、旧方式の手動の実行用） |
+| `CRON_SECRET` | Vercel | 自動投稿の入口（`/api/cron/daily-post`）の鍵。Vercel Cron が自動で付ける |
+| `BLOB_READ_WRITE_TOKEN` | Vercel（Blob のストアをつなぐと入る） | 自動投稿の記事・記録の置き場所 |
+| `ANTHROPIC_MODEL` / `ANTHROPIC_REVIEW_MODEL` | Vercel（任意） | 書くモデル／読み直すモデル |
+| `ANTHROPIC_FALLBACKS` | Vercel（任意） | `off` で代替モデルへの切り替えを止める |
+| `BLOG_REFRESH_RATIO` | Vercel（任意） | 見直しに使う日の割合（既定 0.3。0 で新しい記事だけ） |
 | `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` | Vercel（任意） | 検索エンジンの所有確認 |
 
 `RESEND_API_KEY` と `CONTACT_TO_EMAIL` がそろうまで、本番の `/contact` はフォームを出さず、電話・LINE・Instagram の案内だけを出します
@@ -167,11 +171,19 @@ LINE で受け取った写真なら `type: "line"` と受け取った日）を�
 
 ## コラムの自動投稿
 
-毎日 9:20（日本時間）に GitHub Actions（`.github/workflows/daily-blog.yml`）が動き、**コラムを1本書いて `content/blog/` に追加するか、
-公開済みの記事を1本見直して**、`main` へ push します。push を受けて Vercel が本番を更新します。
+**2026-12-07 から、Vercel の中で動きます**（Vercel Cron → 書く・検査 → Vercel Blob に保存 → ISR でサイトに出す）。
+GitHub のアカウントの制限（2026-12-05 夕方から）で、GitHub Actions と Vercel への push の通知が止まったためです。
 
-Vercel の Cron ではなく GitHub Actions を使っているのは、記事をリポジトリのファイルとして残すためです
-（Vercel の関数からはリポジトリに書き込めません）。
+- 毎日 9:20（日本時間）に Vercel Cron が `/api/cron/daily-post` を呼び、**コラムを1本書くか、公開済みの記事を1本見直します**。
+  題材の選び方・書き方・検査・読み直しは、これまでの GitHub Actions と同じです（`lib/blog-generator/generate.ts`）。
+- 通った記事は Vercel Blob（非公開のストア）の `blog/posts/<日付>/<slug>.md` に置きます（`content/blog` と同じ形の Markdown）。
+  サイトは `content/blog`（手書きの記事と 12/5 までの自動投稿）と Blob の記事を合わせて表示し、公開の直後に描き直します（ビルドは要りません）。
+- 14:20 に予備の回（`?slot=backup`）が動きます。その日の記事が無ければ書き（朝の回が時間の上限で止めた記事は続きから直し、
+  朝に基準を満たさなかった題材は選ばない）、あれば本番のページに出ているかを確かめます。
+- 1日1本：今日の記事（Git と Blob）を見る → その日の鍵（`blog/locks/<日付>.json`）→ 保存の直前にもう一度。記事は上書きしません。
+- 関数の時間の上限は 800 秒です。560 秒を過ぎたら新しく書き始めず、書き直しの途中なら続きを `blog/state/resume/<日付>.json` に置いて、
+  その日の予備の回が続きから直します（書く回数は合わせて5回まで）。
+- 仕組みの本体：`app/api/cron/daily-post/route.ts`・`lib/blog-generator/daily.ts`・`lib/blog-blob.ts`・`vercel.json`（crons）。
 
 ### 仕組み
 
@@ -186,10 +198,11 @@ Vercel の Cron ではなく GitHub Actions を使っているのは、記事を
    - リンク先が実在するか、親ページ（サービス・地域ページ）へのリンクがあるか
    - 既存の記事と、題名・検索意図・本文が重なっていないか。主キーワードが、固定ページ（`data/seo-keyword-map.ts`）やほかの記事と同じでないか
 4. **読み直し** … 別の呼び出しで、原稿を1文ずつ事実シートと照らし合わせます。
-5. 3 と 4 の両方に通ったときだけ保存します。通らなければ指摘を渡して書き直させ（最大4回）、それでも通らなければ**その日は公開しません**。
+5. 3 と 4 の両方に通ったときだけ保存します。通らなければ指摘を渡して書き直させ（書く回数は最大5回＝最初の執筆＋書き直し4回）、
+   それでも通らなければ**その日は公開しません**。
 
 「毎日かならず公開する」より「基準を満たした日だけ公開する」を優先しています。公開しなかった日は、
-GitHub Actions の実行結果に理由と試行の記録が残ります。
+実行の記録（下の「記録・下書きの見方」）に理由と原稿と試行の記録が残ります。
 
 ### 公開済みの記事の見直し（リライト）
 
@@ -204,32 +217,49 @@ GitHub Actions の実行結果に理由と試行の記録が残ります。
 **理由に対応した変更が本文に入ったときだけ保存し、更新日を直します。日付だけを新しくする更新はしません。**
 理由のある記事が無ければ、新しい記事を書きます。
 
-### はじめる
+### 必要な設定
 
-GitHub のリポジトリ → Settings → Secrets and variables → Actions → **Secrets** に `ANTHROPIC_API_KEY` を登録します。
-登録されていないと、ワークフローは記事を書かずに失敗します（失敗の通知が届きます）。止めたいときは、Actions の画面でワークフローを無効にします。
-その日の記事を公開しなかったとき（題材切れ・基準を満たさなかった・API の失敗）は、ワークフローを失敗にして通知で分かるようにしています
+Vercel のプロジェクトの環境変数に `ANTHROPIC_API_KEY`・`CRON_SECRET`・`BLOB_READ_WRITE_TOKEN`（Blob のストアをつなぐと入る）があること。
+`ANTHROPIC_API_KEY` が無い日は、記事を書かずに失敗にします。その日の記事を公開しなかったとき（題材切れ・基準を満たさなかった・API の失敗）も、
+`failed` か `draft` の記録が残り、Cron の実行は失敗（500）になります（`draft` は 200）
 （2026-12-02 から。以前は題材切れなどで緑のまま止まり、11/21〜12/02 の12日間、1本も公開されていないことに気づけなかった）。
 
-記事を保存したあと、全記事の点検・サイトのビルド・全ページの検査を行い、すべて通ったときだけ push します。
-途中で1つでも通らなければ push せず、本番は前の状態のままです。
+書く前に、検索語の取り合いが無いことを確かめます（GitHub Actions のときの `blog:selftest` の7）。
+保存の前に、Cron の中で全記事の点検（`blog:audit` と同じ）・検索語の取り合い（`seo:audit` と同じ）・題名と説明文の重複を確かめ、
+1つでも通らなければ保存しません。GitHub Actions のときのビルドと `site:check` は Cron の中では動かせません
+（記事のページは同じ部品で描かれ、記事ごとの部分は上の点検で確かめています）。
 
-### 手動で試す
+### 記録・下書きの見方
+
+- 毎回の結果は Vercel Blob の `blog/runs/<日付>/<時刻>-<回>-<結果>[-<題材>].json` に残ります。結果は `published`（公開）・
+  `skipped`（今日の分は公開済み・実行中）・`draft`（基準を満たさず公開しなかった。時間の上限で止めた回も）・`failed`（設定の誤り・API の失敗・題材切れ）。
+  `draft` の記録には、最後の原稿（`article`）・指摘（`problems`）・試行の記録（`log`）・API の呼び出しごとの時間（`calls`）が入っています。
+- Vercel のダッシュボード → Storage → Blob のストア（`yokohama-sogo-jusetsu-blog`・非公開）→ Browse で中身を見られます。
+  Logs で `blog.daily` を検索すると、毎回の要約が出ます。
+- Blob の記事を直すとき：上書きはしないので、`content/blog/<slug>.md` に写して直し、`updatedAt` を新しくして公開します
+  （同じ slug は `updatedAt` の新しい方が出ます。同じ日なら Git の方）。
+
+### 手動で動かす・止める
 
 ```bash
-npm run blog:selftest                 # 検査の仕組みの確認（API なし）
-npm run blog:dry-run                  # 書いて検査するが、保存しない（API を使う）
-TOPIC=ecocute-how-it-works npm run blog:generate   # 題材を指定して書く
-BLOG_MODE=refresh npm run blog:dry-run              # 見直しを試す（REFRESH=<slug> で記事を指定できる）
+vercel crons run /api/cron/daily-post   # 本番で今日の回を動かす（今日の記事があれば見送り）
+npm run blog:selftest                   # 検査の仕組みの確認（API なし）
+npm run blog:e2e-blob                   # Cron の流れの通しの確認（メモリーの中の Blob。API なし）
+npm run blog:dry-run                    # 手元で書いて検査するが、保存しない（API を使う）
+BLOG_MODE=refresh npm run blog:dry-run  # 見直しを試す（REFRESH=<slug> で記事を指定できる）
 ```
 
-GitHub の Actions 画面から「Run workflow」で、`dry_run`（試し書き）・題材・モデルを指定して実行することもできます。
+- 本番の入口に `Authorization: Bearer <CRON_SECRET>` を付けて、`/api/cron/daily-post?dry=1`（書いて検査するだけ）・`?topic=<slug>`（題材を指定。
+  今日の記事があっても書く）・`?mode=new|refresh`・`?refresh=<slug>`・`?force=1` を呼ぶこともできます。
+- **止める**：`vercel.json` の `crons` を消して公開し直すか、Vercel のプロジェクト → Settings → Cron Jobs で無効にします。
+- GitHub Actions の `daily-blog.yml` は定時の実行を外してあります（「Run workflow」で入力の `legacy` に `yes` と入れたときだけ動き、
+  `content/blog` に書いて push する）。Vercel Cron と同じ日に動かすと2本になりうるので、Vercel Cron を止めたときだけ使ってください。
 
 ### モデルと費用
 
 - 書くモデル・読み直すモデルとも、既定は `claude-opus-5-5` です。費用を抑えるなら、書くモデルを
-  `claude-sonnet-5-5` にできます（GitHub の Variables に `ANTHROPIC_MODEL` を登録）。読み直しは事実確認の要なので、Opus のままを勧めます。
-- 費用の目安は、毎回の実行結果に表示されます（`lib/blog-generator/generate.ts` の料金表から計算。料金が変わったら表を直してください）。
+  `claude-sonnet-5-5` にできます（Vercel の環境変数に `ANTHROPIC_MODEL` を登録）。読み直しは事実確認の要なので、Opus のままを勧めます。
+- 費用の目安は、毎回の実行の記録（`cost`）に残ります（`lib/blog-generator/generate.ts` の料金表から計算。料金が変わったら表を直してください）。
 - モデルが安全上の理由で応答を断った場合に備えて、代替モデルへ自動で切り替える機能（fallbacks）を有効にしています。
   切り替わったときは実行結果に記録されます。使いたくない場合は `ANTHROPIC_FALLBACKS=off` にしてください。
 
@@ -248,7 +278,8 @@ GitHub の Actions 画面から「Run workflow」で、`dry_run`（試し書き�
 ### 公開された記事は、人の目でも読んでください
 
 機械の検査と読み直しは、明らかな誤りと決まり文句を止めるためのものです。内容の正しさを保証するものではありません。
-とくに補助金・制度に触れた記事は、公開後に一度読むことを勧めます。直すときは `content/blog/<slug>.md` を編集して push します。
+とくに補助金・制度に触れた記事は、公開後に一度読むことを勧めます。直すときは `content/blog/<slug>.md` を編集して公開します
+（Blob の記事は、上の「記録・下書きの見方」のとおり `content/blog` に写して直します）。
 
 ---
 

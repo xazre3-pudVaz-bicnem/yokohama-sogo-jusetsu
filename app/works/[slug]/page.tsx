@@ -12,7 +12,7 @@ import { Phrase } from "@/components/ui/Phrase";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
 import { getService, servicePath } from "@/data/services";
 import { getWork, workDisplayTitle, workListPath, workShortTitle, workUpdatedAt, works, worksSorted, type WorkImage, type WorkProduct } from "@/data/works";
-import { getPostsForWork } from "@/lib/blog";
+import { getAllPosts, getPostsForWork } from "@/lib/blog";
 import { img } from "@/lib/images";
 import { reveal } from "@/lib/reveal";
 import { workArticleSchema } from "@/lib/schema";
@@ -32,6 +32,8 @@ export function generateStaticParams() {
 }
 
 export const dynamicParams = false;
+// 関連するコラムの一覧（Vercel Blob の自動投稿を含む）を、公開の合図（Cron の revalidatePath）と1時間ごとに描き直す（ISR）
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -81,7 +83,8 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
   const makers = Array.from(new Set(w.products.map((p) => p.maker).filter(Boolean)));
   const listPath = workListPath(mainService.slug);
   const imageKeys = Array.from(new Set([w.cover.key, ...w.beforeAfter.flatMap((b) => [b.before.key, b.after.key]), ...w.gallery.map((g) => g.key)]));
-  const posts = getPostsForWork({ slug: w.slug, services: w.services, relatedArticles: w.relatedArticles, imageKeys }, 3);
+  // コラムは Git と Vercel Blob を合わせた一覧（毎日の自動投稿は Vercel Blob。lib/blog.ts）
+  const posts = getPostsForWork(await getAllPosts(), { slug: w.slug, services: w.services, relatedArticles: w.relatedArticles, imageKeys }, 3);
 
   // 概要の表（値のある項目だけ）
   const spec: { label: string; value: React.ReactNode }[] = [

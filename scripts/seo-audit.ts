@@ -18,7 +18,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { normalizeKeyword } from "@/data/seo-keyword-map";
-import { getAllPosts } from "@/lib/blog";
+import { getLocalPosts } from "@/lib/blog";
 import { blogClusters, getCluster } from "@/lib/blog-clusters";
 import { backlog } from "@/lib/blog-generator/backlog";
 import { pickTopic } from "@/lib/blog-generator/generate";
@@ -137,9 +137,11 @@ const warnings: string[] = [];
 const err = (m: string) => errors.push(m);
 const warn = (m: string) => warnings.push(m);
 
-const routes = allRoutes();
+// 記事は content/blog の分（手元のビルドと同じ。Vercel Blob の自動投稿は、公開の前に Cron の中で同じ検索語の検査を通している）
+const posts = getLocalPosts();
+const routes = allRoutes(posts);
 const routeOf = new Map(routes.map((r) => [r.path, r]));
-const map = fullKeywordMap();
+const map = fullKeywordMap(posts);
 const entryOf = new Map(map.map((e) => [e.url, e]));
 
 /* 1. ページの一覧と、出力されたページ */
@@ -247,7 +249,7 @@ for (const e of map) {
 /* これから書く題材の順番（自動投稿が選ぶ順に並べる）                  */
 /* ------------------------------------------------------------------ */
 function planNewArticles(limit: number): Topic[] {
-  const existing = getAllPosts().map((p) => ({ slug: p.slug, intent: p.intent, category: p.category, keywords: p.keywords }));
+  const existing = posts.map((p) => ({ slug: p.slug, intent: p.intent, category: p.category, keywords: p.keywords }));
   const out: Topic[] = [];
   for (let i = 0; i < limit; i++) {
     const t = pickTopic(existing);
@@ -297,7 +299,7 @@ const sorted = [...map].sort((a, b) => order.indexOf(a.contentType) - order.inde
 const topicCount = new Map<string, number>();
 for (const t of topics) topicCount.set(t.cluster, (topicCount.get(t.cluster) ?? 0) + 1);
 const postCount = new Map<string, number>();
-for (const p of getAllPosts()) postCount.set(p.category, (postCount.get(p.category) ?? 0) + 1);
+for (const p of posts) postCount.set(p.category, (postCount.get(p.category) ?? 0) + 1);
 // 専門サイトに任せた候補は数えない
 const candidateCount = new Map<string, number>();
 for (const c of backlog) if (!isHandedOverTopic(c.cluster, c.keyword)) candidateCount.set(c.cluster, (candidateCount.get(c.cluster) ?? 0) + 1);
@@ -362,7 +364,7 @@ const lines: string[] = [
   "| --- | --- | --- | --- | --- | --- |",
   ...blogClusters.map((c) => {
     const posted = postCount.get(c.id) ?? 0;
-    const open = topics.filter((t) => t.cluster === c.id && !isHandedOverTopic(t.cluster, t.keyword) && !getAllPosts().some((p) => p.slug === t.slug)).length;
+    const open = topics.filter((t) => t.cluster === c.id && !isHandedOverTopic(t.cluster, t.keyword) && !posts.some((p) => p.slug === t.slug)).length;
     const cand = candidateCount.get(c.id) ?? 0;
     return `| ${c.name} | ${c.pillar.href} | ${posted} | ${open} | ${cand} | ${posted + open + cand} |`;
   }),

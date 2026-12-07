@@ -14,7 +14,7 @@ import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
 import { categoryOf, childServices, getService, servicePath, type Service } from "@/data/services";
 import { subsidiesByIds } from "@/data/subsidies";
 import { worksByService } from "@/data/works";
-import { getPostsByCluster, getPostsByClusters, getPostsByService } from "@/lib/blog";
+import { getAllPosts, getPostsByCluster, getPostsByClusters, getPostsByService } from "@/lib/blog";
 import { getCluster } from "@/lib/blog-clusters";
 import { img } from "@/lib/images";
 import { reveal } from "@/lib/reveal";
@@ -48,17 +48,19 @@ export function serviceMetadata(s: Service): Metadata {
   });
 }
 
-export function ServicePageView({ service: s }: { service: Service }) {
+export async function ServicePageView({ service: s }: { service: Service }) {
+  // コラムは Git と Vercel Blob を合わせた一覧（毎日の自動投稿は Vercel Blob。lib/blog.ts）
+  const allPosts = await getAllPosts();
   const category = categoryOf(s);
   const parent = s.parent ? getService(s.parent) : undefined;
   const children = childServices(s.slug);
   const works = worksByService(s.slug);
   const subsidies = subsidiesByIds(s.subsidyIds);
-  const posts = [...getPostsByService(s.slug, 5), ...getPostsByClusters(s.blogClusters, 5)].filter((p, i, a) => a.findIndex((x) => x.slug === p.slug) === i).slice(0, 5);
+  const posts = [...getPostsByService(allPosts, s.slug, 5), ...getPostsByClusters(allPosts, s.blogClusters, 5)].filter((p, i, a) => a.findIndex((x) => x.slug === p.slug) === i).slice(0, 5);
   const related = s.related.map(getService).filter((x) => x !== undefined);
   const seeAlso = (s.seeAlso ?? []).map((x) => ({ text: x.text, service: getService(x.service) })).filter((x): x is { text: string; service: Service } => x.service !== undefined);
   // カテゴリの一覧ページは、記事が1本以上あるときだけ存在する
-  const mainCluster = s.blogClusters.map(getCluster).find((c) => c && getPostsByCluster(c.id).length > 0);
+  const mainCluster = s.blogClusters.map(getCluster).find((c) => c && getPostsByCluster(allPosts, c.id).length > 0);
 
   // 出すものが無い区画（事例の無いサービスの「施工事例」など）は、先に外す
   const blocks = s.layout.filter((b) => {

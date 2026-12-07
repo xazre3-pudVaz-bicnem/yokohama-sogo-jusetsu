@@ -18,7 +18,7 @@ import { getService, servicePath } from "@/data/services";
 import { AIRCON_SERVICES, airconLinkForArea, BOILER_SERVICES, boilerLinkForArea } from "@/data/specialty";
 import { subsidies } from "@/data/subsidies";
 import { worksByArea, worksSorted } from "@/data/works";
-import { getPostsByArea, getPostsByCluster } from "@/lib/blog";
+import { getAllPosts, getPostsByArea, getPostsByCluster } from "@/lib/blog";
 import { img } from "@/lib/images";
 import { reveal } from "@/lib/reveal";
 import { faqSchema } from "@/lib/schema";
@@ -38,6 +38,8 @@ export function generateStaticParams() {
 }
 
 export const dynamicParams = false;
+// 関連するコラムの一覧（Vercel Blob の自動投稿を含む）を、公開の合図（Cron の revalidatePath）と1時間ごとに描き直す（ISR）
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -60,7 +62,10 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
 
   const credit = creditOf(a.image);
   const areaWorks = worksByArea(a.slug);
-  const posts = getPostsByArea(a.slug, 5);
+  // コラムは Git と Vercel Blob を合わせた一覧（毎日の自動投稿は Vercel Blob。lib/blog.ts）
+  const allPosts = await getAllPosts();
+  const posts = getPostsByArea(allPosts, a.slug, 5);
+  const hasAreaCategory = getPostsByCluster(allPosts, a.slug).length > 0;
   const isCity = a.kind === "city";
   const boilerArea = boilerLinkForArea(a.slug);
   const airconArea = airconLinkForArea(a.slug);
@@ -320,8 +325,8 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                 ))}
               </ul>
               <p className="mt-7">
-                <Link href={getPostsByCluster(a.slug).length > 0 ? `/blog/category/${a.slug}` : "/blog"} className="link-arrow">
-                  {getPostsByCluster(a.slug).length > 0 ? `「${a.shortName}」のコラム一覧` : "住宅設備コラム"}
+                <Link href={hasAreaCategory ? `/blog/category/${a.slug}` : "/blog"} className="link-arrow">
+                  {hasAreaCategory ? `「${a.shortName}」のコラム一覧` : "住宅設備コラム"}
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
               </p>

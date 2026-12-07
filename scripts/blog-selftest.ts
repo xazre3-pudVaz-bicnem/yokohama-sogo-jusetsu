@@ -16,7 +16,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { getAllPosts } from "@/lib/blog";
+import { getLocalPosts } from "@/lib/blog";
 import { loadFactSheet, numericTokens, unknownNumericTokens } from "@/lib/blog-generator/facts";
 import { ArticleSchema, bodyChanged, dayFraction, decideMode, pickRefreshTarget, pickTopic, refreshReasons, toDraft, toMarkdown, toRefreshedDraft } from "@/lib/blog-generator/generate";
 import { diceBigram, shingleOverlap } from "@/lib/blog-generator/similarity";
@@ -38,7 +38,8 @@ function check(name: string, ok: boolean, detail = "") {
 }
 
 const sheet = loadFactSheet();
-const existing = getAllPosts();
+// content/blog の記事（Vercel Blob の自動投稿は含めない。仕組みの検査なので、日々増える記事に左右されないように）
+const existing = getLocalPosts();
 const fixture = (name: string) => ArticleSchema.parse(JSON.parse(fs.readFileSync(path.join(process.cwd(), "scripts", "fixtures", name), "utf8")));
 const topic = getTopic("water-heater-error-first-steps")!;
 
@@ -206,7 +207,7 @@ console.log("6. 見直し（リライト）");
 
 console.log("7. 検索語の取り合い（記事を書く前に確かめる）");
 {
-  const map = fullKeywordMap();
+  const map = fullKeywordMap(existing);
   const errors = keywordConflicts(map).filter((c) => c.level === "error");
   check("公開中のページ・これから書く題材・まだ記事の無いカテゴリで、検索語が重なっていない", errors.length === 0, errors.map((e) => e.message).join(" / "));
   // コラム全体（/blog）と同じ検索語になる名前のカテゴリは、最初の記事が入る前に見つける

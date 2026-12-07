@@ -1,0 +1,118 @@
+import { timingSafeEqual } from "node:crypto";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { BLOB_TAG, isBlobConfigured, type RunStatus } from "@/lib/blog-blob";
+import { BlobPostStore, runDailyPost, type DailyResult } from "@/lib/blog-generator/daily";
+import { verifyPublishedPage, type PageCheck } from "@/lib/blog-generator/verify";
+import { SITE_URL } from "@/lib/seo";
+
+/**
+ * 毎日1本のコラム（Vercel Cron：vercel.json の crons）。**2026-12-07 から本番**
+ * （GitHub のアカウントの制限で Actions と Vercel への push の通知が止まったため、Vercel の中で完結させる。依頼者の方針）。
+ *
+ *   毎朝 9:20（日本時間）GET /api/cron/daily-post             … 新しい記事を書く（約3割の日は公開済みの記事の見直し）→ 検査・読み直し・点検
+ *                                                               → 通れば Vercel Blob に保存 → サイトを描き直す（ISR）
+ *   予備 14:20           GET /api/cron/daily-post?slot=backup … その日の記事が無ければ書く（朝の回が時間の上限で止めた記事は続きから直す。
+ *                                                               朝に基準を満たさなかった題材は選ばない）。
+ *                                                               あれば本番のページで公開を確かめる（出ていなければ、描き直しをもう一度指示する）
+ *   ?dry=1 … 書いて検査するだけ（保存しない）／?topic=<slug> … 題材を指定（今日の記事があっても書く）／
+ *   ?mode=new|refresh … 新しい記事か見直しに固定／?refresh=<slug> … 見直す記事を指定／?force=1 … 今日の記事があっても、もう1本書く
+ *
+ * 認証：Authorization: Bearer CRON_SECRET（Vercel Cron が自動で付ける）。手で動かすとき：`vercel crons run /api/cron/daily-post`
+ * Cron は転送を追わない・失敗しても再試行しない（→ 予備の回）。関数の上限 800 秒（Fluid）。新しく書き始めるのは 560 秒まで。
+ * 毎回の結果は Vercel Blob の blog/runs/<日付>/<時刻>-<回>-<結果>[-<題材>].json（基準を満たさなかった日は原稿と指摘も）。
+ * ログは Vercel の Logs で "blog.daily" を検索。
+ */
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 800;
+
+function authorized(req: Request): boolean {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return false;
+  const got = Buffer.from(req.headers.get("authorization") ?? "");
+  const want = Buffer.from(`Bearer ${secret}`);
+  return got.length === want.length && timingSafeEqual(got, want);
+}
+
+/**
+ * 公開のサイトの URL（公開の確認に使う）。Vercel Cron はデプロイの URL（xxx-….vercel.app）を呼び、そこはチームの保護でログインの画面に
+ * 転送されるので、本番のドメイン（NEXT_PUBLIC_SITE_URL＝lib/site.ts の productionUrl、無ければプロジェクトの本番ドメイン）へ行く
+ */
+function publicOrigin(url: URL): string {
+  if (SITE_URL) return SITE_URL.replace(/\/+$/, "");
+  const prod = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  return prod ? `https://${prod}` : url.origin;
+}
+
+/**
+ * サイトを描き直す（応答を返したあとに効く）。Blob の記事の一覧のキャッシュ（BLOB_TAG）と、全ページ。
+ * 「/」の layout は全ページに付くので、トップ・一覧・記事・カテゴリ・サービス・地域・施工事例がまとめて描き直される。
+ * RSS（feed.xml）は名指しでも描き直す。sitemap.xml は app/sitemap.ts が要求のたびに作り、中身を BLOB_TAG で持つので、revalidateTag で新しくなる
+ * （Vercel の Next.js 16 のビルドは、事前に作った sitemap.xml をただのファイルにし、revalidatePath が効かないため）
+ */
+function refreshSite() {
+  revalidateTag(BLOB_TAG, { expire: 0 });
+  revalidatePath("/", "layout");
+  revalidatePath("/feed.xml", "layout");
+  revalidatePath("/feed.xml");
+}
+
+const jstTime = (d: Date) => new Date(d.getTime() + 9 * 3600 * 1000).toISOString().slice(11, 19).replaceAll(":", "");
+const jstDate = (d: Date) => new Date(d.getTime() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+
+export async function GET(req: Request) {
+  if (!authorized(req)) return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
+  const url = new URL(req.url);
+  const q = url.searchParams;
+  const slot = q.get("slot") === "backup" ? "backup" : "main";
+  const dryRun = q.get("dry") === "1";
+  const modeParam = q.get("mode");
+  const mode = modeParam === "new" || modeParam === "refresh" ? modeParam : undefined;
+  const started = new Date();
+
+  if (!isBlobConfigured()) {
+    const result = { ok: false, slot, status: "failed", reason: "Vercel Blob（BLOB_READ_WRITE_TOKEN）がつながっていません" };
+    console.error(JSON.stringify({ evt: "blog.daily", ...result }));
+    return Response.json(result, { status: 500 });
+  }
+
+  const store = new BlobPostStore();
+  const result: DailyResult = await runDailyPost({
+    slot,
+    dryRun,
+    store,
+    today: jstDate(started),
+    topic: q.get("topic") || undefined,
+    refresh: q.get("refresh") || undefined,
+    mode,
+    force: q.get("force") === "1" ? true : undefined,
+  });
+
+  let check: PageCheck | undefined;
+  if (result.status === "published") {
+    refreshSite();
+  } else if (result.status === "skipped" && !dryRun) {
+    // その日の記事がある回：本番のページで公開を確かめる。出ていなければ、描き直しをもう一度指示する
+    const today = await store.todaysPost(jstDate(started)).catch(() => null);
+    if (today?.title) {
+      check = await verifyPublishedPage(publicOrigin(url), today.slug, today.title, today.updatedAt);
+      if (!check.ok) {
+        refreshSite();
+        console.error(JSON.stringify({ evt: "blog.verify", ...check }));
+      }
+    }
+  }
+
+  const { log, article, ...rest } = result;
+  console.log(JSON.stringify({ evt: "blog.daily", slot, ...rest, problems: rest.problems?.slice(0, 10), check }));
+  if (result.status !== "dry-run") {
+    // 実行の記録（試行の記録 log は全部。基準を満たさなかった日は原稿も）
+    const status: RunStatus = result.status;
+    await store.record(jstDate(started), jstTime(started), slot, status, result.slug, { at: started.toISOString(), slot, ...rest, check, log, ...(article ? { article } : {}) });
+  }
+  // 原稿と試行の記録は、書いて検査するだけの回（dry）だけ応答に出す（ほかの回は Blob の記録に残す）
+  return Response.json(
+    { ok: result.status !== "failed" && (check?.ok ?? true), slot, ...rest, check, ...(result.status === "dry-run" ? { log } : {}) },
+    { status: result.status === "failed" ? 500 : 200 },
+  );
+}

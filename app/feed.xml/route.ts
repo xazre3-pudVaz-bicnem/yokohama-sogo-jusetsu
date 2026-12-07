@@ -5,14 +5,16 @@ import { siteConfig } from "@/lib/site";
 /**
  * コラムの RSS（/feed.xml）。新しい順に30本。
  * 本番 URL が決まっていないあいだは 404 を返す（記事の URL を組み立てられないため）。
+ * 記事は Git と Vercel Blob を合わせた一覧。毎日の自動投稿（Vercel Cron）が公開すると描き直される（ISR。1時間ごとにも見直す）。
  */
 export const dynamic = "force-static";
+export const revalidate = 3600;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export function GET() {
+export async function GET() {
   if (!SITE_URL) return new Response("Not Found", { status: 404 });
-  const posts = getAllPosts().slice(0, 30);
+  const posts = (await getAllPosts()).slice(0, 30);
   const items = posts
     .map(
       (p) => `    <item>

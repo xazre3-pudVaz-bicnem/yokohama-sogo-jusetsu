@@ -94,7 +94,13 @@
 
 ## コラムの自動投稿
 
-- GitHub Actions（毎日 9:20 JST）→ `scripts/generate-blog-post.ts` → `content/blog/*.md` → main に push。
+- **2026-12-07 から Vercel Cron**（毎日 9:20 JST・予備 14:20）→ `app/api/cron/daily-post` → `lib/blog-generator/daily.ts` → 同じ `generatePost` →
+  Vercel Blob の `blog/posts/<日付>/<slug>.md` → ISR で表示（ビルドは要らない）。記録は `blog/runs/`。くわしくは README の「コラムの自動投稿」。
+- 記事の一覧は `lib/blog.ts` の `getAllPosts()`（非同期。content/blog ＋ Blob。同じ slug は updatedAt の新しい方）。ページはこれだけを使い、
+  絞り込みの関数（`getPostsByCluster(all, …)` など）に渡す。スクリプトの検査は `getLocalPosts()`（content/blog だけ）。
+- GitHub Actions の `daily-blog.yml` は定時の実行を外した（`legacy` に yes のときだけ。content/blog に書いて push する旧方式）。
+- `app/sitemap.ts` は `force-dynamic`＋`unstable_cache`（タグ `BLOB_TAG`）。Vercel の Next.js 16 のビルドは、事前に作った sitemap.xml を
+  ただのファイルにして revalidate が効かなくなるため（静的に戻すと、自動投稿の記事が次のデプロイまで sitemap に載らない）。
 - 題材は `lib/blog-generator/topics.ts`（1題材＝1検索意図）。数値は、題材の `facts` に挙げた事実シートの節にあるものだけ通る。
 - 検査の規則は `lib/blog-generator/validate.ts` の1か所。生成と点検（`blog:audit`）で同じ関数を使う。
 - 題材は優先度（P0→P1→P2）の順に選ぶ。まだ書けない候補は `lib/blog-generator/backlog.ts`（`needs` に、要る確認を書く）。

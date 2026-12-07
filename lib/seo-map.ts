@@ -2,7 +2,7 @@ import { publishedAreas } from "@/data/areas";
 import { normalizeKeyword, seoPages, type SeoPageEntry } from "@/data/seo-keyword-map";
 import { getService, servicePath } from "@/data/services";
 import { serviceSlugsWithWorkList, workListKeyword, workListPath, works, worksByArea, worksByService, worksOfMainService } from "@/data/works";
-import { activeClusters, getAllPosts, getPostsByArea, getPostsByClusters, getPostsByService, getPostsForWork, getRelatedPosts, MIN_POSTS_TO_INDEX } from "@/lib/blog";
+import { activeClusters, getPostsByArea, getPostsByClusters, getPostsByService, getPostsForWork, getRelatedPosts, MIN_POSTS_TO_INDEX, type Post } from "@/lib/blog";
 import { blogClusters } from "@/lib/blog-clusters";
 import { isHandedOverTopic, isSpecialtySiteUrl } from "@/data/specialty";
 import { backlog } from "@/lib/blog-generator/backlog";
@@ -17,6 +17,7 @@ import { topics } from "@/lib/blog-generator/topics";
  *
  * この一覧と、これから書く題材（topics.ts）・候補（backlog.ts）を合わせて、
  * 同じ検索語を2つの URL が狙っていないかを確かめる（keywordConflicts）。npm run seo:audit が使う。
+ * 毎日の自動投稿（Vercel Cron。lib/blog-generator/daily.ts）も、書く前と保存の前に同じ確かめをする（記事の一覧を引数で渡す）。
  */
 export type SeoEntry = SeoPageEntry & {
   /** 関連するサービスのスラッグ */
@@ -36,8 +37,8 @@ export function categoryKeyword(cluster: { name: string }): string {
   return `${cluster.name} コラム`;
 }
 
-export function fullKeywordMap(): SeoEntry[] {
-  const posts = getAllPosts();
+/** posts … 公開中のコラム（ページは lib/blog.ts の getAllPosts＝Git と Vercel Blob の記事。自動投稿は、保存する前の記事を足した一覧） */
+export function fullKeywordMap(posts: Post[]): SeoEntry[] {
   const out: SeoEntry[] = [];
 
   /* 表に書いてあるページ */
@@ -50,11 +51,11 @@ export function fullKeywordMap(): SeoEntry[] {
     if (service) {
       relatedServices = service.related;
       relatedWorks = slugs(worksByService(service.slug));
-      relatedArticles = slugs([...getPostsByService(service.slug, 5), ...getPostsByClusters(service.blogClusters, 5)].filter((x, i, a) => a.findIndex((y) => y.slug === x.slug) === i).slice(0, 5));
+      relatedArticles = slugs([...getPostsByService(posts, service.slug, 5), ...getPostsByClusters(posts, service.blogClusters, 5)].filter((x, i, a) => a.findIndex((y) => y.slug === x.slug) === i).slice(0, 5));
     } else if (area) {
       relatedServices = area.serviceNotes.map((n) => n.service);
       relatedWorks = slugs(worksByArea(area.slug));
-      relatedArticles = slugs(getPostsByArea(area.slug, 4));
+      relatedArticles = slugs(getPostsByArea(posts, area.slug, 4));
     }
     out.push({ ...p, relatedServices, relatedWorks, relatedArticles, index: true });
   }
@@ -72,7 +73,7 @@ export function fullKeywordMap(): SeoEntry[] {
       parentTopic: workListPath(w.services[0]) ?? "/works",
       relatedServices: w.services,
       relatedWorks: slugs(works.filter((x) => x.slug !== w.slug && x.services[0] === w.services[0])),
-      relatedArticles: slugs(getPostsForWork({ slug: w.slug, services: w.services, relatedArticles: w.relatedArticles, imageKeys }, 3)),
+      relatedArticles: slugs(getPostsForWork(posts, { slug: w.slug, services: w.services, relatedArticles: w.relatedArticles, imageKeys }, 3)),
       index: true,
     });
     void main;
@@ -90,7 +91,7 @@ export function fullKeywordMap(): SeoEntry[] {
       parentTopic: "/works",
       relatedServices: [slug],
       relatedWorks: slugs(worksOfMainService(slug)),
-      relatedArticles: slugs(getPostsByService(slug, 4)),
+      relatedArticles: slugs(getPostsByService(posts, slug, 4)),
       index: true,
     });
   }
@@ -107,13 +108,13 @@ export function fullKeywordMap(): SeoEntry[] {
       parentTopic: p.cluster.pillar.href,
       relatedServices: p.relatedServices,
       relatedWorks: slugs(main ? worksByService(main).slice(0, 3) : []),
-      relatedArticles: slugs(getRelatedPosts(p, 3)),
+      relatedArticles: slugs(getRelatedPosts(posts, p, 3)),
       index: true,
     });
   }
 
   /* コラムのカテゴリ（記事が1本以上あるもの。3本未満は noindex） */
-  for (const { cluster, count } of activeClusters()) {
+  for (const { cluster, count } of activeClusters(posts)) {
     out.push({
       url: `/blog/category/${cluster.id}`,
       primaryKeyword: categoryKeyword(cluster),
@@ -147,7 +148,7 @@ export type KeywordConflict = { level: "error" | "warning"; message: string };
  *
  * clusters は、確かめるカテゴリの一覧（既定はすべて。検査の仕組みの確認で、にせのカテゴリを渡すために引数にしている）。
  */
-export function keywordConflicts(map: SeoEntry[] = fullKeywordMap(), clusters: { id: string; name: string }[] = blogClusters): KeywordConflict[] {
+export function keywordConflicts(map: SeoEntry[], clusters: { id: string; name: string }[] = blogClusters): KeywordConflict[] {
   const out: KeywordConflict[] = [];
   const owner = new Map<string, { url: string; kind: "主" | "副"; raw: string }>();
   const urls = new Set(map.map((e) => e.url));

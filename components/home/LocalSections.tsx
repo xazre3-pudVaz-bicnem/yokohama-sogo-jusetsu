@@ -185,9 +185,9 @@ export function InstagramSection() {
   );
 }
 
-/** コラム（新しい3本を写真つきで、続く2本を題名の行で） */
-export function BlogSection() {
-  const posts = getAllPosts().slice(0, 5);
+/** コラム（新しい3本を写真つきで、続く2本を題名の行で）。記事は Git と Vercel Blob を合わせた一覧 */
+export async function BlogSection() {
+  const posts = (await getAllPosts()).slice(0, 5);
   if (!posts.length) return null;
   const cards = posts.slice(0, 3);
   const rest = posts.slice(3);
