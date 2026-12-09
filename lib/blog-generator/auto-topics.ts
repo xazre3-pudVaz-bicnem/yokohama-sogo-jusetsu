@@ -10,7 +10,7 @@ import { AUTO_TOPICS_PATH, RUNS_PREFIX, parseRunPath, type BlobOps, type TopicsR
 import { blogClusters, getCluster } from "@/lib/blog-clusters";
 import { backlog } from "@/lib/blog-generator/backlog";
 import { BASE_SECTIONS, loadFactSheet, sectionsFor, unknownNumericTokens, type FactSheet } from "@/lib/blog-generator/facts";
-import { availableTopics, topicSeason, PREVIOUS_MODEL, Session, StopError, TOPICS_MODEL, type CallRecord, type ModelFallback } from "@/lib/blog-generator/generate";
+import { availableTopics, topicSeason, Session, StopError, TOPICS_FALLBACK_MODEL, TOPICS_MODEL, UsageLimitStop, usageByRole, type CallRecord, type ModelFallback, type RoleUsage } from "@/lib/blog-generator/generate";
 import { fitsUseWindow, seasonPromptLine, windowMonths } from "@/lib/blog-generator/season-guard";
 import { diceBigram } from "@/lib/blog-generator/similarity";
 import { topics as curatedTopics, type Topic } from "@/lib/blog-generator/topics";
@@ -22,8 +22,9 @@ import { siteConfig } from "@/lib/site";
  * 題材の自動補充（2026-12-07 から。依頼者「補充しなくても全てのページ完全自動で投稿されるようにして」）。
  *
  * 毎日の自動投稿は、まず lib/blog-generator/topics.ts の題材（人が決めた題材）を、これまでどおりの順で使う。
- * 使える題材が TOPICS_THRESHOLD（30）件より少なくなったら、題材を出すモデル（TOPICS_MODEL＝claude-haiku-5-5・考える adaptive・effort high・
- * ストリーミング・max_tokens 64000。2026-12-07 までは記事を書くのと同じ claude-opus-5-5）に、
+ * 使える題材が TOPICS_THRESHOLD（30）件より少なくなったら、題材を出すモデル（TOPICS_MODEL＝claude-haiku-5-5・考える adaptive・effort medium
+ * （2026-12-09 に high → medium。high は指示の重いサイトで考える分だけで 64000 を使い切った）・ストリーミング・max_tokens 64000・キャッシュの印なし。
+ * 2026-12-07 までは記事を書くのと同じ claude-opus-5-5）に、
  * 事実シート（docs/VERIFIED_FACTS.md）にある事実だけで書ける題材の候補を出させ、機械の検査に通ったものだけを
  * Vercel Blob の blog/state/topics-auto.json に足す（足すだけで、消さない）。
  * 足した題材は、人が決めた題材を使い切ったあとに、足した日の古い順に使う。書く・機械の検査・読み直し・公開の前の点検は、
@@ -37,8 +38,9 @@ import { siteConfig } from "@/lib/site";
  *   出力が上限（max_tokens）で切れたら、候補の数を半分にして1回だけやり直す（その実行の残りの呼び出しも半分の数で頼む）。
  *   新しい呼び出しを始めるのは「経過した時間＋1.2×（いちばん長くかかった呼び出し×候補の数の比）＋15秒 ≦ 時間の枠」のときだけ
  *   （題材の補充の回は 600 秒。記事を書く回の中の補充は、書く時間を残すため 330 秒。最初の1回は必ず呼ぶ）。
- *   Haiku 5.5 が依頼そのものを受け付けなかったとき（400・404）は、その呼び出しを1回、claude-opus-5-5 とこれまでの依頼の形でやり直し、
- *   記録に modelFallback を残す（generate.ts の Session.json）。
+ *   Haiku 5.5 が依頼そのものを受け付けなかったとき（400・404）は、その呼び出しを1回、claude-sonnet-5-5（同じ effort medium）でやり直し、
+ *   記録に modelFallback を残す（generate.ts の Session.json。2026-12-09 から Opus には戻さない）。
+ *   API の利用上限（usage limits・credit balance）のときは、やり直さず、次の呼び出しもせずに止める（理由 api-usage-limit・usageLimit）。
  *   記録は blog/runs/<日付>/<時刻>-topics-<added|skipped|failed>.json（足した題材・捨てた候補と理由・モデル・使った量・秒数）。
  *
  * 候補の検査（1つでも当たれば、その候補は捨てる。理由は記録に残す）。題材の決まり（npm run blog:selftest の 5）と、
@@ -511,8 +513,12 @@ export type TopicsRun = {
   rejected: { slug?: string; keyword?: string; titleHint?: string; problems: string[] }[];
   titleLimit?: { maxPair: number; limit: number; titles: number };
   model: string;
-  /** Haiku 5.5 が依頼を受け付けず、前のモデル（claude-opus-5-5）でやり直した記録 */
+  /** Haiku 5.5 が依頼を受け付けず、安全網のモデル（claude-sonnet-5-5）でやり直した記録 */
   modelFallback?: ModelFallback;
+  /** API の利用上限で止めた（やり直さない・次の呼び出しもしない。記事を書く回も、そこで止める） */
+  usageLimit?: boolean;
+  /** 役割ごとの使った量と費用（題材＝Haiku 5.5。安全網が動いたら「claude-haiku-5-5+claude-sonnet-5-5」） */
+  roles: Partial<Record<"topics", RoleUsage>>;
   /** 出力が上限（max_tokens）で切れて、候補の数を半分にしてやり直した（前 → 後の数） */
   halved?: { from: number; to: number };
   usage: CallRecord[];
@@ -569,6 +575,7 @@ export async function replenishTopics(opts: {
   let calls = 0;
   let limits: TopicsRun["titleLimit"];
   let halved: TopicsRun["halved"];
+  let usageLimit = false;
   const finish = (status: TopicsRunStatus, reason: string): TopicsRun => {
     note(reason);
     return {
@@ -584,6 +591,8 @@ export async function replenishTopics(opts: {
       titleLimit: limits,
       model: TOPICS_MODEL,
       modelFallback: session.modelFallback,
+      ...(usageLimit ? { usageLimit } : {}),
+      roles: usageByRole(session.calls),
       halved,
       usage: session.calls,
       cost: Math.round(session.cost * 10000) / 10000,
@@ -615,11 +624,12 @@ export async function replenishTopics(opts: {
       ((req) =>
         session.json({
           model: TOPICS_MODEL,
-          previous: PREVIOUS_MODEL,
+          previous: TOPICS_FALLBACK_MODEL,
+          role: "topics",
           system: req.system,
           user: req.user,
           schema: TopicsResponseSchema,
-          effort: "high",
+          effort: "medium",
           label: `題材の補充（${req.call}回目${req.retry ? "・候補を半分にしたやり直し" : ""}）`,
           kind: "write",
         }));
@@ -662,6 +672,14 @@ export async function replenishTopics(opts: {
         } catch (e) {
           msPerCandidate = Math.max(msPerCandidate, (Date.now() - t0) / count);
           const msg = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+          // API の利用上限：やり直さず、次の呼び出しもしない（その回を止める）
+          if (e instanceof UsageLimitStop) {
+            usageLimit = true;
+            errors.push(msg);
+            note(`  ${call}回目：API の利用上限に達したため、題材の補充を止めます（api-usage-limit）`);
+            stop = true;
+            break;
+          }
           // 出力が上限（max_tokens）で切れた：その実行で1回だけ、候補の数を半分にしてやり直す（切れた候補は使わない）
           if (!halved && e instanceof StopError && e.kind === "max_tokens") {
             halved = { from: count, to: Math.ceil(count / 2) };
@@ -703,6 +721,7 @@ export async function replenishTopics(opts: {
       }
     }
 
+    if (usageLimit && !accepted.length) return finish("failed", `api-usage-limit：API の利用上限に達したため、題材を補充できませんでした（${errors.join(" / ")}）`);
     if (accepted.length) return finish("added", `題材を ${accepted.length} 件足しました（使える題材 ${before} → ${countNow()} 件）${errors.length ? `。途中の誤り：${errors.join(" / ")}` : ""}`);
     return finish("failed", errors.length ? `題材を補充できませんでした：${errors.join(" / ")}` : `題材を補充できませんでした（候補 ${rejected.length} 件がすべて検査で不合格）`);
   } catch (e) {

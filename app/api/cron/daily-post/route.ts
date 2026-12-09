@@ -146,9 +146,12 @@ async function topicsSlot(): Promise<Response> {
     added: r.accepted.length,
     rejected: r.rejected.length,
     cost: r.cost,
+    // 役割ごとのモデル・使った量（入力・出力・キャッシュの読み書き）・費用（2026-12-09 から）
+    roles: r.roles,
     seconds: r.seconds,
     ...(r.halved ? { halved: r.halved } : {}),
     ...(r.modelFallback ? { modelFallback: r.modelFallback } : {}),
+    ...(r.usageLimit ? { stop: "api-usage-limit" } : {}),
   };
   console.log(JSON.stringify({ evt: "blog.topics", ...summary, titles: r.accepted.map((t) => t.titleHint) }));
   return Response.json({ ok: r.status !== "failed", slot: "topics", ...summary, titles: r.accepted.map((t) => t.titleHint) }, { status: r.status === "failed" ? 500 : 200 });

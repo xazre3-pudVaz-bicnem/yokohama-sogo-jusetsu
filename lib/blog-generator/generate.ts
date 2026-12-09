@@ -46,8 +46,9 @@ import { siteConfig } from "@/lib/site";
  *
  * 環境変数
  *   ANTHROPIC_API_KEY       … 必須（DRY_RUN_FIXTURE を使うときは不要）
- *   ANTHROPIC_MODEL         … 書くモデル（既定 claude-sonnet-5-5。2026-12-07 まで claude-opus-5-5）
- *   ANTHROPIC_REVIEW_MODEL  … 読み直すモデル（既定 claude-opus-5-5）
+ *   ANTHROPIC_DRAFT_MODEL   … 最初の原稿（執筆）を書くモデル（既定 claude-haiku-5-5。2026-12-09 から）
+ *   ANTHROPIC_MODEL         … 書き直すモデル（既定 claude-sonnet-5-5。2026-12-09 から、検査か読み直しで不合格になったあとの書き直しだけ）
+ *   ANTHROPIC_REVIEW_MODEL  … 読み直すモデル（既定 claude-sonnet-5-5。2026-12-09 まで claude-opus-5-5）
  *   ANTHROPIC_TOPICS_MODEL  … 題材の候補を出すモデル（既定 claude-haiku-5-5。lib/blog-generator/auto-topics.ts）
  *   ANTHROPIC_FALLBACKS     … "off" にすると、モデルが応答を断ったときの代替モデルへの切り替えを使わない
  *   TOPIC                   … 題材の slug を指定して書かせる（省略時は自動で選ぶ）
@@ -59,19 +60,24 @@ import { siteConfig } from "@/lib/site";
  *   FORCE=1                 … 今日の記事がすでにあっても、もう1本書く
  */
 /**
- * 役割ごとのモデル（2026-12-07 夜から。依頼者「費用が無駄にかさんでるサイトは安く抑えれるようにして　なるべくクオリティを落とさずに」）
- *   書く・書き直す … claude-sonnet-5-5（考える量 effort は high のまま。それまでは claude-opus-5-5）
- *   読み直す（事実確認）… claude-opus-5-5（変えない。検査を弱くしないため）
- *   題材の候補を出す … claude-haiku-5-5（effort high。それまでは書くのと同じ claude-opus-5-5。候補は機械の検査を通ったものだけ使う）
+ * 役割ごとのモデル（2026-12-09 から。依頼者「opus5.5で費用がかさみすぎ　考えて」「1日の API 代が大きいサイトはちゃんと公開されてAPI代が下がる方法を探して」。
+ * 定時の仕事（毎日・予備の回・題材の補充・安全網）では Opus を使わない）
+ *   最初の原稿（執筆）… claude-haiku-5-5（考える adaptive・effort high。fallbacks は送らない。2026-12-07〜08 は claude-sonnet-5-5）
+ *   書き直す … claude-sonnet-5-5（その記事が、機械の検査か読み直しで1回でも不合格になったあと。2026-12-08 までと同じ依頼の形）
+ *   読み直す（事実確認）… claude-sonnet-5-5（考える adaptive・effort high のまま。2026-12-08 まで claude-opus-5-5。指示・合格の線・回数は変えない）
+ *   題材の候補を出す … claude-haiku-5-5（effort medium。high は指示の重いサイトで考える分だけで 64000 を使い切ったため）
  */
+export const DRAFT_MODEL = process.env.ANTHROPIC_DRAFT_MODEL || "claude-haiku-5-5";
 export const WRITER_MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
-export const REVIEW_MODEL = process.env.ANTHROPIC_REVIEW_MODEL || "claude-opus-5-5";
+export const REVIEW_MODEL = process.env.ANTHROPIC_REVIEW_MODEL || "claude-sonnet-5-5";
 export const TOPICS_MODEL = process.env.ANTHROPIC_TOPICS_MODEL || "claude-haiku-5-5";
 /**
- * 2026-12-07 まで、書く・題材を出すのに使っていたモデル。新しいモデル（Sonnet 5.5・Haiku 5.5）が依頼そのものを受け付けなかったとき
- * （400 invalid_request_error・404 not_found_error）だけ、その段階を1回、このモデルとこれまでの依頼の形でやり直す（Session.json）
+ * 安全網（Session.json）：新しい形の依頼が受け付けられなかったとき（400 invalid_request_error・404 not_found_error）だけ、その段階を1回、別のモデルでやり直す。
+ * Opus には戻さない。最初の原稿（Haiku 5.5）→ 書き直しと同じ Sonnet 5.5 の依頼の形／読み直し（Sonnet 5.5）→ claude-sonnet-5（同じ形。fallbacks だけ外す）／
+ * 題材（Haiku 5.5）→ Sonnet 5.5（effort は同じ medium）。API の利用上限（usage limits・credit balance）のときは、やり直さずにその回を止める（UsageLimitStop）
  */
-export const PREVIOUS_MODEL = "claude-opus-5-5";
+export const REVIEW_FALLBACK_MODEL = "claude-sonnet-5";
+export const TOPICS_FALLBACK_MODEL = "claude-sonnet-5-5";
 /**
  * 書く回数の上限（最初の執筆＋書き直し）。2026-12-07 に 4 → 5（書き直しを 3 → 4 回に。Vercel Cron へ移すときの方針で、書き直しの回数を 4 回にそろえた）。
  * Vercel の関数の時間の上限（800 秒）があるため、1回の実行で書き切れないときは、続きを次の回（予備の回）が引き継ぐ（合わせて5回まで）
@@ -92,7 +98,7 @@ export const ArticleSchema = z.object({
 });
 export type ArticleOutput = z.infer<typeof ArticleSchema>;
 
-const ReviewSchema = z.object({
+export const ReviewSchema = z.object({
   verdict: z.enum(["pass", "fail"]).describe("issues が1件も無ければ pass"),
   issues: z
     .array(
@@ -111,9 +117,33 @@ export type GenerateMode = "new" | "refresh";
 /**
  * API の呼び出し1回の記録（かかった時間と量。Vercel の関数の時間の上限の見積もりと、実行の記録に使う）。
  * cacheRead・cacheWrite はキャッシュの読み出し・書き込みの量（cache_read_input_tokens・cache_creation_input_tokens）。
- * stop は終わり方（stop_reason）、category は応答を断られたときの理由の分類（stop_details.category）
+ * stop は終わり方（stop_reason）、category は応答を断られたときの理由の分類（stop_details.category）。
+ * role は役割（draft＝最初の原稿・rewrite＝書き直し・review＝読み直し・topics＝題材の候補）、cost はその呼び出しの費用（USD。PRICES から）
  */
-export type CallRecord = { label: string; model: string; ms: number; input: number; output: number; cacheRead: number; cacheWrite: number; stop?: string; category?: string };
+export type CallRecord = { label: string; role?: Role; model: string; ms: number; input: number; output: number; cacheRead: number; cacheWrite: number; cost?: number; stop?: string; category?: string };
+
+/** 呼び出しの役割（モデルの選び方・安全網・費用の内訳の単位） */
+export type Role = "draft" | "rewrite" | "review" | "topics";
+
+/** 役割ごとの使った量と費用（実行の記録・Vercel の Logs の blog.daily／blog.topics の roles） */
+export type RoleUsage = { model: string; calls: number; input: number; output: number; cacheRead: number; cacheWrite: number; cost: number };
+
+export function usageByRole(calls: readonly CallRecord[]): Partial<Record<Role, RoleUsage>> {
+  const out: Partial<Record<Role, RoleUsage>> = {};
+  for (const c of calls) {
+    const role: Role = c.role ?? (/読み直し/.test(c.label) ? "review" : /題材/.test(c.label) ? "topics" : /書き直し/.test(c.label) ? "rewrite" : "draft");
+    const r = (out[role] ??= { model: c.model, calls: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: 0 });
+    // 安全網でモデルが替わった回は「claude-haiku-5-5+claude-sonnet-5-5」のように並べる
+    if (!r.model.split("+").includes(c.model)) r.model += `+${c.model}`;
+    r.calls += 1;
+    r.input += c.input;
+    r.output += c.output;
+    r.cacheRead += c.cacheRead;
+    r.cacheWrite += c.cacheWrite;
+    r.cost = Math.round((r.cost + (c.cost ?? 0)) * 1e6) / 1e6;
+  }
+  return out;
+}
 
 /**
  * 関数の時間の上限（Vercel の maxDuration）が近くて、書き直しの途中で止めた記事の状態。
@@ -139,8 +169,8 @@ export type ResumeState = {
 };
 
 /**
- * 新しいモデルが依頼を受け付けず（400・404）、前のモデル（PREVIOUS_MODEL）でやり直した記録。実行の記録に modelFallback として残す。
- * step は段階の名前（「試行1（執筆）」など）、from は受け付けなかったモデル、to はやり直したモデル
+ * 依頼が受け付けられず（400・404）、安全網のモデル（Opus ではない。DRAFT → WRITER_MODEL、読み直し → REVIEW_FALLBACK_MODEL、題材 → TOPICS_FALLBACK_MODEL）で
+ * やり直した記録。実行の記録に modelFallback として残す。step は段階の名前（「試行1（執筆）」など）、from は受け付けなかったモデル、to はやり直したモデル
  */
 export type ModelFallback = { step: string; from: string; to: string; status: number; message: string };
 
@@ -483,6 +513,8 @@ type Price = { input: number; output: number; cacheRead: number };
 const PRICES: Record<string, Price & { long?: Price }> = {
   "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2 },
   "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1 },
+  // 読み直しの安全網（2026-12-09 から）。キャッシュの読み出しは Sonnet 5.5 の倍
+  "claude-sonnet-5": { input: 2, output: 10, cacheRead: 0.2 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01, long: { input: 0.5, output: 2.5, cacheRead: 0.05 } },
   "claude-haiku-4-5": { input: 1, output: 5, cacheRead: 0.1 },
 };
@@ -490,20 +522,48 @@ const PRICES: Record<string, Price & { long?: Price }> = {
 type Effort = "medium" | "high" | "xhigh";
 
 /**
- * モデルごとの依頼の形（2026-12-07 夜から）。
- *   - Opus 5.5（読み直し・前のモデル）… これまでと同じ形（thinking は送らない。Opus 5.5 は常に考える）
- *   - Sonnet 5.5（書く）… 考える（adaptive）。応答を断られたときの代替モデルへの切り替え（fallbacks）は、これまでどおり使う
- *   - Haiku 5.5（題材）… 考える（adaptive）。fallbacks は送らない（Haiku 5.5 には無く、送ると 400 になる）
+ * モデルごとの依頼の形（2026-12-09 から）。
+ *   - Haiku 5.5（最初の原稿・題材）… 考える（adaptive）。fallbacks は送らない（Haiku 5.5 には無く、送ると 400）。
+ *     キャッシュの印も付けない（同じ実行の中で、5分以内に同じ Haiku が同じ前半を読み直すことがほとんど無いため。書き込みの 1.25 倍が無駄になる）
+ *   - Sonnet 5.5（書き直し・読み直し・最初の原稿の安全網・題材の安全網）… 考える（adaptive）。応答を断られたときの代替モデルへの切り替え
+ *     （fallbacks。Sonnet 5.5 では Claude Sonnet 5 へ）は、2026-12-08 までの書く依頼と同じく使う。キャッシュの印あり（書き直し・2回目以降の読み直しが読む）
+ *   - Sonnet 5（読み直しの安全網）… Sonnet 5.5 と同じ形から fallbacks だけを外す（"default" の形は Sonnet 5.5 のもの）
+ *   - Opus（環境変数で指定したときだけ。定時の仕事の既定には無い）… 2026-12-08 までの形（thinking は送らない）
  * どれも temperature・top_p・top_k・budget_tokens・応答の書き出し（prefill）は送らない。effort は output_config に入れる
  */
-function requestShape(model: string): { thinking?: { type: "adaptive" }; fallbacks: boolean } {
-  if (/^claude-haiku-5/.test(model)) return { thinking: { type: "adaptive" }, fallbacks: false };
-  if (/^claude-sonnet-5/.test(model)) return { thinking: { type: "adaptive" }, fallbacks: true };
-  return { fallbacks: true };
+function requestShape(model: string): { thinking?: { type: "adaptive" }; fallbacks: boolean; cache: boolean } {
+  if (/^claude-haiku-5/.test(model)) return { thinking: { type: "adaptive" }, fallbacks: false, cache: false };
+  if (model === "claude-sonnet-5") return { thinking: { type: "adaptive" }, fallbacks: false, cache: true };
+  if (/^claude-sonnet-5/.test(model)) return { thinking: { type: "adaptive" }, fallbacks: true, cache: true };
+  return { fallbacks: true, cache: true };
 }
 
-/** 依頼そのものを受け付けなかった（400 invalid_request_error・404 not_found_error）。混み合い（429）・障害（5xx）・時間切れは含めない */
+/** キャッシュの印を外した system（Haiku 5.5 の依頼） */
+function withoutCache(system: Anthropic.TextBlockParam[]): Anthropic.TextBlockParam[] {
+  return system.map((b) => {
+    if (!b.cache_control) return b;
+    const { cache_control: _cc, ...rest } = b;
+    void _cc;
+    return rest;
+  });
+}
+
+/**
+ * API の利用上限に達した（組織の月の上限「You have reached your specified API usage limits」・残高不足「credit balance」・
+ * 使用量の段階の上限 429 enforced_spend_limit_reached・402 billing_error）。2026-12-09 の朝は、これが 400 invalid_request_error で返り、
+ * 安全網が前のモデル（Opus）でやり直していた。このときは、ほかのモデルでやり直さず、別の題材も試さず、その回を止める
+ */
+export function usageLimitError(e: unknown): boolean {
+  if (!(e instanceof Anthropic.APIError)) return false;
+  if (e.status === 402) return true;
+  const body = e.error as { error?: { type?: string; message?: string; details?: { error_code?: string } } } | undefined;
+  if (body?.error?.details?.error_code === "enforced_spend_limit_reached") return true;
+  return /usage limits|credit balance/i.test(`${e.message} ${body?.error?.message ?? ""}`);
+}
+
+/** 依頼そのものを受け付けなかった（400 invalid_request_error・404 not_found_error）。混み合い（429）・障害（5xx）・時間切れ・利用上限は含めない */
 function rejectedRequest(e: unknown): e is InstanceType<typeof Anthropic.APIError> {
+  if (usageLimitError(e)) return false;
   if (e instanceof Anthropic.BadRequestError) return !e.type || e.type === "invalid_request_error";
   if (e instanceof Anthropic.NotFoundError) return !e.type || e.type === "not_found_error";
   return false;
@@ -515,9 +575,9 @@ export class Session {
   cost = 0;
   log: string[] = [];
   calls: CallRecord[] = [];
-  /** 新しいモデルが依頼を受け付けず、前のモデルでやり直した最初の記録（実行の記録の modelFallback） */
+  /** 依頼が受け付けられず、安全網のモデルでやり直した最初の記録（実行の記録の modelFallback） */
   modelFallback?: ModelFallback;
-  /** 依頼を受け付けなかったモデル → この Session の残りの呼び出しで代わりに使う前のモデル（同じ誤りを繰り返さない） */
+  /** 役割:受け付けなかったモデル → この Session の残りの呼び出しで代わりに使う安全網のモデル（同じ誤りを繰り返さない。役割ごとに分ける） */
   private readonly replaced = new Map<string, string>();
   /**
    * 呼び出しにかかる時間の見込み（ミリ秒）。この実行で実際にかかった時間で置き換える。
@@ -551,39 +611,43 @@ export class Session {
     return kind === "write" ? left >= this.estimate.write + this.estimate.review : left >= this.estimate.review;
   }
 
-  private addCost(model: string, usage: { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null }) {
-    const base = PRICES[model] ?? PRICES["claude-opus-5-5"];
+  /** 呼び出し1回の費用（USD）を足し、その額を返す。料金は応答したモデル（server-side fallback なら Sonnet 5）、表に無ければ頼んだモデル */
+  private addCost(model: string, usage: { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null }, served?: string): number {
+    const base = (served ? PRICES[served] : undefined) ?? PRICES[model] ?? PRICES["claude-opus-5-5"];
     const write = usage.cache_creation_input_tokens ?? 0;
     const read = usage.cache_read_input_tokens ?? 0;
     const p = base.long && usage.input_tokens + write + read > 100_000 ? base.long : base;
-    this.cost += (usage.input_tokens * p.input + write * p.input * 1.25 + read * p.cacheRead + usage.output_tokens * p.output) / 1_000_000;
+    const cost = (usage.input_tokens * p.input + write * p.input * 1.25 + read * p.cacheRead + usage.output_tokens * p.output) / 1_000_000;
+    this.cost += cost;
+    return cost;
   }
 
   /**
    * 決まった形（schema）の JSON を返させる。長い出力に備えて、ストリーミングで受ける。
-   * モデルが安全上の理由で応答を断った場合に備えて、既定では代替モデルへの切り替え（fallbacks）を有効にしている（Haiku 5.5 には無いので送らない）。
-   * previous（前のモデル）を渡した呼び出しは、model が依頼そのものを受け付けなかったとき（400 invalid_request_error・404 not_found_error）だけ、
-   * その段階を1回、previous とこれまでの依頼の形でやり直し、modelFallback に記録する（2026-12-07 夜にモデルを替えたときの安全網。
-   * 混み合い・障害・時間切れ・応答を断られた・検査の不合格では、やり直さない）。
+   * モデルが安全上の理由で応答を断った場合に備えて、Sonnet 5.5 では代替モデルへの切り替え（fallbacks）を有効にしている（Haiku 5.5 には無いので送らない）。
+   * previous（安全網のモデル。Opus ではない）を渡した呼び出しは、model が依頼そのものを受け付けなかったとき（400 invalid_request_error・
+   * 404 not_found_error）だけ、その段階を1回、previous の依頼の形でやり直し、modelFallback に記録する。
+   * 混み合い・障害・時間切れ・応答を断られた・検査の不合格ではやり直さない。API の利用上限（UsageLimitStop）は、やり直さずにそのまま投げる。
    */
   async json<T>(args: JsonArgs<T>): Promise<T> {
-    const model = this.replaced.get(args.model) ?? args.model;
+    const key = `${args.role}:${args.model}`;
+    const model = this.replaced.get(key) ?? args.model;
     const previous = args.previous && args.previous !== model ? args.previous : undefined;
     try {
-      // 新しいモデルの依頼が受け付けられないときは、fallbacks を外して同じモデルでやり直すのではなく、前のモデルでやり直す（下）
+      // 新しい形の依頼が受け付けられないときは、fallbacks を外して同じモデルでやり直すのではなく、安全網のモデルでやり直す（下）
       return await this.request(model, args, !previous);
     } catch (e) {
       if (!previous || !rejectedRequest(e)) throw e;
       const fb: ModelFallback = { step: args.label, from: model, to: previous, status: e.status ?? 0, message: e.message.slice(0, 300) };
       this.modelFallback ??= fb;
-      this.replaced.set(args.model, previous);
-      this.note(`  （${args.label}：${model} が依頼を受け付けなかったため（${fb.status}）、前のモデル ${previous} とこれまでの依頼の形で、この段階をやり直します：${fb.message}）`);
+      this.replaced.set(key, previous);
+      this.note(`  （${args.label}：${model} が依頼を受け付けなかったため（${fb.status}）、安全網のモデル ${previous} で、この段階を1回やり直します：${fb.message}）`);
       console.error(JSON.stringify({ evt: "blog.modelFallback", ...fb }));
       return await this.request(previous, args, true);
     }
   }
 
-  /** 1回の依頼。dropFallbacks のときは、fallbacks の指定が受け付けられなければ、指定を外して1回やり直す（これまでの動き） */
+  /** 1回の依頼。dropFallbacks のときは、fallbacks の指定が受け付けられなければ、指定を外して1回やり直す（これまでの動き。利用上限のときはやり直さない） */
   private async request<T>(model: string, args: JsonArgs<T>, dropFallbacks: boolean): Promise<T> {
     const shape = requestShape(model);
     // 決まった形の指定。返ってきた文の読み取り（JSON と形の検査）は、下で text のブロックをつないでから、この parse で行う
@@ -592,7 +656,7 @@ export class Session {
       model,
       max_tokens: MAX_TOKENS,
       ...(shape.thinking ? { thinking: shape.thinking } : {}),
-      system: args.system,
+      system: shape.cache ? args.system : withoutCache(args.system),
       messages: [{ role: "user" as const, content: args.user }],
       output_config: { effort: args.effort, format: { type: fmt.type, schema: fmt.schema } },
     };
@@ -606,7 +670,8 @@ export class Session {
         try {
           message = await this.client.beta.messages.stream({ ...base, betas: [FALLBACK_BETA], fallbacks: "default" }, options).finalMessage();
         } catch (e) {
-          if (!dropFallbacks || !(e instanceof Anthropic.BadRequestError)) throw e;
+          // 利用上限（usage limits・credit balance）は、指定を外しても通らないので、やり直さない
+          if (!dropFallbacks || !(e instanceof Anthropic.BadRequestError) || usageLimitError(e)) throw e;
           this.note(`  （代替モデルへの切り替えの指定が受け付けられなかったため、指定を外してやり直します：${e.message.slice(0, 120)}）`);
           this.useFallbacks = false;
           message = await this.client.messages.stream(base, options).finalMessage();
@@ -615,6 +680,11 @@ export class Session {
         message = await this.client.messages.stream(base, options).finalMessage();
       }
     } catch (e) {
+      // API の利用上限：ほかのモデルでやり直さず、別の題材も試さず、その回を止める（どの題材も「不合格」にしない）
+      if (usageLimitError(e)) {
+        const err = e as InstanceType<typeof Anthropic.APIError>;
+        throw new UsageLimitStop(`${args.label}：API の利用上限に達したため、この回を止めます（${err.status ?? "?"}：${err.message.slice(0, 200)}）`, err.status ?? 0);
+      }
       // 締め切りで打ち切った（または時間切れ）→ 書き直しでは解決しない止まり方として、呼び出し元が続きの状態を残す
       if (this.deadline && (e instanceof Anthropic.APIUserAbortError || e instanceof Anthropic.APIConnectionTimeoutError || Date.now() >= this.deadline)) {
         throw new TimeoutStop(`${args.label}：関数の時間の上限が近いため、呼び出しを打ち切りました（${Math.round((Date.now() - started) / 1000)}秒）`);
@@ -626,18 +696,20 @@ export class Session {
     this.estimate[args.kind] = Math.max(ms * 1.1, args.kind === "write" ? 60_000 : 30_000);
     const u = message.usage;
     const category = message.stop_details?.category ?? undefined;
+    const cost = this.addCost(model, u, message.model || undefined);
     this.calls.push({
       label: args.label,
+      role: args.role,
       model: message.model || model,
       ms,
       input: u.input_tokens,
       output: u.output_tokens,
       cacheRead: u.cache_read_input_tokens ?? 0,
       cacheWrite: u.cache_creation_input_tokens ?? 0,
+      cost: Math.round(cost * 1e6) / 1e6,
       stop: message.stop_reason ?? undefined,
       ...(category ? { category } : {}),
     });
-    this.addCost(model, u);
     if (message.model && message.model !== model) this.note(`  （${args.label}：${model} が応答を断ったため、${message.model} が応答しました）`);
     // 終わり方を、回答を読む前に確かめる。最後まで書き終えた回答（end_turn）だけを使う（途中で切れた文は、検査にも保存にも回さない）
     if (message.stop_reason === "refusal") throw new StopError(`${args.label}：モデルが応答を断りました（refusal${category ? `：${category}` : ""}）`, "refusal", category);
@@ -655,8 +727,13 @@ export class Session {
 
 type JsonArgs<T> = {
   model: string;
-  /** 新しいモデルが依頼を受け付けなかったときに、この段階を1回やり直す前のモデル（PREVIOUS_MODEL）。読み直しには付けない */
+  /**
+   * 依頼が受け付けられなかったときに、この段階を1回やり直す安全網のモデル（Opus ではない）。
+   * 最初の原稿 → WRITER_MODEL、読み直し → REVIEW_FALLBACK_MODEL、題材 → TOPICS_FALLBACK_MODEL。書き直し（2026-12-08 までと同じ形）には付けない
+   */
   previous?: string;
+  /** 役割（安全網の切り替えは役割ごと。費用の内訳 roles の単位） */
+  role: Role;
   system: Anthropic.TextBlockParam[];
   user: string;
   schema: z.ZodType<T>;
@@ -688,6 +765,25 @@ export class StopError extends Error {
 
 /** 関数の時間の上限（締め切り）で、呼び出しを打ち切った */
 export class TimeoutStop extends Error {}
+
+/**
+ * API の利用上限に達した（usageLimitError）。その回をすぐに止める：ほかのモデルでやり直さない・別の題材を試さない・
+ * どの題材も「不合格」（failed-<題材>）にしない・続きの状態（resume）も消さない。記録の理由は「api-usage-limit」。
+ * generatePost は、ここまでの費用・呼び出し・記録を付けて投げ直す（lib/blog-generator/daily.ts が受け取る）
+ */
+export class UsageLimitStop extends Error {
+  readonly code = "api-usage-limit";
+  cost = 0;
+  calls: CallRecord[] = [];
+  log: string[] = [];
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "UsageLimitStop";
+  }
+}
 
 /* ------------------------------------------------------------------ */
 /* 原稿 → 記事                                                          */
@@ -997,7 +1093,13 @@ export async function generatePost(opts: GenerateOptions = {}): Promise<Generate
     session.note(job.headline);
   }
   const testFixtures = opts.fixtures;
-  session.note(fixture ? `確認用の原稿を使います：${fixture}` : testFixtures ? "試験用の原稿を使います（API は呼びません）" : `書くモデル：${WRITER_MODEL}／読み直すモデル：${REVIEW_MODEL}`);
+  session.note(
+    fixture
+      ? `確認用の原稿を使います：${fixture}`
+      : testFixtures
+        ? "試験用の原稿を使います（API は呼びません）"
+        : `最初の原稿：${DRAFT_MODEL}／書き直し（不合格のあと）：${WRITER_MODEL}／読み直し：${REVIEW_MODEL}`,
+  );
 
   const system = writerSystem(sheet);
   const fixtures: ArticleOutput[] = testFixtures ?? (fixture ? [JSON.parse(fs.readFileSync(fixture, "utf8"))].flat() : []);
@@ -1062,11 +1164,13 @@ export async function generatePost(opts: GenerateOptions = {}): Promise<Generate
           if (!session.fits("write")) return stopForTime("write");
           attempts += 1;
           if (!draft) {
-            out = await session.json({ model: WRITER_MODEL, previous: PREVIOUS_MODEL, system, user: `${job.brief}\n\n${job.ask}`, schema: ArticleSchema, effort: "high", label: `試行${attempts}（執筆）`, kind: "write" });
+            // 最初の原稿は Haiku 5.5（effort high）。依頼が受け付けられなければ、書き直しと同じ Sonnet 5.5 の形で1回やり直す（安全網）
+            out = await session.json({ model: DRAFT_MODEL, previous: WRITER_MODEL, role: "draft", system, user: `${job.brief}\n\n${job.ask}`, schema: ArticleSchema, effort: "high", label: `試行${attempts}（執筆）`, kind: "write" });
           } else {
+            // 検査か読み直しで不合格になったあとの書き直しは、すべて Sonnet 5.5（2026-12-08 までの書く依頼とまったく同じ形）
             out = await session.json({
               model: WRITER_MODEL,
-              previous: PREVIOUS_MODEL,
+              role: "rewrite",
               system,
               user: `${job.brief}\n\n## 前回の原稿\n\`\`\`json\n${JSON.stringify(toOutput(draft), null, 2)}\n\`\`\`\n\n## 直してほしい点\n${problems.map((p, i) => `${i + 1}. ${p}`).join("\n")}\n\n前回の原稿を、上の点だけ直してください。指摘されていない文は、一字も変えないでください（全体を書き直すと、別の場所に新しい誤りが入るためです）。数値を直すときは、事実シートの記述に合わせるか、その文を削ってください。`,
               schema: ArticleSchema,
@@ -1099,8 +1203,12 @@ export async function generatePost(opts: GenerateOptions = {}): Promise<Generate
           problems = [];
           return stopForTime("review");
         }
+        // 読み直しは Sonnet 5.5（effort high。指示・合格の線は 2026-12-08 までの Opus 5.5 と同じ）。依頼が受け付けられなければ claude-sonnet-5 で1回やり直す。
+        // 事実シートにキャッシュの印（2回目以降の読み直しが読む。原稿は印のあと）
         const review: ReviewOutput = await session.json({
           model: REVIEW_MODEL,
+          previous: REVIEW_FALLBACK_MODEL,
+          role: "review",
           system: [
             { type: "text", text: REVIEW_SYSTEM_RULES },
             { type: "text", text: `## 事実シート\n\n${sheet.raw}`, cache_control: { type: "ephemeral" } },
@@ -1139,6 +1247,14 @@ export async function generatePost(opts: GenerateOptions = {}): Promise<Generate
       return { status: "published", ...base, draft, file: where, attempts, cost: session.cost, log: session.log, calls: session.calls, modelFallback: session.modelFallback };
     }
   } catch (e) {
+    if (e instanceof UsageLimitStop) {
+      // API の利用上限：この題材を「不合格」にせず、ここまでの費用・呼び出し・記録を付けて呼び出し元へ（その回を止める）
+      session.note(e.message);
+      e.cost = session.cost;
+      e.calls = session.calls;
+      e.log = session.log;
+      throw e;
+    }
     if (e instanceof TimeoutStop) {
       // 書いている途中で打ち切った回は、書いた回数に数えない（続きは、前の回の原稿と指摘から書き直す）
       if (stage === "write") attempts -= 1;

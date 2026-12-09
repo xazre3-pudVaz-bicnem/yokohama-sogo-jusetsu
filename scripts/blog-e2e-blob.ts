@@ -13,16 +13,19 @@
  *   8. 題材の自動補充 … 候補の検査（重なり・事実・形・使えない言葉）、題材が尽きた回のその場の補充と公開、補充の失敗、
  *      30 件以上なら API を呼ばない、Blob の題材のファイルに足す（消さない）、人が決めた題材が先
  *   9. 別の題材で書き直す … 基準を満たさなければ同じ回で別の題材（3つまで）、時間の決まり、予備の回は同じ日の不合格の題材を避ける
- *  10. モデルの切り替え（2026-12-07 夜）… 偽の API（Anthropic の fetch を差し替え。ネットワークには出ない）で、
- *      書く（Sonnet 5.5）・読み直す（Opus 5.5）・題材（Haiku 5.5）の依頼の形、先頭が thinking のブロックの応答の読み方、
- *      max_tokens・refusal で公開しないこと、題材の候補を半分にしたやり直し、400・404 のときだけ前のモデル（Opus 5.5）と
- *      これまでの依頼の形でやり直す安全網（modelFallback）、429・500 ではやり直さないこと
+ *  10. モデル（2026-12-09）… 偽の API（Anthropic の fetch を差し替え。ネットワークには出ない）で、
+ *      最初の原稿（Haiku 5.5）・書き直し（Sonnet 5.5。不合格のあとはすべて）・読み直し（Sonnet 5.5）・題材（Haiku 5.5・effort medium）の
+ *      依頼の形と、役割ごとの費用（roles）。別の題材はまた Haiku から。先頭が thinking のブロックの応答の読み方、
+ *      max_tokens・refusal で公開しないこと、題材の候補を半分にしたやり直し、400・404 のときだけ安全網のモデル
+ *      （最初の原稿・題材 → Sonnet 5.5、読み直し → claude-sonnet-5）で1回やり直すこと（modelFallback）、429・500 ではやり直さないこと、
+ *      API の利用上限（usage limits・credit balance・enforced_spend_limit_reached・402）ではやり直さず・別の題材も試さず・
+ *      どの題材も不合格にせずに止めること（api-usage-limit）、どの依頼も Opus に行かないこと
  */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { getLocalPosts, mergePosts, parsePost, readBlobPosts, type Post } from "@/lib/blog";
 import { seoPages } from "@/data/seo-keyword-map";
@@ -32,7 +35,7 @@ import { AUTO_TOPICS_PATH, DRAFTS_PREFIX, lockPath, memoryBlobOps, parseRunPath,
 import { addToPool, allowedFactSections, buildPool, checkCandidate, readAutoTopics, titleLimit, TopicsResponseSchema, type AutoTopic, type TopicsAsk } from "@/lib/blog-generator/auto-topics";
 import { BlobPostStore, LOCK_STALE_MS, prePublishCheck, runDailyPost, runTopicsSlot } from "@/lib/blog-generator/daily";
 import { loadFactSheet } from "@/lib/blog-generator/facts";
-import { ArticleSchema, generatePost, pickTopic, Session, type ArticleOutput, type GenerateResult, type ResumeState } from "@/lib/blog-generator/generate";
+import { ArticleSchema, generatePost, pickTopic, ReviewSchema, Session, type ArticleOutput, type GenerateResult, type ResumeState } from "@/lib/blog-generator/generate";
 import { topics, type Topic } from "@/lib/blog-generator/topics";
 import type { ArticleDraft } from "@/lib/blog-generator/validate";
 
@@ -74,7 +77,7 @@ type Sent = { url: string; beta: string; body: Body };
 type Block = { type: "thinking"; thinking: string } | { type: "text"; text: string };
 type FakeReply =
   | { kind: "sse"; blocks: Block[]; stop: string; stopDetails?: Record<string, unknown>; usage?: Partial<Record<"input_tokens" | "output_tokens" | "cache_creation_input_tokens" | "cache_read_input_tokens", number>> }
-  | { kind: "error"; status: number; type: string; message: string };
+  | { kind: "error"; status: number; type: string; message: string; details?: Record<string, unknown> };
 
 /** ストリーミングの応答（SSE）。text のブロックは2つの差分に分けて送る */
 function sseBody(r: Extract<FakeReply, { kind: "sse" }>, model: string): string {
@@ -108,7 +111,8 @@ function fakeApi(reply: (body: Body, n: number) => FakeReply) {
       const body = JSON.parse(String(init?.body ?? "{}")) as Body;
       sent.push({ url: String(url), beta: new Headers(init?.headers).get("anthropic-beta") ?? "", body });
       const r = reply(body, sent.length);
-      if (r.kind === "error") return new Response(JSON.stringify({ type: "error", error: { type: r.type, message: r.message } }), { status: r.status, headers: { "content-type": "application/json" } });
+      if (r.kind === "error")
+        return new Response(JSON.stringify({ type: "error", error: { type: r.type, message: r.message, ...(r.details ? { details: r.details } : {}) } }), { status: r.status, headers: { "content-type": "application/json" } });
       return new Response(sseBody(r, String(body.model)), { status: 200, headers: { "content-type": "text/event-stream" } });
     },
   });
@@ -131,13 +135,6 @@ const clean = (b: Body) =>
 const cached = (b: Body) => {
   const sys = b.system as { cache_control?: { type?: string } }[] | undefined;
   return Array.isArray(sys) && sys[sys.length - 1]?.cache_control?.type === "ephemeral";
-};
-/** 2026-12-07 までの依頼の形（Opus 5.5・fallbacks・thinking なし・effort high・betaZodOutputFormat） */
-const oldShape = (b: Body, format: unknown) => {
-  const { system: _s, messages: _m, ...rest } = b;
-  void _s;
-  void _m;
-  return canon(rest) === canon({ model: "claude-opus-5-5", max_tokens: 64000, fallbacks: "default", output_config: { effort: "high", format: JSON.parse(JSON.stringify(format)) }, stream: true });
 };
 const run = (ops: Ops, extra: Parameters<typeof runDailyPost>[0] = {}) =>
   runDailyPost({ store: new BlobPostStore(ops, tmp), today: TODAY, topic: TOPIC, force: false, fixtures: [GOOD], ...extra });
@@ -443,164 +440,313 @@ async function main() {
   const manualOne = await run(memoryBlobOps(), { fixtures: [BAD] });
   check("題材を指定した回は、別の題材を試さない（1つだけ）", manualOne.status === "failed" && manualOne.tried?.length === 1, JSON.stringify({ tried: manualOne.tried?.map((t) => t.slug) }));
 
-  console.log("10. モデルの切り替え（偽の API。依頼の形・応答の読み方・安全網）");
+  console.log("10. モデル（2026-12-09：最初の原稿 Haiku 5.5・書き直し Sonnet 5.5・読み直し Sonnet 5.5・題材 Haiku 5.5 medium・定時の仕事に Opus なし。偽の API）");
   const ARTICLE_JSON = JSON.stringify(GOOD);
+  const BAD_JSON = JSON.stringify(BAD);
   const PASS_JSON = JSON.stringify({ verdict: "pass", issues: [] });
+  const FAIL_JSON = JSON.stringify({ verdict: "fail", issues: [{ quote: "確認用の文", problem: "確認用の指摘（事実シートと合いません）", fix: "確認用の直し" }] });
+  // 2026-12-09 の朝、本番で返ってきた文（400 invalid_request_error）
+  const LIMIT_MSG = "You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.";
+  const limit = (status = 400, type = "invalid_request_error", message = LIMIT_MSG, details?: Record<string, unknown>): FakeReply => ({ kind: "error", status, type, message, details });
   const show = (r: { status: string; reason?: string; log?: string[] }, sent: Sent[]) => JSON.stringify({ status: r.status, reason: r.reason, log: r.log?.slice(-4), sent: sent.map((s) => s.body.model) });
+  const models = (sent: Sent[]) => sent.map((s) => s.body.model).join(",");
+  // この節で送った依頼すべて（最後に「Opus に行った依頼が無い」を確かめる）
+  const sentLists: Sent[][] = [];
+  const api = (reply: (body: Body, n: number) => FakeReply) => {
+    const f = fakeApi(reply);
+    sentLists.push(f.sent);
+    return f;
+  };
+  const fmtOf = (schema: z.ZodType<unknown>) => {
+    const f = zodOutputFormat(schema);
+    return JSON.parse(JSON.stringify({ type: f.type, schema: f.schema })) as unknown;
+  };
+  const noCache = (b: Body) => !JSON.stringify(b.system ?? "").includes("cache_control");
+  /** system の文だけ（キャッシュの印の有無を除いて比べる） */
+  const sysText = (b: Body) => JSON.stringify(((b.system ?? []) as { text?: string }[]).map((x) => x.text));
+  const rest = (s: Sent) => {
+    const { system: _s, messages: _m, ...r } = s.body;
+    void _s;
+    void _m;
+    return r;
+  };
+  /** Haiku 5.5 の形：adaptive・effort・64000・ストリーミング・fallbacks なし・ベータでない・キャッシュの印なし・温度などなし */
+  const haikuShape = (s: Sent | undefined, effort: string, format: unknown) =>
+    !!s &&
+    canon(rest(s)) === canon({ model: "claude-haiku-5-5", max_tokens: 64000, thinking: { type: "adaptive" }, output_config: { effort, format }, stream: true }) &&
+    !s.url.includes("beta=true") &&
+    !s.beta.includes("server-side-fallback") &&
+    noCache(s.body) &&
+    clean(s.body);
+  /** Sonnet 5.5 の形（2026-12-08 までの書く依頼と同じ）：adaptive・effort・64000・ストリーミング・fallbacks（ベータの見出し）・事実シートにキャッシュの印 */
+  const sonnetShape = (s: Sent | undefined, effort: string, format: unknown) =>
+    !!s &&
+    canon(rest(s)) === canon({ model: "claude-sonnet-5-5", max_tokens: 64000, thinking: { type: "adaptive" }, fallbacks: "default", output_config: { effort, format }, stream: true }) &&
+    s.url.includes("/v1/messages?beta=true") &&
+    s.beta.includes("server-side-fallback-2026-07-01") &&
+    cached(s.body) &&
+    clean(s.body);
+  /** claude-sonnet-5（読み直しの安全網）：Sonnet 5.5 の読み直しの形から fallbacks（とベータ）だけを外したもの */
+  const sonnet5Shape = (s: Sent | undefined, format: unknown) =>
+    !!s &&
+    canon(rest(s)) === canon({ model: "claude-sonnet-5", max_tokens: 64000, thinking: { type: "adaptive" }, output_config: { effort: "high", format }, stream: true }) &&
+    !s.url.includes("beta=true") &&
+    cached(s.body) &&
+    clean(s.body);
+  const dump = (s: Sent | undefined) => JSON.stringify({ ...s?.body, system: undefined, messages: undefined, output_config: { effort: s?.body.output_config?.effort }, url: s?.url, beta: s?.beta });
 
-  // 書く（Sonnet 5.5）→ 読み直す（Opus 5.5）→ 公開
-  const api1 = fakeApi((b) => answer(isReview(b) ? PASS_JSON : ARTICLE_JSON));
+  // 最初の原稿（Haiku 5.5）→ 読み直し（Sonnet 5.5）→ 公開
+  const api1 = api((b) => answer(isReview(b) ? PASS_JSON : ARTICLE_JSON));
   const ops15 = memoryBlobOps();
   const pub = await run(ops15, { fixtures: undefined, client: api1.client });
-  const [w1, r1] = api1.sent.map((s) => s.body);
-  check("偽の API で書いて読み直し、公開する", pub.status === "published" && postsIn(ops15).length === 1 && api1.sent.length === 2, show(pub, api1.sent));
+  check("偽の API で、最初の原稿（Haiku 5.5）→ 読み直し（Sonnet 5.5）→ 公開", pub.status === "published" && postsIn(ops15).length === 1 && models(api1.sent) === "claude-haiku-5-5,claude-sonnet-5-5", show(pub, api1.sent));
   check("先頭が考えた内容（thinking）のブロックで、回答が2つの text のブロックに分かれていても、text をつないで読む", pub.status === "published" && pub.slug === TOPIC);
+  check("最初の原稿の依頼：claude-haiku-5-5・thinking adaptive・effort high・max_tokens 64000・ストリーミング・fallbacks なし・ベータでない・キャッシュの印なし・温度などなし", haikuShape(api1.sent[0], "high", fmtOf(ArticleSchema)), dump(api1.sent[0]));
   check(
-    "書く依頼：claude-sonnet-5-5・thinking adaptive・effort high・max_tokens 64000・ストリーミング・fallbacks（ベータの見出し）",
-    w1?.model === "claude-sonnet-5-5" &&
-      canon(w1.thinking) === canon({ type: "adaptive" }) &&
-      w1.output_config?.effort === "high" &&
-      w1.output_config?.format?.type === "json_schema" &&
-      w1.max_tokens === 64000 &&
-      w1.stream === true &&
-      w1.fallbacks === "default" &&
-      api1.sent[0].url.includes("/v1/messages?beta=true") &&
-      api1.sent[0].beta.includes("server-side-fallback-2026-07-01"),
-    JSON.stringify({ ...w1, system: undefined, messages: undefined, output_config: { effort: w1?.output_config?.effort }, url: api1.sent[0]?.url, beta: api1.sent[0]?.beta }),
-  );
-  check("書く依頼に、温度などの指定・budget_tokens・応答の書き出しが無い。事実シートにキャッシュの印", !!w1 && clean(w1) && cached(w1), JSON.stringify(Object.keys(w1 ?? {})));
-  check(
-    "読み直しの依頼は、これまでと同じ（claude-opus-5-5・thinking を送らない・effort high・fallbacks）",
-    r1?.model === "claude-opus-5-5" && !("thinking" in r1) && r1.output_config?.effort === "high" && r1.fallbacks === "default" && r1.max_tokens === 64000 && r1.stream === true && clean(r1) && cached(r1) && isReview(r1),
-    JSON.stringify({ ...r1, system: undefined, messages: undefined, output_config: undefined }),
+    "読み直しの依頼：claude-sonnet-5-5・thinking adaptive・effort high（Opus 5.5 のときと同じ名前）・64000・ストリーミング・fallbacks・事実シートにキャッシュの印・指示はそのまま",
+    sonnetShape(api1.sent[1], "high", fmtOf(ReviewSchema)) && isReview(api1.sent[1].body) && JSON.stringify(api1.sent[1].body.system).includes("1件も無ければ verdict は pass、1件でもあれば fail"),
+    dump(api1.sent[1]),
   );
   check(
-    "呼び出しごとに、モデル・終わり方・キャッシュの量を記録し、費用はモデルごとの料金で数える（Sonnet 0.1175＋Opus 0.235 ドル）",
-    pub.calls?.length === 2 &&
-      pub.calls[0].model === "claude-sonnet-5-5" &&
-      pub.calls[1].model === "claude-opus-5-5" &&
-      pub.calls.every((c) => c.stop === "end_turn" && c.cacheWrite === 19000 && c.input === 5000 && c.output === 6000) &&
-      Math.abs((pub.cost ?? 0) - 0.3525) < 1e-9 &&
-      !pub.modelFallback,
-    JSON.stringify({ calls: pub.calls, cost: pub.cost }),
+    "費用は役割ごとのモデルの料金（Haiku 0.005875＋Sonnet 5.5 0.1175 ドル）。roles に役割ごとのモデル・量・費用、calls に役割",
+    Math.abs((pub.cost ?? 0) - 0.123375) < 1e-9 &&
+      pub.roles?.draft?.model === "claude-haiku-5-5" &&
+      Math.abs((pub.roles?.draft?.cost ?? 0) - 0.005875) < 1e-9 &&
+      pub.roles?.review?.model === "claude-sonnet-5-5" &&
+      Math.abs((pub.roles?.review?.cost ?? 0) - 0.1175) < 1e-9 &&
+      pub.roles.review.input === 5000 &&
+      pub.roles.review.output === 6000 &&
+      pub.roles.review.cacheWrite === 19000 &&
+      pub.roles.review.cacheRead === 0 &&
+      !pub.roles.rewrite &&
+      pub.calls?.[0]?.role === "draft" &&
+      pub.calls?.[1]?.role === "review" &&
+      !pub.modelFallback &&
+      pub.model === "claude-haiku-5-5" &&
+      pub.rewriteModel === "claude-sonnet-5-5" &&
+      pub.reviewModel === "claude-sonnet-5-5",
+    JSON.stringify({ cost: pub.cost, roles: pub.roles, calls: pub.calls }),
   );
 
-  // 出力が上限（max_tokens）で切れた → その試行は失敗。公開しない・前のモデルでやり直さない
-  const api2 = fakeApi(() => ({ kind: "sse", blocks: [{ type: "thinking", thinking: "…" }, { type: "text", text: ARTICLE_JSON.slice(0, 400) }], stop: "max_tokens" }));
+  // 読み直しで不合格 → 書き直しは Sonnet 5.5（2026-12-08 までの書く依頼と同じ形）→ 読み直し → 公開
+  let reviews2 = 0;
+  const api2 = api((b) => (isReview(b) ? answer((reviews2 += 1) === 1 ? FAIL_JSON : PASS_JSON) : answer(ARTICLE_JSON)));
   const ops16 = memoryBlobOps();
-  const cutRun = await run(ops16, { fixtures: undefined, client: api2.client });
+  const esc = await run(ops16, { fixtures: undefined, client: api2.client });
   check(
-    "書く呼び出しが max_tokens で切れたら、その題材は失敗（切れた原稿は検査・保存に回さない。公開しない。前のモデルでもやり直さない）",
-    cutRun.status === "failed" && postsIn(ops16).length === 0 && api2.sent.length === 1 && /max_tokens/.test(cutRun.tried?.[0]?.reason ?? "") && !cutRun.modelFallback && cutRun.calls?.[0]?.stop === "max_tokens",
-    show(cutRun, api2.sent),
+    "読み直しで不合格になったら、書き直しは Sonnet 5.5（Haiku → 読み直し → Sonnet 5.5 の書き直し → 読み直し → 公開）",
+    esc.status === "published" && esc.attempts === 2 && models(api2.sent) === "claude-haiku-5-5,claude-sonnet-5-5,claude-sonnet-5-5,claude-sonnet-5-5" && !isReview(api2.sent[2].body),
+    show(esc, api2.sent),
+  );
+  check(
+    "書き直しの依頼は、2026-12-08 までの書く依頼とまったく同じ形（Sonnet 5.5・adaptive・effort high・fallbacks・ベータ・64000・事実シートにキャッシュの印）で、指摘を渡す",
+    sonnetShape(api2.sent[2], "high", fmtOf(ArticleSchema)) && JSON.stringify(api2.sent[2].body.messages).includes("直してほしい点") && JSON.stringify(api2.sent[2].body.messages).includes("確認用の指摘"),
+    dump(api2.sent[2]),
+  );
+  check("最初の原稿と書き直しの system の文は同じ（違うのはキャッシュの印の有無だけ）", sysText(api2.sent[0].body) === sysText(api2.sent[2].body) && noCache(api2.sent[0].body) && cached(api2.sent[2].body));
+  check("2回目の読み直しも同じ前半（指示＋事実シート・キャッシュの印）で、原稿は印のあと（user）", canon(api2.sent[1].body.system) === canon(api2.sent[3].body.system) && cached(api2.sent[3].body));
+  check("roles：draft 1・rewrite 1（Sonnet 5.5）・review 2", esc.roles?.draft?.calls === 1 && esc.roles?.rewrite?.calls === 1 && esc.roles.rewrite.model === "claude-sonnet-5-5" && esc.roles?.review?.calls === 2, JSON.stringify(esc.roles));
+
+  // 機械の検査で不合格 → 書き直しは Sonnet 5.5
+  const api3 = api((b, n) => (isReview(b) ? answer(PASS_JSON) : answer(n === 1 ? BAD_JSON : ARTICLE_JSON)));
+  const ops17 = memoryBlobOps();
+  const mech = await run(ops17, { fixtures: undefined, client: api3.client });
+  check(
+    "機械の検査で不合格になっても、書き直しは Sonnet 5.5（Haiku → Sonnet 5.5 の書き直し → 読み直し → 公開）",
+    mech.status === "published" && models(api3.sent) === "claude-haiku-5-5,claude-sonnet-5-5,claude-sonnet-5-5" && sonnetShape(api3.sent[1], "high", fmtOf(ArticleSchema)) && !isReview(api3.sent[1].body) && isReview(api3.sent[2].body),
+    show(mech, api3.sent),
+  );
+
+  // 同じ回の別の題材は、また Haiku 5.5 から
+  const api4 = api((b) => answer(isReview(b) ? PASS_JSON : BAD_JSON));
+  const ops18 = memoryBlobOps();
+  const again = await run(ops18, { topic: undefined, force: undefined, mode: "new", fixtures: undefined, client: api4.client });
+  const per = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-sonnet-5-5", "claude-sonnet-5-5", "claude-sonnet-5-5"].join(",");
+  check(
+    "同じ回の別の題材は、また Haiku 5.5 から（題材ごとに 執筆 Haiku 1回＋書き直し Sonnet 5.5 4回。書く回数の上限は5回のまま）",
+    again.status === "failed" && again.tried?.length === 3 && models(api4.sent) === [per, per, per].join(","),
+    show(again, api4.sent),
+  );
+  check("roles は試した題材すべての合計（draft 3・rewrite 12）", again.roles?.draft?.calls === 3 && again.roles?.rewrite?.calls === 12 && !again.roles?.review, JSON.stringify(again.roles));
+
+  // 出力が上限（max_tokens）で切れた → その試行は失敗。公開しない・ほかのモデルでやり直さない
+  const api5 = api(() => ({ kind: "sse", blocks: [{ type: "thinking", thinking: "…" }, { type: "text", text: ARTICLE_JSON.slice(0, 400) }], stop: "max_tokens" }));
+  const ops19 = memoryBlobOps();
+  const cutRun = await run(ops19, { fixtures: undefined, client: api5.client });
+  check(
+    "最初の原稿が max_tokens で切れたら、その題材は失敗（切れた原稿は検査・保存に回さない。公開しない。ほかのモデルでもやり直さない）",
+    cutRun.status === "failed" && postsIn(ops19).length === 0 && api5.sent.length === 1 && /max_tokens/.test(cutRun.tried?.[0]?.reason ?? "") && !cutRun.modelFallback && cutRun.calls?.[0]?.stop === "max_tokens",
+    show(cutRun, api5.sent),
   );
 
   // 応答を断られた（refusal）→ 失敗。理由の分類（stop_details.category）を記録する
-  const api3 = fakeApi(() => ({ kind: "sse", blocks: [], stop: "refusal", stopDetails: { type: "refusal", category: "cyber", explanation: "確認用" } }));
-  const ops17 = memoryBlobOps();
-  const refused = await run(ops17, { fixtures: undefined, client: api3.client });
+  const api6 = api(() => ({ kind: "sse", blocks: [], stop: "refusal", stopDetails: { type: "refusal", category: "cyber", explanation: "確認用" } }));
+  const ops20 = memoryBlobOps();
+  const refused = await run(ops20, { fixtures: undefined, client: api6.client });
   check(
-    "refusal は失敗（公開しない・前のモデルでやり直さない）。stop_details.category を記録する",
-    refused.status === "failed" && postsIn(ops17).length === 0 && api3.sent.length === 1 && /refusal：cyber/.test(refused.tried?.[0]?.reason ?? "") && refused.calls?.[0]?.category === "cyber" && !refused.modelFallback,
-    show(refused, api3.sent),
+    "refusal は失敗（公開しない・ほかのモデルでやり直さない）。stop_details.category を記録する",
+    refused.status === "failed" && postsIn(ops20).length === 0 && api6.sent.length === 1 && /refusal：cyber/.test(refused.tried?.[0]?.reason ?? "") && refused.calls?.[0]?.category === "cyber" && !refused.modelFallback,
+    show(refused, api6.sent),
   );
 
-  // 安全網：Sonnet 5.5 が依頼を受け付けない（400 invalid_request_error）→ その段階を1回、Opus 5.5 とこれまでの依頼の形でやり直す
-  const api4 = fakeApi((b) =>
-    b.model === "claude-sonnet-5-5" ? { kind: "error", status: 400, type: "invalid_request_error", message: "確認用：この指定は受け付けられません" } : answer(isReview(b) ? PASS_JSON : ARTICLE_JSON),
-  );
-  const ops18 = memoryBlobOps();
-  const saved18 = await run(ops18, { fixtures: undefined, client: api4.client });
-  const [s4, o4] = api4.sent.map((s) => s.body);
+  // 安全網：最初の原稿（Haiku 5.5）が 400 → Sonnet 5.5 の書く形で1回やり直す（Opus には行かない）
+  const api7 = api((b) => (b.model === "claude-haiku-5-5" ? { kind: "error", status: 400, type: "invalid_request_error", message: "確認用：この指定は受け付けられません" } : answer(isReview(b) ? PASS_JSON : ARTICLE_JSON)));
+  const ops21 = memoryBlobOps();
+  const sn = await run(ops21, { fixtures: undefined, client: api7.client });
   check(
-    "書く依頼が 400 なら、Opus 5.5 でやり直して公開し、modelFallback を記録する",
-    saved18.status === "published" &&
-      postsIn(ops18).length === 1 &&
-      api4.sent.map((s) => s.body.model).join(",") === "claude-sonnet-5-5,claude-opus-5-5,claude-opus-5-5" &&
-      saved18.modelFallback?.step === "試行1（執筆）" &&
-      saved18.modelFallback.from === "claude-sonnet-5-5" &&
-      saved18.modelFallback.to === "claude-opus-5-5" &&
-      saved18.modelFallback.status === 400 &&
-      saved18.modelFallback.message.includes("確認用") &&
-      (saved18.log ?? []).some((l) => l.includes("前のモデル claude-opus-5-5")),
-    show(saved18, api4.sent) + JSON.stringify(saved18.modelFallback),
+    "最初の原稿（Haiku 5.5）が 400 なら、Sonnet 5.5 で1回やり直して公開し、modelFallback を記録する（Opus には行かない）",
+    sn.status === "published" &&
+      models(api7.sent) === "claude-haiku-5-5,claude-sonnet-5-5,claude-sonnet-5-5" &&
+      sn.modelFallback?.step === "試行1（執筆）" &&
+      sn.modelFallback.from === "claude-haiku-5-5" &&
+      sn.modelFallback.to === "claude-sonnet-5-5" &&
+      sn.modelFallback.status === 400 &&
+      sn.modelFallback.message.includes("確認用") &&
+      (sn.log ?? []).some((l) => l.includes("安全網のモデル claude-sonnet-5-5")),
+    show(sn, api7.sent) + JSON.stringify(sn.modelFallback),
   );
   check(
-    "やり直しの依頼は、2026-12-07 までとまったく同じ形（Opus 5.5・thinking なし・fallbacks・ベータの見出し・同じ指示と原稿の依頼）",
-    !!o4 && oldShape(o4, betaZodOutputFormat(ArticleSchema)) && api4.sent[1].beta.includes("server-side-fallback-2026-07-01") && canon(o4.system) === canon(s4?.system) && canon(o4.messages) === canon(s4?.messages),
-    JSON.stringify({ ...o4, system: undefined, messages: undefined }).slice(0, 600),
+    "やり直しの依頼は Sonnet 5.5 の書く形（adaptive・effort high・fallbacks・ベータ・64000・キャッシュの印）で、指示と題材の依頼は同じ",
+    sonnetShape(api7.sent[1], "high", fmtOf(ArticleSchema)) && sysText(api7.sent[1].body) === sysText(api7.sent[0].body) && canon(api7.sent[1].body.messages) === canon(api7.sent[0].body.messages),
+    dump(api7.sent[1]),
   );
 
-  // 404（モデルが見つからない）も同じ。やり直したあとは、同じ実行の残りの呼び出しも前のモデルで行う。429・500 ではやり直さない
-  const sArgs = { model: "claude-sonnet-5-5", previous: "claude-opus-5-5", system: [{ type: "text" as const, text: "確認用の指示" }], user: "確認用", schema: ArticleSchema, effort: "high" as const, label: "確認用（執筆）", kind: "write" as const };
-  const api5 = fakeApi((b) => (b.model === "claude-sonnet-5-5" ? { kind: "error", status: 404, type: "not_found_error", message: "model: claude-sonnet-5-5" } : answer(ARTICLE_JSON)));
-  const s5 = new Session(undefined, undefined, api5.client);
-  await s5.json(sArgs);
-  await s5.json(sArgs);
+  // 404 も同じ。やり直したあとは、同じ実行の残りの同じ役割の呼び出しも安全網のモデル。429・500 ではやり直さない
+  const dArgs = { model: "claude-haiku-5-5", previous: "claude-sonnet-5-5", role: "draft" as const, system: [{ type: "text" as const, text: "確認用の指示" }], user: "確認用", schema: ArticleSchema, effort: "high" as const, label: "確認用（執筆）", kind: "write" as const };
+  const api8 = api((b) => (b.model === "claude-haiku-5-5" ? { kind: "error", status: 404, type: "not_found_error", message: "model: claude-haiku-5-5" } : answer(ARTICLE_JSON)));
+  const s8 = new Session(undefined, undefined, api8.client);
+  await s8.json(dArgs);
+  await s8.json(dArgs);
   check(
-    "404 not_found_error も前のモデルでやり直す。同じ実行の残りの呼び出しは、はじめから前のモデル",
-    api5.sent.map((s) => s.body.model).join(",") === "claude-sonnet-5-5,claude-opus-5-5,claude-opus-5-5" && s5.modelFallback?.status === 404,
-    JSON.stringify({ sent: api5.sent.map((s) => s.body.model), fb: s5.modelFallback }),
+    "404 not_found_error も安全網のモデルで1回やり直す。同じ実行の残りの同じ役割の呼び出しは、はじめから安全網のモデル",
+    models(api8.sent) === "claude-haiku-5-5,claude-sonnet-5-5,claude-sonnet-5-5" && s8.modelFallback?.status === 404,
+    JSON.stringify({ sent: models(api8.sent), fb: s8.modelFallback }),
   );
   for (const [status, type] of [
     [429, "rate_limit_error"],
     [500, "api_error"],
   ] as const) {
-    const api = fakeApi(() => ({ kind: "error", status, type, message: "確認用" }));
-    const s = new Session(undefined, undefined, api.client);
-    const err = await s.json(sArgs).then(
+    const a = api(() => ({ kind: "error", status, type, message: "確認用" }));
+    const s = new Session(undefined, undefined, a.client);
+    const err = await s.json(dArgs).then(
       () => null,
       (e: unknown) => e,
     );
-    check(`${status}（${type}）では前のモデルでやり直さない（これまでどおり、その実行の失敗・予備の回）`, err instanceof Anthropic.APIError && err.status === status && api.sent.length === 1 && !s.modelFallback, JSON.stringify({ sent: api.sent.length, err: String(err) }));
+    check(`${status}（${type}）ではほかのモデルでやり直さない（これまでどおり、その実行の失敗・予備の回）`, err instanceof Anthropic.APIError && err.status === status && a.sent.length === 1 && !s.modelFallback, JSON.stringify({ sent: a.sent.length, err: String(err) }));
   }
-  const api6 = fakeApi((b, n) => (n === 1 ? { kind: "error", status: 400, type: "invalid_request_error", message: "確認用" } : answer(PASS_JSON)));
-  const s6 = new Session(undefined, undefined, api6.client);
-  const reviewed = await s6
-    .json({ ...sArgs, model: "claude-opus-5-5", previous: undefined, schema: z.object({ verdict: z.enum(["pass", "fail"]), issues: z.array(z.object({ quote: z.string(), problem: z.string(), fix: z.string() })) }), label: "確認用（読み直し）", kind: "review" })
-    .catch((e: unknown) => {
-      console.error(e);
-      return null;
-    });
+
+  // 安全網：読み直し（Sonnet 5.5）が 400 → claude-sonnet-5 で1回やり直す。書き直しの役割は替えない
+  let reviews9 = 0;
+  const api9 = api((b) => {
+    if (!isReview(b)) return answer(ARTICLE_JSON);
+    if (b.model === "claude-sonnet-5-5") return { kind: "error", status: 400, type: "invalid_request_error", message: "確認用：この指定は受け付けられません" };
+    return answer((reviews9 += 1) === 1 ? FAIL_JSON : PASS_JSON);
+  });
+  const ops22 = memoryBlobOps();
+  const rvRun = await run(ops22, { fixtures: undefined, client: api9.client });
   check(
-    "読み直し（Opus 5.5）は、ほかのモデルに替えない（400 でも、これまでどおり fallbacks の指定を外して同じモデルで1回やり直すだけ）",
-    reviewed?.verdict === "pass" && api6.sent.map((s) => s.body.model).join(",") === "claude-opus-5-5,claude-opus-5-5" && !("fallbacks" in api6.sent[1].body) && !api6.sent[1].url.includes("beta=true") && !s6.modelFallback,
-    JSON.stringify(api6.sent.map((s) => ({ model: s.body.model, url: s.url, fallbacks: s.body.fallbacks }))),
+    "読み直し（Sonnet 5.5）が 400 なら claude-sonnet-5 で1回やり直す。書き直しは Sonnet 5.5 のまま、その回の残りの読み直しは claude-sonnet-5（Opus には行かない）",
+    rvRun.status === "published" &&
+      models(api9.sent) === "claude-haiku-5-5,claude-sonnet-5-5,claude-sonnet-5,claude-sonnet-5-5,claude-sonnet-5" &&
+      rvRun.modelFallback?.step === "試行1（読み直し）" &&
+      rvRun.modelFallback.from === "claude-sonnet-5-5" &&
+      rvRun.modelFallback.to === "claude-sonnet-5" &&
+      rvRun.modelFallback.status === 400,
+    show(rvRun, api9.sent) + JSON.stringify(rvRun.modelFallback),
+  );
+  check(
+    "claude-sonnet-5 の依頼は、Sonnet 5.5 の読み直しと同じ形から fallbacks だけを外したもの（adaptive・effort high・64000・ストリーミング・キャッシュの印・同じ指示と原稿）",
+    sonnet5Shape(api9.sent[2], fmtOf(ReviewSchema)) && canon(api9.sent[2].body.system) === canon(api9.sent[1].body.system) && canon(api9.sent[2].body.messages) === canon(api9.sent[1].body.messages),
+    dump(api9.sent[2]),
+  );
+  check("claude-sonnet-5 の費用も数える（料金表にある）", (rvRun.roles?.review?.cost ?? 0) > 0 && (rvRun.roles?.review?.model ?? "").includes("claude-sonnet-5"), JSON.stringify(rvRun.roles?.review));
+
+  // API の利用上限：その場で止める（ほかのモデルでやり直さない・別の題材を試さない・どの題材も不合格にしない）
+  const api10 = api(() => limit());
+  const ops23 = memoryBlobOps();
+  const lim = await run(ops23, { topic: undefined, force: undefined, mode: "new", fixtures: undefined, client: api10.client });
+  check(
+    "API の利用上限（400 invalid_request_error「usage limits」。12/9 の朝の文）は、その場で止める：ほかのモデルでやり直さない・fallbacks を外したやり直しもしない・別の題材も試さない（依頼は1回）",
+    lim.status === "failed" && lim.stop === "api-usage-limit" && /^api-usage-limit/.test(lim.reason ?? "") && api10.sent.length === 1 && !lim.modelFallback && !lim.tried,
+    show(lim, api10.sent),
+  );
+  check(
+    "利用上限の回は、どの題材も不合格にしない（failed-<題材> の記録なし）・鍵は残らない",
+    ![...ops23.files.keys()].some((p) => p.startsWith(RUNS_PREFIX) && /-failed-[a-z0-9-]+\.json$/.test(p)) && !ops23.files.has(lockPath(TODAY)),
+    [...ops23.files.keys()].join(" / "),
+  );
+  let avoid23: string[] = ["（呼ばれていません）"];
+  const capture23 = (async (o) => {
+    avoid23 = [...(o?.avoid ?? [])];
+    return { status: "skipped", reason: "確認用", log: [], alreadyPosted: true } satisfies GenerateResult;
+  }) as typeof generatePost;
+  await run(ops23, { topic: undefined, force: undefined, slot: "backup", generate: capture23 });
+  check("予備の回は、利用上限で止めた題材も選べる（避ける題材が無い）", avoid23.length === 0, avoid23.join(" / "));
+
+  const api11 = api((b) => (isReview(b) ? limit() : answer(ARTICLE_JSON)));
+  const ops24 = memoryBlobOps();
+  const limR = await run(ops24, { fixtures: undefined, client: api11.client });
+  check(
+    "読み直しで利用上限なら、claude-sonnet-5 でやり直さずに止める（依頼は 執筆＋読み直しの2回）。ここまでの費用と呼び出しは記録に残す",
+    limR.status === "failed" && limR.stop === "api-usage-limit" && models(api11.sent) === "claude-haiku-5-5,claude-sonnet-5-5" && !limR.modelFallback && (limR.cost ?? 0) > 0 && limR.roles?.draft?.calls === 1 && postsIn(ops24).length === 0,
+    show(limR, api11.sent) + JSON.stringify({ cost: limR.cost, roles: limR.roles }),
   );
 
-  // 題材の補充（Haiku 5.5）
+  const api12 = api((b) => (isReview(b) ? answer(PASS_JSON) : b.model === "claude-haiku-5-5" ? answer(BAD_JSON) : limit()));
+  const ops25 = memoryBlobOps();
+  const limW = await run(ops25, { fixtures: undefined, client: api12.client });
+  check(
+    "書き直し（Sonnet 5.5・fallbacks つき）で利用上限なら、fallbacks を外したやり直しもしない（依頼は2回）",
+    limW.status === "failed" && limW.stop === "api-usage-limit" && models(api12.sent) === "claude-haiku-5-5,claude-sonnet-5-5" && api12.sent[1].url.includes("beta=true"),
+    show(limW, api12.sent),
+  );
+
+  for (const [name, reply] of [
+    ["残高不足（400「credit balance」）", limit(400, "invalid_request_error", "Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.")],
+    ["使用量の段階の月の上限（429 rate_limit_error・enforced_spend_limit_reached）", limit(429, "rate_limit_error", "確認用：上限", { error_code: "enforced_spend_limit_reached" })],
+    ["支払いの問題（402 billing_error）", limit(402, "billing_error", "確認用：支払い")],
+  ] as const) {
+    const a = api(() => reply);
+    const r = await run(memoryBlobOps(), { topic: undefined, force: undefined, mode: "new", fixtures: undefined, client: a.client });
+    check(`${name}も、その場で止める（依頼は1回・別の題材を試さない）`, r.status === "failed" && r.stop === "api-usage-limit" && a.sent.length === 1 && !r.tried && !r.modelFallback, show(r, a.sent));
+  }
+
+  const ops26 = memoryBlobOps();
+  await ops26.create(resumePath(TODAY), JSON.stringify(resumeOf({ out: BAD, attempts: 2, problems: ["前の回の指摘"] })), "application/json");
+  const api13 = api(() => limit());
+  const limRes = await run(ops26, { topic: undefined, force: undefined, fixtures: undefined, client: api13.client });
+  check(
+    "続きの回（書き直しから＝Sonnet 5.5）で利用上限なら、続きの状態を消さない（次の回が続きから直す）",
+    limRes.stop === "api-usage-limit" && limRes.resumed === true && ops26.files.has(resumePath(TODAY)) && models(api13.sent) === "claude-sonnet-5-5",
+    show(limRes, api13.sent),
+  );
+
+  // 題材の補充（Haiku 5.5・effort medium）
   const topicsJson = JSON.stringify({ candidates: [GOOD_CAND] });
-  const api7 = fakeApi(() => answer(topicsJson));
-  const tr = await runTopicsSlot({ store: new BlobPostStore(memoryBlobOps(), tmp), today: TODAY, curatedTopics: [staticOpen], client: api7.client });
-  const t1 = api7.sent[0]?.body;
+  const apiT1 = api(() => answer(topicsJson));
+  const tr = await runTopicsSlot({ store: new BlobPostStore(memoryBlobOps(), tmp), today: TODAY, curatedTopics: [staticOpen], client: apiT1.client });
   check("題材の補充：偽の API の候補を検査して足す（記録のモデルは claude-haiku-5-5）", tr.status === "added" && tr.accepted.some((t) => t.slug === GOOD_CAND.slug) && tr.model === "claude-haiku-5-5" && !tr.modelFallback, JSON.stringify({ status: tr.status, reason: tr.reason, model: tr.model }));
   check(
-    "題材の依頼：claude-haiku-5-5・thinking adaptive・effort high・max_tokens 64000・ストリーミング・fallbacks を送らない（ベータでもない）",
-    t1?.model === "claude-haiku-5-5" &&
-      canon(t1.thinking) === canon({ type: "adaptive" }) &&
-      t1.output_config?.effort === "high" &&
-      t1.output_config?.format?.type === "json_schema" &&
-      t1.max_tokens === 64000 &&
-      t1.stream === true &&
-      !("fallbacks" in t1) &&
-      !api7.sent[0].url.includes("beta=true") &&
-      !api7.sent[0].beta.includes("server-side-fallback") &&
-      clean(t1) &&
-      cached(t1),
-    JSON.stringify({ ...t1, system: undefined, messages: undefined, url: api7.sent[0]?.url, beta: api7.sent[0]?.beta }),
+    "題材の依頼：claude-haiku-5-5・thinking adaptive・effort medium・max_tokens 64000・ストリーミング・fallbacks なし・ベータでない・キャッシュの印なし・温度などなし",
+    haikuShape(apiT1.sent[0], "medium", fmtOf(TopicsResponseSchema)),
+    dump(apiT1.sent[0]),
   );
   check(
-    "題材の費用は Haiku 5.5 の料金で数える（入力 5000・キャッシュの書き込み 19000・出力 6000 → 0.0059 ドル／回）",
-    tr.usage.length >= 1 && tr.usage.every((c) => c.model === "claude-haiku-5-5" && c.stop === "end_turn") && Math.abs(tr.cost - 0.0059 * tr.usage.length) < 0.0001,
-    JSON.stringify({ usage: tr.usage, cost: tr.cost }),
+    "題材の費用は Haiku 5.5 の料金で数える（入力 5000・キャッシュの書き込み 19000・出力 6000 → 0.0059 ドル／回）。roles.topics にモデル・量・費用",
+    tr.usage.length >= 1 &&
+      tr.usage.every((c) => c.model === "claude-haiku-5-5" && c.stop === "end_turn" && c.role === "topics") &&
+      Math.abs(tr.cost - 0.0059 * tr.usage.length) < 0.0001 &&
+      tr.roles.topics?.model === "claude-haiku-5-5" &&
+      tr.roles.topics.calls === tr.usage.length,
+    JSON.stringify({ usage: tr.usage, cost: tr.cost, roles: tr.roles }),
   );
 
   // 題材：max_tokens で切れたら、候補の数を半分にして1回だけやり直す（残りの呼び出しも半分の数）
-  const api8 = fakeApi((_b, n) => (n === 1 ? { kind: "sse", blocks: [{ type: "thinking", thinking: "…" }, { type: "text", text: '{"candidates":[{"slug":"cut-off' }], stop: "max_tokens", usage: { output_tokens: 64000 } } : answer(topicsJson)));
+  const apiT2 = api((_b, n) => (n === 1 ? { kind: "sse", blocks: [{ type: "thinking", thinking: "…" }, { type: "text", text: '{"candidates":[{"slug":"cut-off' }], stop: "max_tokens", usage: { output_tokens: 64000 } } : answer(topicsJson)));
   const opsHalf = memoryBlobOps();
-  const th = await runTopicsSlot({ store: new BlobPostStore(opsHalf, tmp), today: TODAY, curatedTopics: [staticOpen], client: api8.client });
-  const sys = (i: number) => JSON.stringify(api8.sent[i]?.body.system ?? "");
-  const userText = (i: number) => JSON.stringify(api8.sent[i]?.body.messages ?? "");
+  const th = await runTopicsSlot({ store: new BlobPostStore(opsHalf, tmp), today: TODAY, curatedTopics: [staticOpen], client: apiT2.client });
+  const sys = (i: number) => JSON.stringify(apiT2.sent[i]?.body.system ?? "");
+  const userText = (i: number) => JSON.stringify(apiT2.sent[i]?.body.messages ?? "");
   check(
     "題材の呼び出しが max_tokens で切れたら、候補を 20 → 10 個にして1回だけやり直す（切れた候補は使わない）",
     th.halved?.from === 20 &&
@@ -612,37 +758,57 @@ async function main() {
       (th.usage[1]?.label ?? "").includes("候補を半分にしたやり直し") &&
       th.status === "added" &&
       th.accepted.length === 1 &&
-      api8.sent.every((s) => s.body.model === "claude-haiku-5-5") &&
+      apiT2.sent.every((s) => s.body.model === "claude-haiku-5-5") &&
       !th.modelFallback,
     JSON.stringify({ status: th.status, halved: th.halved, calls: th.calls, usage: th.usage.map((u) => [u.label, u.stop]), reason: th.reason }),
   );
-  check("やり直したあとの呼び出しも、半分の数で頼む", api8.sent.length === 3 && sys(2).includes("candidates に 10 個") && th.calls === 3, JSON.stringify({ sent: api8.sent.length, calls: th.calls }));
+  check("やり直したあとの呼び出しも、半分の数で頼む", apiT2.sent.length === 3 && sys(2).includes("candidates に 10 個") && th.calls === 3, JSON.stringify({ sent: apiT2.sent.length, calls: th.calls }));
 
-  // 題材：Haiku 5.5 が依頼を受け付けない（400）→ Opus 5.5 とこれまでの依頼の形でやり直す
-  const api9 = fakeApi((b) => (b.model === "claude-haiku-5-5" ? { kind: "error", status: 400, type: "invalid_request_error", message: "確認用：この指定は受け付けられません" } : answer(topicsJson)));
-  const tf = await runTopicsSlot({ store: new BlobPostStore(memoryBlobOps(), tmp), today: TODAY, curatedTopics: [staticOpen], client: api9.client });
+  // 題材：Haiku 5.5 が依頼を受け付けない（400）→ Sonnet 5.5（effort medium）で1回やり直す（Opus には行かない）
+  const apiT3 = api((b) => (b.model === "claude-haiku-5-5" ? { kind: "error", status: 400, type: "invalid_request_error", message: "確認用：この指定は受け付けられません" } : answer(topicsJson)));
+  const tf = await runTopicsSlot({ store: new BlobPostStore(memoryBlobOps(), tmp), today: TODAY, curatedTopics: [staticOpen], client: apiT3.client });
   check(
-    "題材の依頼が 400 なら、Opus 5.5 とこれまでの依頼の形（fallbacks・thinking なし・ベータ）でやり直し、modelFallback を記録する",
+    "題材の依頼が 400 なら、claude-sonnet-5-5（effort medium・fallbacks・キャッシュの印）で1回やり直し、modelFallback を記録する",
     tf.status === "added" &&
       tf.modelFallback?.step === "題材の補充（1回目）" &&
       tf.modelFallback.from === "claude-haiku-5-5" &&
-      tf.modelFallback.to === "claude-opus-5-5" &&
+      tf.modelFallback.to === "claude-sonnet-5-5" &&
       tf.modelFallback.status === 400 &&
-      api9.sent.map((s) => s.body.model).join(",") === "claude-haiku-5-5,claude-opus-5-5,claude-opus-5-5" &&
-      oldShape(api9.sent[1].body, betaZodOutputFormat(TopicsResponseSchema)) &&
-      api9.sent[1].beta.includes("server-side-fallback-2026-07-01"),
-    JSON.stringify({ status: tf.status, fb: tf.modelFallback, sent: api9.sent.map((s) => s.body.model), o: { ...api9.sent[1]?.body, system: undefined, messages: undefined } }).slice(0, 900),
+      models(apiT3.sent) === "claude-haiku-5-5,claude-sonnet-5-5,claude-sonnet-5-5" &&
+      sonnetShape(apiT3.sent[1], "medium", fmtOf(TopicsResponseSchema)),
+    JSON.stringify({ status: tf.status, fb: tf.modelFallback, sent: models(apiT3.sent), o: dump(apiT3.sent[1]) }).slice(0, 900),
   );
 
   // 題材：refusal は失敗（やり直さない・足さない）
-  const api10 = fakeApi(() => ({ kind: "sse", blocks: [], stop: "refusal", stopDetails: { type: "refusal", category: "cyber" } }));
+  const apiT4 = api(() => ({ kind: "sse", blocks: [], stop: "refusal", stopDetails: { type: "refusal", category: "cyber" } }));
   const opsRef = memoryBlobOps();
-  const tref = await runTopicsSlot({ store: new BlobPostStore(opsRef, tmp), today: TODAY, curatedTopics: [staticOpen], client: api10.client });
+  const tref = await runTopicsSlot({ store: new BlobPostStore(opsRef, tmp), today: TODAY, curatedTopics: [staticOpen], client: apiT4.client });
   check(
-    "題材の呼び出しが refusal なら、その回は失敗（前のモデルでやり直さない・題材のファイルを書かない）",
-    tref.status === "failed" && api10.sent.length === 1 && !tref.modelFallback && tref.usage[0]?.category === "cyber" && !opsRef.files.has(AUTO_TOPICS_PATH) && !opsRef.files.has(TOPICS_LOCK_PATH),
-    JSON.stringify({ status: tref.status, reason: tref.reason, sent: api10.sent.length }),
+    "題材の呼び出しが refusal なら、その回は失敗（ほかのモデルでやり直さない・題材のファイルを書かない）",
+    tref.status === "failed" && apiT4.sent.length === 1 && !tref.modelFallback && tref.usage[0]?.category === "cyber" && !opsRef.files.has(AUTO_TOPICS_PATH) && !opsRef.files.has(TOPICS_LOCK_PATH),
+    JSON.stringify({ status: tref.status, reason: tref.reason, sent: apiT4.sent.length }),
   );
+
+  // 題材：利用上限なら、やり直さず次の呼び出しもしない
+  const apiT5 = api(() => limit());
+  const opsT5 = memoryBlobOps();
+  const tl = await runTopicsSlot({ store: new BlobPostStore(opsT5, tmp), today: TODAY, curatedTopics: [staticOpen], client: apiT5.client });
+  check(
+    "題材の補充で利用上限なら、やり直さず次の呼び出しもしない（依頼は1回・api-usage-limit・題材のファイルを書かない・鍵は残らない）",
+    tl.status === "failed" && tl.usageLimit === true && /^api-usage-limit/.test(tl.reason) && apiT5.sent.length === 1 && !tl.modelFallback && !opsT5.files.has(AUTO_TOPICS_PATH) && !opsT5.files.has(TOPICS_LOCK_PATH),
+    JSON.stringify({ status: tl.status, reason: tl.reason, sent: apiT5.sent.length }),
+  );
+  const apiT6 = api(() => limit());
+  const opsT6 = memoryBlobOps();
+  const inl = await run(opsT6, { topic: undefined, force: undefined, mode: "new", curatedTopics: [], fixtures: undefined, client: apiT6.client });
+  check(
+    "記事を書く回のその場の補充で利用上限なら、書く呼び出しもせずに止める（依頼は1回）",
+    inl.status === "failed" && inl.stop === "api-usage-limit" && apiT6.sent.length === 1 && inl.topics?.status === "failed" && postsIn(opsT6).length === 0 && !opsT6.files.has(lockPath(TODAY)),
+    show(inl, apiT6.sent),
+  );
+
+  const allModels = sentLists.flat().map((s) => String(s.body.model));
+  check("この節のどの依頼も Opus に行っていない（定時の仕事・安全網に Opus なし）", allModels.length > 30 && allModels.every((m) => !/opus/i.test(m)), [...new Set(allModels)].join(","));
 
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log(failed ? `\n×${failed}件の不合格` : "\nすべて合格");

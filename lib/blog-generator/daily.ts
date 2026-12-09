@@ -22,12 +22,15 @@ import { auditPost } from "@/lib/blog-generator/audit";
 import { INLINE_TOPICS_BUDGET_MS, MAX_TOPIC_CALLS, readAutoTopics, replenishTopics, topicsRecord, TOPICS_THRESHOLD, type TopicsAsk, type TopicsRun } from "@/lib/blog-generator/auto-topics";
 import { loadFactSheet } from "@/lib/blog-generator/facts";
 import {
+  DRAFT_MODEL,
   generatePost,
   pickTopic,
   seasonDeferredTopics,
   REVIEW_MODEL,
   todayJst,
   toMarkdown,
+  usageByRole,
+  UsageLimitStop,
   WRITER_MODEL,
   type ArticleOutput,
   type CallRecord,
@@ -35,6 +38,8 @@ import {
   type GenerateResult,
   type ModelFallback,
   type ResumeState,
+  type Role,
+  type RoleUsage,
 } from "@/lib/blog-generator/generate";
 import type { Topic } from "@/lib/blog-generator/topics";
 import type { ArticleDraft } from "@/lib/blog-generator/validate";
@@ -305,8 +310,14 @@ export type DailyResult = {
   /** この回の費用の合計（試した題材すべてと、題材の補充） */
   cost?: number;
   durationMs: number;
+  /** 最初の原稿のモデル（2026-12-09 から claude-haiku-5-5）。書き直しは rewriteModel、読み直しは reviewModel */
   model: string;
+  rewriteModel: string;
   reviewModel: string;
+  /** 役割ごとの使った量と費用（この回で試した題材すべてと、その場の題材の補充。draft・rewrite・review・topics） */
+  roles?: Partial<Record<Role, RoleUsage>>;
+  /** API の利用上限で、その回を止めた（どの題材も不合格にしていない。続きの状態も消していない） */
+  stop?: "api-usage-limit";
   /** API の呼び出しごとの時間と量（最後に試した題材の分） */
   calls?: CallRecord[];
   /** 関数の時間の上限で止めた（resumeSaved なら、その日の次の回が続きから直す） */
@@ -320,7 +331,7 @@ export type DailyResult = {
   /** 今日は季節が合わず見送った題材（使わないことにはしていない。季節が来たら選ぶ） */
   seasonDeferred?: { count: number; titles: string[] };
   topics?: { status: TopicsRunStatus; reason: string; added: number; rejected: number; cost: number; modelFallback?: ModelFallback };
-  /** 新しいモデル（書く Sonnet 5.5・題材の Haiku 5.5）が依頼を受け付けず、前のモデル（Opus 5.5）でやり直した最初の記録 */
+  /** 依頼が受け付けられず、安全網のモデル（Opus ではない）でやり直した最初の記録 */
   modelFallback?: ModelFallback;
   log?: string[];
 };
@@ -361,7 +372,13 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
   const today = opts.today ?? todayJst();
   const store = opts.store ?? new BlobPostStore();
   const slot = opts.slot ?? "main";
-  const done = (r: Omit<DailyResult, "durationMs" | "model" | "reviewModel">): DailyResult => ({ ...r, durationMs: Date.now() - started, model: WRITER_MODEL, reviewModel: REVIEW_MODEL });
+  const done = (r: Omit<DailyResult, "durationMs" | "model" | "rewriteModel" | "reviewModel">): DailyResult => ({
+    ...r,
+    durationMs: Date.now() - started,
+    model: DRAFT_MODEL,
+    rewriteModel: WRITER_MODEL,
+    reviewModel: REVIEW_MODEL,
+  });
 
   if (!opts.fixtures && !opts.client && !process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
     // GitHub Actions の旧方式と同じく、キーが無い日は失敗にする（2026-12-02 から。何もしない日が続いても気づけないため）
@@ -392,8 +409,10 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
     let autoTopics: Topic[] = await readAutoTopics(store.ops);
     const notes: string[] = [];
     let extraCost = 0;
-    // 新しいモデルが依頼を受け付けず、前のモデルでやり直した最初の記録（この回の記録の modelFallback）
+    // 依頼が受け付けられず、安全網のモデルでやり直した最初の記録（この回の記録の modelFallback）
     let modelFallback: ModelFallback | undefined;
+    // この回の API の呼び出しすべて（試した題材・その場の題材の補充）。役割ごとの費用（roles）に使う
+    const allCalls: CallRecord[] = [];
 
     // 書ける題材が1つも無ければ、その場で1回だけ補充してから書く（題材の補充の回を待たない）
     let topicsRun: DailyResult["topics"];
@@ -416,9 +435,14 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
       await store.recordTopics(today, jstTime(new Date()), r.status, { at: new Date().toISOString(), slot, ...topicsRecord(r) });
       autoTopics = r.topics;
       extraCost += r.cost;
+      allCalls.push(...r.usage);
       modelFallback ??= r.modelFallback;
       topicsRun = { status: r.status, reason: r.reason, added: r.accepted.length, rejected: r.rejected.length, cost: r.cost, ...(r.modelFallback ? { modelFallback: r.modelFallback } : {}) };
       notes.push(`書ける題材が残っていなかったため、その場で題材を補充しました（${r.status}・足した題材 ${r.accepted.length} 件）：${r.reason}`);
+      // API の利用上限：書く呼び出しもせずに、この回を止める
+      if (r.usageLimit) {
+        return done({ status: "failed", stop: "api-usage-limit", reason: `api-usage-limit：API の利用上限に達したため、この回は書きません（${r.reason}）`, cost: extraCost || undefined, topics: topicsRun, modelFallback, roles: usageByRole(allCalls), log: notes });
+      }
     }
 
     const runBudget = opts.runBudgetMs ?? RUN_BUDGET_MS;
@@ -428,6 +452,8 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
     let result: GenerateResult | undefined;
     let resumeSaved: boolean | undefined;
     let resumed: boolean | undefined;
+    // API の利用上限で止めた（別の題材は試さない・この題材を不合格にしない・続きの状態は消さない）
+    let usageStop: UsageLimitStop | undefined;
 
     for (let n = 1; n <= maxTopics; n++) {
       if (n > 1) {
@@ -442,29 +468,41 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
       }
       const useResume = n === 1 && resume ? resume : undefined;
       const t0 = Date.now();
-      result = await (opts.generate ?? generatePost)({
-        posts: existing,
-        today,
-        dryRun: Boolean(opts.dryRun),
-        topic: opts.topic,
-        refresh: opts.refresh,
-        mode: opts.mode,
-        force: forced,
-        fixtures: opts.fixtures,
-        resume: useResume,
-        avoid,
-        autoTopics,
-        curatedTopics: opts.curatedTopics,
-        deadline: started + (opts.hardBudgetMs ?? HARD_BUDGET_MS),
-        softDeadline: started + (opts.softBudgetMs ?? SOFT_BUDGET_MS),
-        gate: (draft, markdown) => prePublishCheck(draft, markdown, existing, today, autoTopics),
-        store: { save: (draft, markdown) => store.save(markdown, draft.slug, today, forced) },
-        client: opts.client,
-      });
+      try {
+        result = await (opts.generate ?? generatePost)({
+          posts: existing,
+          today,
+          dryRun: Boolean(opts.dryRun),
+          topic: opts.topic,
+          refresh: opts.refresh,
+          mode: opts.mode,
+          force: forced,
+          fixtures: opts.fixtures,
+          resume: useResume,
+          avoid,
+          autoTopics,
+          curatedTopics: opts.curatedTopics,
+          deadline: started + (opts.hardBudgetMs ?? HARD_BUDGET_MS),
+          softDeadline: started + (opts.softBudgetMs ?? SOFT_BUDGET_MS),
+          gate: (draft, markdown) => prePublishCheck(draft, markdown, existing, today, autoTopics),
+          store: { save: (draft, markdown) => store.save(markdown, draft.slug, today, forced) },
+          client: opts.client,
+        });
+      } catch (e) {
+        if (!(e instanceof UsageLimitStop)) throw e;
+        // API の利用上限：その場で止める。この題材の「不合格」の記録（failed-<題材>）は作らず、avoid にも入れない。続きの状態（resume）も残したまま
+        usageStop = e;
+        allCalls.push(...e.calls);
+        if (useResume) resumed = true;
+        break;
+      }
       const ms = Date.now() - t0;
       longest = Math.max(longest, ms);
       if (useResume) resumed = true;
-      if (result.status !== "skipped") modelFallback ??= result.modelFallback;
+      if (result.status !== "skipped") {
+        modelFallback ??= result.modelFallback;
+        allCalls.push(...(result.calls ?? []));
+      }
 
       // 続きの状態の片付け：時間で止めた回は置き直し、それ以外（公開・不合格・見送り）は消す
       if (auto) {
@@ -505,8 +543,10 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
           ...summary,
           timedOut: result.timedOut,
           resumeSaved: result.timedOut ? resumeSaved : undefined,
-          model: WRITER_MODEL,
+          model: DRAFT_MODEL,
+          rewriteModel: WRITER_MODEL,
           reviewModel: REVIEW_MODEL,
+          roles: usageByRole(result.calls ?? []),
           calls: result.calls,
           modelFallback: result.modelFallback,
           log: result.log,
@@ -518,13 +558,30 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
       // 時間の上限で止めた：続きは次の回（予備の回）が直す
       if (result.timedOut) break;
     }
+    const triedCost = tried.reduce((sum, t) => sum + t.cost, 0);
+    const roles = usageByRole(allCalls);
+    if (usageStop) {
+      // API の利用上限で止めた回（どの題材も不合格にしていない。予備の回・次の日は、同じ題材から書く）
+      return done({
+        status: "failed",
+        stop: "api-usage-limit",
+        reason: `api-usage-limit：API の利用上限に達したため、この回を止めました（ほかのモデルでやり直さず、別の題材も試していません）：${usageStop.message}`,
+        cost: triedCost + extraCost + usageStop.cost,
+        calls: usageStop.calls,
+        roles,
+        resumed,
+        tried: tried.length ? tried : undefined,
+        topics: topicsRun,
+        modelFallback,
+        log: [...notes, ...usageStop.log],
+      });
+    }
     if (!result) throw new Error("記事を書く処理を1回も行いませんでした");
 
-    const triedCost = tried.reduce((sum, t) => sum + t.cost, 0);
     const log = [...notes, ...result.log];
     const deferred = seasonDeferredTopics(existing, { avoid, auto: autoTopics, curated: opts.curatedTopics, today });
     const seasonDeferred = { count: deferred.length, titles: deferred.slice(0, 5).map((t) => `${t.title}（${t.words.join("・")}：${t.months.join("・")}月）`) };
-    const common = { log, resumed, tried: tried.length ? tried : undefined, topics: topicsRun, modelFallback, seasonDeferred };
+    const common = { log, resumed, tried: tried.length ? tried : undefined, topics: topicsRun, modelFallback, seasonDeferred, roles };
     switch (result.status) {
       case "published":
         return done({

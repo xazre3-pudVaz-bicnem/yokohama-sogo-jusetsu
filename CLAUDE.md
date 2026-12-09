@@ -116,15 +116,22 @@
 - **下書きは作らない（2026-12-07 から）**：検査・読み直し・公開の前の点検のすべてに通った記事は、そのまま公開する（検査は1つも緩めていない）。
   通らなかった記事は公開しない・残さない。原稿と指摘は `blog/runs/<日付>/<時刻>-<回>-failed-<題材>.json` にだけ残り、その日はその題材を選ばない。
   同じ回の中で別の題材を試す（3題材まで。始めるのは「経過＋1.3×最長の題材＋60秒 ＜ 600秒」のときだけ）。朝の回が公開できなければ、予備の回がほかの題材で試す。
-- **モデル（2026-12-07 夜から。依頼者「費用が無駄にかさんでるサイトは安く抑えれるようにして　なるべくクオリティを落とさずに」）**：
-  書く・書き直す＝`claude-sonnet-5-5`（adaptive・effort high・fallbacks あり。それまで Opus 5.5）、読み直す＝`claude-opus-5-5`（effort high。変えない）、
-  題材の候補＝`claude-haiku-5-5`（adaptive・effort high・fallbacks は送らない・`max_tokens` で切れたら候補を半分にして1回だけやり直す。それまで Opus 5.5）。
-  どれもストリーミング・max_tokens 64000・structured outputs。temperature などの指定・prefill は送らない。回答は text のブロックをつないで読み、
-  `end_turn` 以外（`max_tokens`・`refusal`）はその試行の失敗（公開しない。`refusal` の分類は `calls[].category`）。
-  **安全網**：新しいモデルが 400 `invalid_request_error`／404 `not_found_error` を返したときだけ、その段階を1回 `claude-opus-5-5` とそれまでの依頼の形で
-  やり直し、実行の記録に `modelFallback` を残す（429・5xx・時間切れ・refusal・検査の不合格ではやり直さない。`generate.ts` の `Session.json`）。
-  費用は1本 約 $0.36 → 約 $0.23（書く $0.25 → $0.13・読み直し $0.11 のまま）、題材の補充 約 $0.75 → 約 $0.03／回。検査・回数は1つも緩めていない。
-  環境変数 `ANTHROPIC_MODEL`・`ANTHROPIC_REVIEW_MODEL`・`ANTHROPIC_TOPICS_MODEL` で替えられる（本番は未登録＝既定）。試験は `blog:e2e-blob` の 10（偽の API）。
+- **モデル（2026-12-09 から。定時の仕事に Opus を使わない。それまでは書く Sonnet 5.5・読み直す Opus 5.5）**：
+  最初の原稿＝`claude-haiku-5-5`（adaptive・effort high・fallbacks は送らない・キャッシュの印なし）、
+  不合格（機械の検査・読み直し）のあとの書き直しはすべて＝`claude-sonnet-5-5`（2026-12-08 までの書く依頼とまったく同じ形：adaptive・effort high・fallbacks・事実シートにキャッシュの印）、
+  読み直す＝`claude-sonnet-5-5`（adaptive・effort high・fallbacks・キャッシュの印。指示・合格の線・回数は Opus 5.5 のときと同じ）、
+  題材の候補＝`claude-haiku-5-5`（adaptive・effort medium（それまで high）・キャッシュの印なし・`max_tokens` で切れたら候補を半分にして1回だけやり直す）。
+  同じ回の別の題材は、また Haiku から書く。どれもストリーミング・max_tokens 64000・structured outputs。temperature などの指定・prefill は送らない。
+  回答は text のブロックをつないで読み、`end_turn` 以外（`max_tokens`・`refusal`）はその試行の失敗（公開しない。`refusal` の分類は `calls[].category`）。
+  **安全網（Opus には行かない）**：400 `invalid_request_error`／404 `not_found_error` のときだけ、その段階を1回やり直して `modelFallback` を残す：
+  最初の原稿 → Sonnet 5.5 の書く形、読み直し → `claude-sonnet-5`（fallbacks だけ外す）、題材 → Sonnet 5.5（effort medium）。
+  429・5xx・時間切れ・refusal・検査の不合格ではやり直さない（`generate.ts` の `Session.json`）。
+  **API の利用上限**（「usage limits」「credit balance」・429 `enforced_spend_limit_reached`・402）は、ほかのモデルでやり直さず・別の題材も試さず・
+  どの題材も不合格にせず・続きの状態も消さずに、その回を止める（記録の `stop: "api-usage-limit"`。2026-12-09 の朝は、この誤りで安全網が Opus に行っていた）。
+  記録（Logs の `blog.daily`・`blog/runs`）の `roles` に、役割（draft・rewrite・review・topics）ごとのモデル・量（入力・出力・キャッシュの読み出し・書き込み）・費用。
+  費用の見込み（12/8 の本番の量で計算）：1回で合格 約 $0.24 → 約 $0.07、5回書いた日（12/8）$0.609 → 約 $0.40。検査・回数・合格の線は1つも緩めていない。
+  環境変数 `ANTHROPIC_DRAFT_MODEL`（最初の原稿）・`ANTHROPIC_MODEL`（書き直し）・`ANTHROPIC_REVIEW_MODEL`・`ANTHROPIC_TOPICS_MODEL` で替えられる
+  （本番は未登録＝既定）。試験は `blog:e2e-blob` の 10（偽の API）。
 - 検査の規則は `lib/blog-generator/validate.ts` の1か所。生成と点検（`blog:audit`）で同じ関数を使う。
 - 題材は優先度（P0→P1→P2）の順に選ぶ。まだ書けない候補は `lib/blog-generator/backlog.ts`（`needs` に、要る確認を書く。自動の題材はこの検索語を取らない）。
 - 給湯器の題材は書かない（給湯器専門サイトの自動投稿が書く。`data/specialty.ts` の `isBoilerTopic`）。公開済みの給湯器の記事は残し、
