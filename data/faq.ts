@@ -1,3 +1,4 @@
+import type { FaqLink } from "@/data/services/types";
 import { isContactFormShown } from "@/lib/contact";
 import { siteConfig, primaryPhone, lineUrl, receptionHours } from "@/lib/site";
 
@@ -9,7 +10,8 @@ import { siteConfig, primaryPhone, lineUrl, receptionHours } from "@/lib/site";
  * 答えに書いてよいのは、資料で確認できたことだけ（見積もり無料・現地調査・対応エリア・連絡方法など）。
  * 支払い方法・保証年数・土日の対応などは未確認なので、質問として載せていない（docs/TODO.md）。
  */
-export type Faq = { q: string; a: string; pickup?: boolean };
+/** link は、答えの中で指しているページ（答えの下にリンクを出す。構造化データには入れない） */
+export type Faq = { q: string; a: string; pickup?: boolean; link?: FaqLink };
 export type FaqGroup = { id: string; title: string; items: Faq[] };
 
 const phone = primaryPhone();
@@ -118,6 +120,7 @@ export const faqGroups: FaqGroup[] = [
       {
         q: "法人や工務店からの依頼も受けていますか？",
         a: "お受けしています。住宅設備の工事やリフォーム工事の協力先として、法人・工務店・ハウスメーカーからのご依頼に対応します。詳しくは、法人・工務店向けのページをご覧ください。",
+        link: { href: "/business", label: "法人・工務店の方へ" },
       },
       {
         q: "業務用エアコンの工事はできますか？",

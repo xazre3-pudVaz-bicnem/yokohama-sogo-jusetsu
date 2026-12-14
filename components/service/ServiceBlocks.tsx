@@ -27,6 +27,9 @@ import { lineUrl } from "@/lib/site";
  */
 export type Tone = "white" | "mist" | "cream" | "paper";
 
+/** 区画の終わりに出す、くわしく扱っている別のページ（guides の more を、ServicePageView でリンク先に直したもの） */
+export type GuideMoreLink = { text: string; href: string; label: string; kind: "service" | "post" };
+
 const BAND: Record<Tone, string> = {
   white: "bg-white",
   mist: "band band-mist deco-tr",
@@ -246,7 +249,54 @@ function poseFor(label: string): ImageKey {
 /* ------------------------------------------------------------------ */
 /* 区画                                                                */
 /* ------------------------------------------------------------------ */
-function GuideBlock({ service, guide, block, tone, lazy }: { service: Service; guide: ServiceGuide; block: Extract<ServiceBlock, { type: "guide" }>; tone: Tone; lazy: boolean }) {
+/**
+ * 区画の終わりの、くわしく扱っている別のページへの案内（guides の more）。
+ * 冒頭の seeAlso と同じ言い方（「〜は、〇〇のページにまとめています。」）で、文の中にリンクを置く
+ */
+function GuideMoreLinks({ links }: { links: GuideMoreLink[] }) {
+  if (links.length === 0) return null;
+  return (
+    <ul className="mt-7 space-y-1.5 border-t border-dashed border-silver-300 pt-5 text-[0.9063rem] leading-[1.85]">
+      {links.map((l) => (
+        <li key={l.href}>
+          {l.text}は、
+          {l.kind === "post" ? (
+            <>
+              コラム「
+              <Link href={l.href} className="text-link">
+                {l.label}
+              </Link>
+              」にまとめています。
+            </>
+          ) : (
+            <>
+              <Link href={l.href} className="text-link">
+                {l.label}
+              </Link>
+              にまとめています。
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function GuideBlock({
+  service,
+  guide,
+  block,
+  tone,
+  lazy,
+  more,
+}: {
+  service: Service;
+  guide: ServiceGuide;
+  block: Extract<ServiceBlock, { type: "guide" }>;
+  tone: Tone;
+  lazy: boolean;
+  more: GuideMoreLink[];
+}) {
   const signs = block.signs ? (
     <div className="card mt-6 border-2 border-brand-200 px-5 py-4 sm:px-7" {...reveal(80)}>
       <p className="mb-1">
@@ -263,6 +313,7 @@ function GuideBlock({ service, guide, block, tone, lazy }: { service: Service; g
           <ItemRows items={guide.items} stacked />
           {signs}
           {block.table && <SpecTable service={service} />}
+          <GuideMoreLinks links={more} />
         </SectionSplit>
       </Shell>
     );
@@ -279,6 +330,7 @@ function GuideBlock({ service, guide, block, tone, lazy }: { service: Service; g
             <PhotoSteps items={guide.items} photos={photos} />
           </div>
           {block.table && <SpecTable service={service} />}
+          <GuideMoreLinks links={more} />
         </Shell>
       );
     }
@@ -298,6 +350,7 @@ function GuideBlock({ service, guide, block, tone, lazy }: { service: Service; g
           )}
         </div>
         {block.table && <SpecTable service={service} />}
+        <GuideMoreLinks links={more} />
       </Shell>
     );
   }
@@ -321,6 +374,7 @@ function GuideBlock({ service, guide, block, tone, lazy }: { service: Service; g
           </div>
         </div>
         {block.table && <SpecTable service={service} />}
+        <GuideMoreLinks links={more} />
       </Shell>
     );
   }
@@ -333,6 +387,7 @@ function GuideBlock({ service, guide, block, tone, lazy }: { service: Service; g
       </div>
       {signs}
       {block.table && <SpecTable service={service} />}
+      <GuideMoreLinks links={more} />
     </Shell>
   );
 }
@@ -384,6 +439,8 @@ export function ServiceBlockView({
   lazy,
   works,
   subsidies,
+  guideMore = {},
+  localMore = [],
 }: {
   block: ServiceBlock;
   service: Service;
@@ -392,6 +449,10 @@ export function ServiceBlockView({
   lazy: boolean;
   works: Work[];
   subsidies: Subsidy[];
+  /** 解説の区画ごとの、くわしく扱っている別のページ（区画の id → リンク） */
+  guideMore?: Record<string, GuideMoreLink[]>;
+  /** 戸塚区・横浜市の区画の、くわしく扱っている別のページ */
+  localMore?: GuideMoreLink[];
 }) {
   switch (block.type) {
     case "signs":
@@ -415,7 +476,7 @@ export function ServiceBlockView({
 
     case "guide": {
       const guide = service.guides.find((g) => g.id === block.id);
-      return guide ? <GuideBlock service={service} guide={guide} block={block} tone={tone} lazy={lazy} /> : null;
+      return guide ? <GuideBlock service={service} guide={guide} block={block} tone={tone} lazy={lazy} more={guideMore[guide.id] ?? []} /> : null;
     }
 
     case "scope":
@@ -592,6 +653,7 @@ export function ServiceBlockView({
                 <p key={p.slice(0, 16)}>{p}</p>
               ))}
             </div>
+            <GuideMoreLinks links={localMore} />
             <p className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3" {...reveal(100)}>
               <Link href="/area/totsuka" className="btn btn-navy btn-sm">
                 横浜市戸塚区の住宅設備・リフォーム

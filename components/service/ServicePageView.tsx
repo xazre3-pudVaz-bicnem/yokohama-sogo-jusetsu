@@ -5,13 +5,14 @@ import { ServiceTile } from "@/components/cards/ServiceCard";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { SpecialtySiteBanner } from "@/components/sections/SpecialtySiteBanner";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { ServiceBlockView, blockLabel, type Tone } from "@/components/service/ServiceBlocks";
+import { ServiceBlockView, blockLabel, type GuideMoreLink, type Tone } from "@/components/service/ServiceBlocks";
 import { FaqList } from "@/components/ui/FaqList";
 import { Icon } from "@/components/ui/Icon";
 import { PhotoHero } from "@/components/ui/PageHero";
 import { Illust } from "@/components/ui/Photo";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
 import { categoryOf, childServices, getService, servicePath, type Service } from "@/data/services";
+import type { GuideMore } from "@/data/services/types";
 import { subsidiesByIds } from "@/data/subsidies";
 import { worksByService } from "@/data/works";
 import { getAllPosts, getPostsByCluster, getPostsByClusters, getPostsByService } from "@/lib/blog";
@@ -31,7 +32,8 @@ import { keywordsFor } from "@/data/seo-keyword-map";
  * 本文の区画の順番と見せ方は、サービスごとに data/services/*.ts の layout で決める（全ページを同じ型にしない）。
  * 「よくある質問」「関連コラム」「関連するサービス」だけは、どのページでも最後に同じ順で出す。
  *
- * 内部リンク：別のページにまとめた工事（seeAlso）／下のページ（親のとき）／施工事例（同じサービス）／
+ * 内部リンク：別のページにまとめた工事（seeAlso）／解説の区画と戸塚区・横浜市の区画の終わりの、くわしく扱っている別のページ（guides・local の more）／
+ *            下のページ（親のとき）／施工事例（同じサービス）／
  *            給湯器のページだけ、給湯器専門サイト（同じ会社）の案内（specialtySite）／
  *            関連コラム（同じクラスタ）／地域ページ／関連サービス。
  * 構造化データ：Service、BreadcrumbList（パンくず内）、FAQPage（このページに表示している質問だけ）。
@@ -59,6 +61,18 @@ export async function ServicePageView({ service: s }: { service: Service }) {
   const posts = [...getPostsByService(allPosts, s.slug, 5), ...getPostsByClusters(allPosts, s.blogClusters, 5)].filter((p, i, a) => a.findIndex((x) => x.slug === p.slug) === i).slice(0, 5);
   const related = s.related.map(getService).filter((x) => x !== undefined);
   const seeAlso = (s.seeAlso ?? []).map((x) => ({ text: x.text, service: getService(x.service) })).filter((x): x is { text: string; service: Service } => x.service !== undefined);
+  // 区画の終わりに出す、くわしく扱っている別のページ（guides と local の more）。リンク先が無いもの（消えた記事など）は出さない
+  const resolveMore = (more: GuideMore[] = []): GuideMoreLink[] =>
+    more.flatMap((m): GuideMoreLink[] => {
+      if ("service" in m) {
+        const target = getService(m.service);
+        return target ? [{ text: m.text, href: servicePath(target), label: `${target.name}のページ`, kind: "service" }] : [];
+      }
+      const post = allPosts.find((p) => p.slug === m.post);
+      return post ? [{ text: m.text, href: `/blog/${post.slug}`, label: post.title, kind: "post" }] : [];
+    });
+  const guideMore: Record<string, GuideMoreLink[]> = Object.fromEntries(s.guides.map((g) => [g.id, resolveMore(g.more)]));
+  const localMore = resolveMore(s.local.more);
   // カテゴリの一覧ページは、記事が1本以上あるときだけ存在する
   const mainCluster = s.blogClusters.map(getCluster).find((c) => c && getPostsByCluster(allPosts, c.id).length > 0);
 
@@ -154,7 +168,7 @@ export async function ServicePageView({ service: s }: { service: Service }) {
       )}
 
       {blocks.map((b, i) => (
-        <ServiceBlockView key={`${b.type}-${"id" in b ? b.id : i}`} block={b} service={s} tone={tones[i]} lazy={i > 0} works={works} subsidies={subsidies} />
+        <ServiceBlockView key={`${b.type}-${"id" in b ? b.id : i}`} block={b} service={s} tone={tones[i]} lazy={i > 0} works={works} subsidies={subsidies} guideMore={guideMore} localMore={localMore} />
       ))}
 
       {/* よくある質問 */}

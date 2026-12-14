@@ -26,7 +26,14 @@ export type BlogClusterId =
   | "yokohama"
   | "totsuka";
 
-export type ServiceFaq = { q: string; a: string };
+/**
+ * よくある質問。link は、答えの中で「〇〇のページをご覧ください」のように指しているページ
+ * （答えの下にリンクを出す。構造化データ（FAQPage）の答えには入れない）。指しているページがあるときだけ書く。
+ */
+export type ServiceFaq = { q: string; a: string; link?: FaqLink };
+
+/** よくある質問の答えの下に出すリンク。service … サービスのスラッグ（「〇〇のページ」）、href … それ以外のページ */
+export type FaqLink = { service: string } | { href: string; label: string };
 
 export type ServiceGuide = {
   /** ページ内リンク用の id */
@@ -35,7 +42,18 @@ export type ServiceGuide = {
   heading: string;
   intro?: string;
   items: { title: string; body: string }[];
+  /**
+   * この区画の話を、くわしく扱っている別のページ（区画の終わりに、リンクつきで1行ずつ案内する）。
+   * 検索意図を分けたページ同士を、本文の文脈の中でつなぐために使う（同じ内容をこのページに書き足さない）。
+   * リンク先が、text の内容を実際に扱っているときだけ書く。
+   *   service … サービスのスラッグ（「〜は、〇〇のページにまとめています。」）
+   *   post    … コラムの slug（「〜は、コラム「題名」にまとめています。」。その記事が無いときは出さない）
+   * text は「〜は」に続く形で書く。
+   */
+  more?: GuideMore[];
 };
+
+export type GuideMore = { service: string; text: string } | { post: string; text: string };
 
 export type ServiceTable = {
   caption: string;
@@ -152,8 +170,11 @@ export type Service = {
    * （「お問い合わせの前にご用意いただくとよいもの」「施工前に確認すること」など）。
    */
   note: { label: string; text: string };
-  /** 戸塚区・横浜市でこの工事を頼むときの話（このページだけの内容） */
-  local: { heading: string; body: string[] };
+  /**
+   * 戸塚区・横浜市でこの工事を頼むときの話（このページだけの内容）。
+   * more は、区画の終わりに案内する、くわしく扱っている別のページ（guides の more と同じ書き方）
+   */
+  local: { heading: string; body: string[]; more?: GuideMore[] };
   faqs: ServiceFaq[];
   /** 本文の区画の順番と見せ方 */
   layout: ServiceBlock[];

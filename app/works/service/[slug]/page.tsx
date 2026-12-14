@@ -73,7 +73,16 @@ export default async function WorksByServicePage({ params }: { params: Promise<{
           { name: "施工事例", href: "/works" },
           { name: service.shortName, href: `/works/service/${slug}` },
         ]}
-      />
+      >
+        {/* 一覧の上で、サービスのページへつなぐ（このページは現場の記録、工事の説明はサービスのページ。同じ検索語を取り合わないように） */}
+        <p className="mt-4 max-w-3xl text-pretty text-[0.9375rem] leading-[1.95]">
+          工事の内容と費用の考え方、よくある質問は、
+          <Link href={servicePath(service)} className="text-link">
+            {service.name}のページ
+          </Link>
+          にまとめています。
+        </p>
+      </PageHero>
 
       <section aria-label={`${service.shortName}の施工事例の一覧`} className="section bg-white">
         <div className="container-x">

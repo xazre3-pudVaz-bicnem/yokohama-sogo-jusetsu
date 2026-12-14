@@ -1,12 +1,17 @@
+import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
 import { Phrase } from "@/components/ui/Phrase";
+import { getService, servicePath } from "@/data/services";
+import type { FaqLink } from "@/data/services/types";
 
 /**
  * よくある質問の一覧（details / summary。JS なしで開閉できる）。
  * 1問ずつ、白い角丸のパネルにする。Q は青、A は濃紺の丸で示す。
  * 構造化データ（FAQPage）は、このコンポーネントでは出さない。
  * ページ側で、表示している質問だけを faqSchema() に渡して出すこと。
+ * link があれば、答えの下に、答えの中で指しているページへのリンクを出す（構造化データの答えには入らない）。
  */
-export function FaqList({ faqs, openFirst = false }: { faqs: { q: string; a: string }[]; openFirst?: boolean }) {
+export function FaqList({ faqs, openFirst = false }: { faqs: { q: string; a: string; link?: FaqLink }[]; openFirst?: boolean }) {
   return (
     <div className="space-y-3">
       {faqs.map((f, i) => (
@@ -28,10 +33,36 @@ export function FaqList({ faqs, openFirst = false }: { faqs: { q: string; a: str
             <span className="num grid size-7 shrink-0 place-items-center rounded-full bg-navy-900 text-sm font-semibold leading-none text-white" aria-hidden="true">
               A
             </span>
-            <p className="flex-1 text-[0.9375rem] leading-[1.95]">{f.a}</p>
+            <div className="flex-1">
+              <p className="text-[0.9375rem] leading-[1.95]">{f.a}</p>
+              <AnswerLink link={f.link} />
+            </div>
           </div>
         </details>
       ))}
     </div>
+  );
+}
+
+/** 答えの中で指しているページへのリンク。サービスは、いまのパスと名前から作る（無くなったサービスなら出さない） */
+function AnswerLink({ link }: { link?: FaqLink }) {
+  if (!link) return null;
+  let href = "";
+  let label = "";
+  if ("service" in link) {
+    const target = getService(link.service);
+    if (!target) return null;
+    href = servicePath(target);
+    label = `${target.name}のページ`;
+  } else {
+    ({ href, label } = link);
+  }
+  return (
+    <p className="mt-2.5">
+      <Link href={href} className="link-arrow text-[0.9063rem]">
+        {label}
+        <Icon name="arrowRight" className="size-4" />
+      </Link>
+    </p>
   );
 }
