@@ -60,7 +60,7 @@ const LEAD_WORKS = "給湯器・エアコン・トイレ・太陽光・蓄電池
 
 export function Hero() {
   return (
-    <section className="relative isolate overflow-hidden bg-silver-200">
+    <section className="relative isolate overflow-hidden bg-silver-200" data-ga-location="hero">
       <div className="absolute inset-0 -z-10">
         <HeroPhoto />
       </div>

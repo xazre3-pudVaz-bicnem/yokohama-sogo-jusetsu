@@ -12,6 +12,7 @@ import { LineIcon } from "@/components/ui/LineIcon";
  * - ページ末尾の問い合わせ案内（data-cta-zone）が見えているときは隠す（同じ案内が二重に並ばないように）。
  * - お問い合わせページでは出さない（フォームの送信ボタンと重なるため）。
  * 表示の切り替えは data 属性で行い、React の再描画を起こさない。
+ * data-ga-location="sticky" は、アクセス解析で「固定ボタンから押された」と見分ける目印（components/layout/AnalyticsEvents.tsx）。
  */
 export function MobileCtaBar({ phone, telHref, line }: { phone: string; telHref: string; line: string }) {
   const pathname = usePathname();
@@ -47,6 +48,7 @@ export function MobileCtaBar({ phone, telHref, line }: { phone: string; telHref:
       ref={ref}
       aria-label="ご相談・お見積もり"
       data-show="0"
+      data-ga-location="sticky"
       className="no-print fixed inset-x-0 bottom-0 z-40 translate-y-full border-t border-silver-300 bg-white px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2.5 transition-transform duration-300 data-[show='1']:translate-y-0 lg:hidden"
     >
       <div className="mx-auto flex max-w-lg gap-2">

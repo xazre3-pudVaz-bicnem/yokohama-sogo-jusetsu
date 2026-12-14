@@ -5,7 +5,7 @@ import { ContactForm } from "@/components/contact/ContactForm";
 import { Icon } from "@/components/ui/Icon";
 import { LineIcon } from "@/components/ui/LineIcon";
 import { PageHero } from "@/components/ui/PageHero";
-import { inquiryTopics } from "@/data/services";
+import { inquiryTopics, inquiryTopicKeys } from "@/data/services";
 import { isContactFormEnabled, isContactFormShown } from "@/lib/contact";
 import { img } from "@/lib/images";
 import { keywordsFor } from "@/data/seo-keyword-map";
@@ -157,7 +157,7 @@ export default function ContactPage() {
 
             <div className="mt-8">
               {shown ? (
-                <ContactForm topics={inquiryTopics} note={siteConfig.contact.formNote} preview={preview} />
+                <ContactForm topics={inquiryTopics} topicKeys={inquiryTopicKeys} note={siteConfig.contact.formNote} preview={preview} />
               ) : (
                 <div className="rounded-2xl bg-cream px-5 py-4">
                   <p className="text-lg font-bold text-ink">フォームは、ただいま準備中です。</p>

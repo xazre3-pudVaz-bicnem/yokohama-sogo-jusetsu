@@ -65,7 +65,7 @@ export function PageHero({
   illust?: ImageKey;
 }) {
   return (
-    <header className="relative overflow-hidden bg-cream">
+    <header className="relative overflow-hidden bg-cream" data-ga-location="hero">
       <Dots />
       <div className="container-x relative pb-10 pt-4 sm:pb-14 lg:pt-5">
         <Breadcrumbs items={crumbs} />
@@ -115,7 +115,7 @@ export function PhotoHero({
 }) {
   const portrait = img(image).height > img(image).width;
   return (
-    <header className="relative overflow-hidden bg-cream">
+    <header className="relative overflow-hidden bg-cream" data-ga-location="hero">
       <Dots />
       <div className="container-x relative pb-10 pt-4 sm:pb-14 lg:pt-5">
         <Breadcrumbs items={crumbs} />

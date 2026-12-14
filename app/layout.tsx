@@ -5,7 +5,10 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MobileCtaBar } from "@/components/layout/MobileCtaBar";
 import { RevealObserver } from "@/components/layout/RevealObserver";
+import { GoogleAnalytics } from "@/components/layout/GoogleAnalytics";
+import { AnalyticsEvents } from "@/components/layout/AnalyticsEvents";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { GA_ENABLED } from "@/lib/analytics";
 import { services } from "@/data/services";
 import { graph, organizationSchema, localBusinessSchema, websiteSchema } from "@/lib/schema";
 import { siteConfig, primaryPhone, telHref, lineUrl } from "@/lib/site";
@@ -81,6 +84,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <MobileCtaBar phone={phone} telHref={telHref(phone)} line={lineUrl()} />
         <RevealObserver />
+        {/* アクセス解析（GA4）。本番の出力だけに出し、本番のドメインで開いたときだけ動く（lib/analytics.ts・docs/analytics.md） */}
+        <GoogleAnalytics />
+        {GA_ENABLED && <AnalyticsEvents />}
         <JsonLd data={graph(organizationSchema(), localBusinessSchema(services.map((s) => ({ name: s.name, slug: s.slug, summary: s.summary }))), websiteSchema())} />
       </body>
     </html>

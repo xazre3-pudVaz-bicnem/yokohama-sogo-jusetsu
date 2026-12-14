@@ -89,8 +89,17 @@ export function categoryOf(service: Service): ServiceCategory {
   return serviceCategories.find((c) => c.id === service.category)!;
 }
 
+/** お問い合わせフォームの「相談したい工事」の、サービス以外の選択肢（値は、アクセス解析に送る短い名前） */
+const OTHER_TOPICS = { "複数の工事をまとめて相談したい": "multiple", "法人・工務店からの依頼": "business", "その他・まだ決まっていない": "other" } as const;
+
 /** お問い合わせフォームの「相談したい工事」の選択肢 */
-export const inquiryTopics: string[] = [...mainServices.map((s) => s.name), "複数の工事をまとめて相談したい", "法人・工務店からの依頼", "その他・まだ決まっていない"];
+export const inquiryTopics: string[] = [...mainServices.map((s) => s.name), ...Object.keys(OTHER_TOPICS)];
+
+/**
+ * 選択肢ごとの、アクセス解析（GA4 の generate_lead の service）に送る名前。サービスはスラッグ（ページの URL と同じ）。
+ * お問い合わせへのリンクを押したページの種別（contact_cta_click の service）と、同じ名前で比べられるようにするため（docs/analytics.md）
+ */
+export const inquiryTopicKeys: Record<string, string> = { ...Object.fromEntries(mainServices.map((s) => [s.name, s.slug])), ...OTHER_TOPICS };
 
 // スラッグの重複と、親の指定の誤りは、ビルドの時点で止める（URL が食い違ったまま公開しないため）
 {

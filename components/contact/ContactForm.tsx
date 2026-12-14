@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { submitInquiry } from "@/app/contact/actions";
 import { initialInquiryState, inquiryLabels, type InquiryField } from "@/lib/contact-fields";
+import { track } from "@/lib/analytics";
 
 /**
  * お問い合わせフォーム（画面側）。
@@ -11,11 +12,27 @@ import { initialInquiryState, inquiryLabels, type InquiryField } from "@/lib/con
  * - React 19 は、フォームの action が終わると入力欄を空に戻す。検査に落ちたときに入力が消えないよう、
  *   サーバーから返ってきた値を defaultValue に入れ、送信のたびに key を変えてフォームを作り直す。
  * - URL に ?topic=business が付いていたら、「相談したい工事」を法人向けの選択肢にしておく。
+ * - 送信が成功したら、アクセス解析（GA4）に generate_lead を送る（service＝選んだ工事の短い名前・form_id）。
+ *   入力された内容（お名前・連絡先・相談の内容）は送らない。topicKeys は data/services の inquiryTopicKeys。
  */
-export function ContactForm({ topics, note, preview = false }: { topics: string[]; note: string; preview?: boolean }) {
+export function ContactForm({
+  topics,
+  topicKeys = {},
+  note,
+  preview = false,
+}: {
+  topics: string[];
+  topicKeys?: Record<string, string>;
+  note: string;
+  preview?: boolean;
+}) {
   const [state, action, pending] = useActionState(submitInquiry, initialInquiryState);
   const formRef = useRef<HTMLFormElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
+  /** 最後に送った内容のうち、アクセス解析に使うもの（選んだ工事と、迷惑送信の対策の欄に値があったか） */
+  const sentRef = useRef({ topic: "", trapped: false });
+  /** generate_lead を送った送信の回（同じ送信で二度送らない） */
+  const leadRef = useRef(0);
   const v = state.values ?? {};
   const err = state.errors ?? {};
 
@@ -36,6 +53,15 @@ export function ContactForm({ topics, note, preview = false }: { topics: string[
     // （フォーム全体は画面より長いので、中央に合わせると、案内の文が画面の上に隠れる）
     if (state.status !== "idle") topRef.current?.scrollIntoView({ behavior: "smooth", block: state.status === "success" ? "center" : "start" });
   }, [state.status, state.attempt]);
+
+  useEffect(() => {
+    // 送信が成功したら、アクセス解析に generate_lead を送る（1回の送信につき1回）。
+    // 迷惑送信の対策の欄に値が入っていた送信は、サーバーが成功の表示だけを返して何も送らないので、数えない
+    if (state.status !== "success" || leadRef.current === state.attempt) return;
+    leadRef.current = state.attempt;
+    if (sentRef.current.trapped) return;
+    track("generate_lead", { service: topicKeys[sentRef.current.topic] ?? "other", form_id: "contact" });
+  }, [state.status, state.attempt, topicKeys]);
 
   if (state.status === "success") {
     return (
@@ -101,6 +127,10 @@ export function ContactForm({ topics, note, preview = false }: { topics: string[
           // （準備が遅い回線で、先に入力を済ませた人が、準備が終わった直後に送ると「早すぎる」になる）
           const elapsed = e.currentTarget.elements.namedItem("elapsed") as HTMLInputElement | null;
           if (elapsed) elapsed.value = String(Math.round(performance.now()));
+          // アクセス解析の generate_lead に使う（選んだ工事だけ。入力された内容は送らない）
+          const topic = e.currentTarget.elements.namedItem("topic") as HTMLSelectElement | null;
+          const trap = e.currentTarget.elements.namedItem("subject") as HTMLInputElement | null;
+          sentRef.current = { topic: topic?.value ?? "", trapped: Boolean(trap?.value.trim()) };
         }}
       >
         {/*

@@ -80,6 +80,7 @@ Node.js は 20.9 以上。
 | `ANTHROPIC_FALLBACKS` | Vercel（任意） | `off` で代替モデルへの切り替えを止める |
 | `BLOG_REFRESH_RATIO` | Vercel（任意） | 見直しに使う日の割合（既定 0.3。0 で新しい記事だけ） |
 | `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` | Vercel（任意） | 検索エンジンの所有確認 |
+| `NEXT_PUBLIC_GA_ID` | Vercel（任意。本番は未登録＝コードの既定） | Google アナリティクス 4 の測定 ID（既定 `G-XLGT6KPCQL`。`lib/site.ts` の `analytics`）。計測は本番のドメインでだけ動く。送るイベントと管理画面での設定は [docs/analytics.md](docs/analytics.md) |
 
 `RESEND_API_KEY` と `CONTACT_TO_EMAIL` がそろうまで、本番の `/contact` はフォームを出さず、電話・LINE・Instagram の案内だけを出します
 （送れないフォームを公開しないため）。このあいだは、ページ末尾の案内の「お問い合わせフォーム」のボタンや、各ページの「フォームでお受けしています」という文も出ません

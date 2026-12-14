@@ -29,7 +29,8 @@ export function Header() {
 
   return (
     <>
-      <nav aria-label="サブメニュー" className="hidden bg-navy-950 text-white lg:block">
+      {/* data-ga-location：この帯は header 要素の外にあるため、アクセス解析で「ヘッダーから押された」と数える目印を付ける */}
+      <nav aria-label="サブメニュー" className="hidden bg-navy-950 text-white lg:block" data-ga-location="header">
         <div className="container-x flex h-9 items-center justify-between text-xs tracking-wider">
           {/* 幅の狭い画面（1280px 未満）では、右の項目が収まるよう、この一言を出さない。
               帯の幅は 1280px 以上でも 1104px で止まるので、専門サイトが3つになった 2026-11-04 から「神奈川・東京エリア対応」は外した
