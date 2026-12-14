@@ -193,6 +193,7 @@ export default function BusinessPage() {
 
       <CtaBand
         id="cta-business"
+        topic="business"
         title="法人・工務店の方のご相談"
         lead="工事の内容と現場の場所、ご希望の時期をお知らせください。図面や写真をお送りいただければ、概算のご相談もお受けします。お見積もりは無料です。"
       />

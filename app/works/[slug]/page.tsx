@@ -344,7 +344,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
         </div>
       </section>
 
-      <CtaBand id={`cta-${w.slug}`} />
+      <CtaBand id={`cta-${w.slug}`} topic={mainService.slug} />
       <JsonLd
         data={workArticleSchema({
           slug: w.slug,

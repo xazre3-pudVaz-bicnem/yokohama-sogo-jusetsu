@@ -127,7 +127,7 @@ export default async function WorksByServicePage({ params }: { params: Promise<{
         </div>
       </section>
 
-      <CtaBand id={`cta-works-${slug}`} />
+      <CtaBand id={`cta-works-${slug}`} topic={service.slug} />
       <JsonLd data={itemListSchema(`横浜総合住設の${service.shortName}の施工事例`, list.map((w) => ({ name: w.title, href: `/works/${w.slug}` })))} />
     </>
   );

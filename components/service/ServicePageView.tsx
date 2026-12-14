@@ -229,7 +229,7 @@ export async function ServicePageView({ service: s }: { service: Service }) {
         </div>
       </section>
 
-      <CtaBand id={`cta-${s.slug}`} />
+      <CtaBand id={`cta-${s.slug}`} topic={s.slug} />
 
       <JsonLd data={serviceSchema({ name: s.name, slug: s.slug, summary: s.summary, image: img(s.image).src, h1: s.h1 })} />
       <JsonLd data={faqSchema(s.faqs)} />

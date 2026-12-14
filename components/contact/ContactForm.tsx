@@ -11,7 +11,10 @@ import { track } from "@/lib/analytics";
  * - 送信は Server Action（app/contact/actions.ts）。JS が動かない環境でも送信できる。
  * - React 19 は、フォームの action が終わると入力欄を空に戻す。検査に落ちたときに入力が消えないよう、
  *   サーバーから返ってきた値を defaultValue に入れ、送信のたびに key を変えてフォームを作り直す。
- * - URL に ?topic=business が付いていたら、「相談したい工事」を法人向けの選択肢にしておく。
+ * - URL に ?topic=<サービスのスラッグ>（または business・multiple・other）が付いていたら、「相談したい工事」をその選択肢にしておく
+ *   （サービス・施工事例・コラム・法人向けのページの案内から来たとき。lib/contact-fields.ts の contactHref）。
+ *   「相談したい工事」は、フォームの最初に置く（来たページの工事が選ばれていることが、すぐ分かるように）。
+ * - 必須は お名前・電話番号・相談したい工事 の3つ。ご相談の内容は任意（ご連絡の際に、くわしくうかがう）。
  * - 送信が成功したら、アクセス解析（GA4）に generate_lead を送る（service＝選んだ工事の短い名前・form_id）。
  *   入力された内容（お名前・連絡先・相談の内容）は送らない。topicKeys は data/services の inquiryTopicKeys。
  */
@@ -39,13 +42,14 @@ export function ContactForm({
   useEffect(() => {
     const form = formRef.current;
     if (!form) return;
-    // 法人向けページから来たときの初期選択
+    // 来たページの工事を、初めから選んでおく（選び直しもできる）。検査に落ちて作り直したときは、入力し直した値を優先する
     const select = form.elements.namedItem("topic") as HTMLSelectElement | null;
-    if (select && !select.value && new URLSearchParams(window.location.search).get("topic") === "business") {
-      const opt = Array.from(select.options).find((o) => o.value.includes("法人"));
-      if (opt) select.value = opt.value;
+    const key = new URLSearchParams(window.location.search).get("topic");
+    if (select && !select.value && key) {
+      const name = Object.keys(topicKeys).find((t) => topicKeys[t] === key);
+      if (name) select.value = name;
     }
-  }, [state.attempt]);
+  }, [state.attempt, topicKeys]);
 
   useEffect(() => {
     // 結果が返ってきたら、メッセージの位置まで戻す。
@@ -147,6 +151,19 @@ export function ContactForm({
         {/* 空のまま届いたとき（JS が動かない環境）は、時間の判定をしない */}
         <input type="hidden" name="elapsed" defaultValue="" />
 
+        <div>
+          {label("topic", true)}
+          <select required {...field("topic")}>
+            <option value="">選んでください</option>
+            {topics.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+          {errorOf("topic")}
+        </div>
+
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
             {label("name", true)}
@@ -173,21 +190,8 @@ export function ContactForm({
         </div>
 
         <div>
-          {label("topic", true)}
-          <select required {...field("topic")}>
-            <option value="">選んでください</option>
-            {topics.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-          {errorOf("topic")}
-        </div>
-
-        <div>
-          {label("message", true)}
-          <textarea rows={7} required placeholder="例：15年使っている給湯器から、お湯がぬるいことがあります。交換の見積もりをお願いします。" {...field("message")} className="field mt-2 resize-y" />
+          {label("message", false, "空欄でもかまいません")}
+          <textarea rows={6} placeholder="例：15年使っている給湯器から、お湯がぬるいことがあります。交換の見積もりをお願いします。" {...field("message")} className="field mt-2 resize-y" />
           {errorOf("message")}
         </div>
 

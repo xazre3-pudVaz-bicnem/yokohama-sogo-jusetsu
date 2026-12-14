@@ -3,7 +3,8 @@ import { inquiryTopics } from "@/data/services";
 
 /**
  * お問い合わせフォームの入力値の検査（サーバー側）。
- * 入力項目は最小限にする（必須は お名前・電話番号・相談したい工事・相談内容 の4つ。メールと住所は任意）。
+ * 入力項目は最小限にする（必須は お名前・電話番号・相談したい工事 の3つ。メール・住所・ご相談の内容は任意）。
+ * ご相談の内容は、2026-12-14 から任意（くわしい状況は、ご連絡の際にうかがう。空のときは、通知のメールに「（未入力）」と出る）。
  * 項目名と表示名は lib/contact-fields.ts にある。
  */
 
@@ -28,7 +29,7 @@ export const inquirySchema = z.object({
     .refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), "メールアドレスの形を確認してください。"),
   address: z.string().trim().max(200, "ご住所は200文字以内で入力してください。"),
   topic: z.string().refine((v) => inquiryTopics.includes(v), "相談したい工事を選んでください。"),
-  message: z.string().trim().min(5, "ご相談の内容を、5文字以上で入力してください。").max(3000, "ご相談の内容は3,000文字以内で入力してください。"),
+  message: z.string().trim().max(3000, "ご相談の内容は3,000文字以内で入力してください。"),
 });
 
 export type Inquiry = z.infer<typeof inquirySchema>;

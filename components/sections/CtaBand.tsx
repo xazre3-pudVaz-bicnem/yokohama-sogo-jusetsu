@@ -5,6 +5,7 @@ import { LineIcon } from "@/components/ui/LineIcon";
 import { Illust } from "@/components/ui/Photo";
 import { Phrase } from "@/components/ui/Phrase";
 import { isContactFormShown } from "@/lib/contact";
+import { contactHref } from "@/lib/contact-fields";
 import { reveal } from "@/lib/reveal";
 import { siteConfig, primaryPhone, telHref, lineUrl, receptionHours } from "@/lib/site";
 
@@ -12,18 +13,22 @@ import { siteConfig, primaryPhone, telHref, lineUrl, receptionHours } from "@/li
  * ページの最後に置く、お問い合わせの案内。
  * クリーム地に白い角丸のパネル、丸いボタン、スタッフのイラスト。
  *
- * 問い合わせの導線は、①ヘッダー ②このページ末尾の案内 ③スマホ下部の固定ボタン、の3か所にまとめている。
- * ページの冒頭や本文の途中に、同じ案内を繰り返さないこと。
+ * 問い合わせの導線は、①ヘッダー ②このページ末尾の案内 ③スマホ下部の固定ボタン、の3か所にまとめている（本文中は多くて1か所）。
+ * ページの冒頭に、同じ案内を置かないこと。
  * data-cta-zone は、スマホ下部の固定ボタンを隠す目印（この案内が見えているときは、固定ボタンを出さない）。
+ * topic（サービスのスラッグ・business など）を渡すと、フォームの「相談したい工事」をその工事にしたリンクになる（lib/contact-fields.ts の contactHref）。
+ * 同じ値を data-contact-topic に書き、スマホ下部の固定ボタンも、このページの工事を選んだフォームへ案内する。
  */
 export function CtaBand({
   title = "お見積もり・ご相談",
   lead = "お見積もりは無料です。現地にうかがって設置場所や建物の状態を確かめ、内訳の分かる見積書をお出しします。どの工事から相談すればよいか分からない場合も、そのままお聞かせください。",
   id = "contact-cta",
+  topic,
 }: {
   title?: ReactNode;
   lead?: string;
   id?: string;
+  topic?: string;
 }) {
   const phone = primaryPhone();
   const hours = receptionHours();
@@ -33,7 +38,7 @@ export function CtaBand({
   const form = isContactFormShown();
 
   return (
-    <section aria-labelledby={`${id}-title`} data-cta-zone className="band band-cream py-14 sm:py-20">
+    <section aria-labelledby={`${id}-title`} data-cta-zone data-contact-topic={topic} className="band band-cream py-14 sm:py-20">
       <span className="absolute left-[8%] top-8 size-3 animate-twinkle rounded-full bg-sun-400" aria-hidden="true" />
       <span className="absolute bottom-10 right-[10%] size-4 animate-twinkle rounded-full bg-brand-300 [animation-delay:1s]" aria-hidden="true" />
       <div className="container-x">
@@ -51,7 +56,7 @@ export function CtaBand({
 
             <div className="flex min-w-0 flex-col gap-3 lg:w-[20.5rem]">
               {form && (
-                <Link href="/contact" className="btn btn-primary min-h-14 w-full text-base">
+                <Link href={contactHref(topic)} className="btn btn-primary min-h-14 w-full text-base">
                   お問い合わせフォーム
                   <Icon name="arrowRight" className="btn-arrow size-4" />
                 </Link>

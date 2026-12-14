@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LineIcon } from "@/components/ui/LineIcon";
+import { contactHref } from "@/lib/contact-fields";
 
 /**
  * スマホ下部の固定ボタン（電話・LINE・無料見積もり）。1024px 未満でだけ表示する。
@@ -13,11 +14,23 @@ import { LineIcon } from "@/components/ui/LineIcon";
  * - お問い合わせページでは出さない（フォームの送信ボタンと重なるため）。
  * 表示の切り替えは data 属性で行い、React の再描画を起こさない。
  * data-ga-location="sticky" は、アクセス解析で「固定ボタンから押された」と見分ける目印（components/layout/AnalyticsEvents.tsx）。
+ * 「無料見積もり」は、フォームの位置（#form）へ案内する。そのページの工事が分かれば、フォームの「相談したい工事」をその工事にしておく：
+ *   - URL で分かるページ（サービス・施工事例のサービス別の一覧・法人向け）は、URL から（描画の時点で決まる）
+ *   - それ以外（コラム・施工事例の1件のページ）は、ページ末尾の案内（CtaBand）の data-contact-topic を、表示のあとに読む
  */
 export function MobileCtaBar({ phone, telHref, line }: { phone: string; telHref: string; line: string }) {
   const pathname = usePathname();
   const ref = useRef<HTMLElement>(null);
   const hidden = pathname === "/contact";
+  // ページ末尾の案内から読んだ工事。読んだページの URL と組にして持つ（ページを移った直後に、前のページの工事を使わない）
+  const [zone, setZone] = useState({ path: "", topic: "" });
+  const topic = (zone.path === pathname ? zone.topic : "") || topicFromPath(pathname);
+
+  useEffect(() => {
+    // 新しいページが描かれたあとに、その末尾の案内を読む
+    const id = window.setTimeout(() => setZone({ path: pathname, topic: document.querySelector<HTMLElement>("[data-cta-zone]")?.dataset.contactTopic ?? "" }), 0);
+    return () => window.clearTimeout(id);
+  }, [pathname]);
 
   useEffect(() => {
     const el = ref.current;
@@ -66,10 +79,23 @@ export function MobileCtaBar({ phone, telHref, line }: { phone: string; telHref:
             <span>LINE</span>
           </a>
         )}
-        <Link href="/contact" className={`btn btn-primary btn-sm min-h-12 !px-2 ${line ? "flex-[1.3]" : "flex-1"}`}>
+        <Link href={contactHref(topic || undefined)} className={`btn btn-primary btn-sm min-h-12 !px-2 ${line ? "flex-[1.3]" : "flex-1"}`}>
           <span>無料見積もり</span>
         </Link>
       </div>
     </aside>
   );
+}
+
+/**
+ * URL から分かる、そのページの工事（フォームの「相談したい工事」に渡す値。lib/contact-fields.ts の contactHref）。
+ * サービスのページ（/service/〇〇）と施工事例のサービス別の一覧（/works/service/〇〇）はサービスのスラッグ、法人向けのページは business。
+ * それぞれのページの末尾の案内（CtaBand）に渡している topic と同じ値。
+ */
+function topicFromPath(pathname: string): string {
+  const seg = pathname.split("/").filter(Boolean);
+  if (seg[0] === "service" && seg[1]) return seg[1];
+  if (seg[0] === "works" && seg[1] === "service" && seg[2]) return seg[2];
+  if (seg[0] === "business" && seg.length === 1) return "business";
+  return "";
 }

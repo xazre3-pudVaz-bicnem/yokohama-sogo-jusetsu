@@ -13,6 +13,7 @@ import type { BlockPhoto, ServiceBlock, ServiceGuide } from "@/data/services/typ
 import type { Subsidy } from "@/data/subsidies";
 import { workListPath, type Work } from "@/data/works";
 import { isContactFormShown } from "@/lib/contact";
+import { contactHref } from "@/lib/contact-fields";
 import { img, type ImageKey } from "@/lib/images";
 import { reveal } from "@/lib/reveal";
 import { lineUrl } from "@/lib/site";
@@ -555,7 +556,7 @@ export function ServiceBlockView({
               {isContactFormShown() ? (
                 <>
                   ご依頼は
-                  <Link href="/contact" className="text-link">
+                  <Link href={contactHref(service.slug)} className="text-link">
                     お問い合わせフォーム
                   </Link>
                   ・お電話{lineUrl() ? "・LINE" : ""}でお受けしています。

@@ -12,6 +12,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { FaqList } from "@/components/ui/FaqList";
 import { Icon } from "@/components/ui/Icon";
+import { LineIcon } from "@/components/ui/LineIcon";
 import { PhotoFill } from "@/components/ui/Photo";
 import { Phrase } from "@/components/ui/Phrase";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
@@ -20,17 +21,20 @@ import { creditOf } from "@/data/company";
 import { getService } from "@/data/services";
 import { worksByService } from "@/data/works";
 import { getAllPosts, getPost, getRelatedPosts } from "@/lib/blog";
+import { isContactFormShown } from "@/lib/contact";
+import { contactHref } from "@/lib/contact-fields";
 import { img } from "@/lib/images";
 import { reveal } from "@/lib/reveal";
 import { blogPostingSchema, faqSchema } from "@/lib/schema";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { officeAddress, siteConfig } from "@/lib/site";
+import { officeAddress, primaryPhone, siteConfig, telHref, lineUrl } from "@/lib/site";
 
 /**
  * コラムの記事ページ（content/blog/<slug>.md の1ファイルが1ページ）。
  * 役割：1つの検索意図に答える。答えたあと、サービスページ・施工事例・地域ページへ送る。
  * 構造化データ：BlogPosting、FAQPage（この記事に表示している質問だけ）、BreadcrumbList。
- * 問い合わせのボタンは本文に置かない（ヘッダーとページの最後にある）。
+ * 問い合わせの案内は、本文を読み終えたところに1か所だけ（ほかはヘッダーとページの最後・スマホの固定ボタン）。
+ * どれも、フォームの「相談したい工事」を、この記事の最初のサービスにしておく（lib/contact-fields.ts の contactHref）。
  * 記事は content/blog（Git）と Vercel Blob（2026-12-07 からの自動投稿）の両方。ビルドの後に Blob に足された記事も表示できるように、
  * dynamicParams は true（無い slug は notFound で 404）。公開の合図（Cron の revalidatePath）と1時間ごとに描き直す。
  */
@@ -67,6 +71,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   if (!p) notFound();
 
   const relatedServices = p.relatedServices.map(getService).filter((s) => s !== undefined);
+  const primary = relatedServices[0];
+  const form = isContactFormShown();
+  const line = lineUrl();
+  const phone = primaryPhone();
   const boilerLink = boilerLinkForPost(p);
   const airconLink = boilerLink ? null : airconLinkForPost(p);
   const relatedAreas = p.relatedAreas.map(getArea).filter((a) => a !== undefined);
@@ -156,6 +164,36 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             )}
 
             <MarkdownBody body={p.body} />
+
+            {/* 本文を読み終えたところに、1か所だけ、ご相談の案内を置く（本文中の問い合わせの案内は、多くて1か所。CLAUDE.md）。
+                フォームの「相談したい工事」は、この記事のサービスにしておく。文は、サイトで確かめた表現（見積もり無料・現地調査）だけ */}
+            {primary && (
+              <aside aria-label="ご相談・お見積もり" className="mt-12 rounded-2xl bg-cream px-5 py-6 sm:px-8">
+                <p className="text-base font-bold leading-[1.8] text-ink">{primary.shortName}のお見積もりは無料です</p>
+                {/* サービスのページへのリンクは、本文の中に必ずある（記事の決まり。lib/blog-generator/validate.ts）ので、ここでは繰り返さない */}
+                <p className="mt-1.5 text-[0.9375rem] leading-[1.95]">現地調査にうかがい、内訳の分かる見積書をお出しします。</p>
+                <div className="mt-5 grid gap-3 sm:flex sm:flex-wrap">
+                  {form && (
+                    <Link href={contactHref(primary.slug)} className="btn btn-primary btn-sm">
+                      フォームで相談する
+                      <Icon name="arrowRight" className="btn-arrow size-4" />
+                    </Link>
+                  )}
+                  {line && (
+                    <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm" data-cv="line">
+                      <LineIcon className="size-5" />
+                      LINE で相談する
+                    </a>
+                  )}
+                  {!form && phone && (
+                    <a href={telHref(phone)} className="btn btn-outline btn-sm" data-cv="tel">
+                      <Icon name="phone" className="size-4" />
+                      <span className="num">{phone}</span>
+                    </a>
+                  )}
+                </div>
+              </aside>
+            )}
 
             {/* この記事の質問 */}
             {p.faq.length > 0 && (
@@ -316,7 +354,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         </section>
       )}
 
-      <CtaBand id={`cta-post-${p.slug}`} />
+      <CtaBand id={`cta-post-${p.slug}`} topic={primary?.slug} />
       <JsonLd
         data={blogPostingSchema({
           slug: p.slug,

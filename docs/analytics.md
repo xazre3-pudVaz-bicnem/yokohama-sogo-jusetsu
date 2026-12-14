@@ -35,6 +35,8 @@
     （`water-heater`・`air-conditioner`・`solar` など、URL の最後の部分）、トップは `home`、ほかは URL の最初の階層（`blog`・`works`・`area`・`company` など）。
   - `generate_lead` では、フォームの「相談したい工事」で選んだもの。サービスはスラッグ（上と同じ名前）、
     「複数の工事をまとめて相談したい」は `multiple`、「法人・工務店からの依頼」は `business`、「その他・まだ決まっていない」は `other`。
+    2026-12-14 から、サービス・施工事例・コラム・法人向けのページの案内（末尾の案内・コラムの本文の後の案内・スマホの固定ボタン）から来たときは、
+    そのページの工事が初めから選ばれている（お客様は選び直せる）。押したページの `service` と、送信の `service` がそろいやすいのは、このため。
 - `form_id`：フォームの名前。いまはお問い合わせのフォーム（`contact`）だけ。
 
 ## 管理画面でやること（会社の方）
@@ -88,6 +90,8 @@ DebugView には数秒で出る。ふつうのレポートに出るまでは、2
   手元で本番と同じ出力を確かめても、データは送られない。パッケージ（`@next/third-parties` など）は足していない。
 - クリックのイベント：`components/layout/AnalyticsEvents.tsx`。ページ全体のクリックを1か所で受けて、リンク先で判定する
   （`tel:`・lin.ee／line.me・`/contact`）。ボタンを足しても、計測を書き足さなくてよい。
+  お問い合わせへのリンクは `lib/contact-fields.ts` の `contactHref`（`/contact?topic=<スラッグ>#form`）で作る。
+  `contact_cta_click` は URL のパスで判定するので、`?topic=`・`#form` が付いていても数える。
   置き場所は、`data-ga-location` の付いた枠（固定ボタン＝`sticky`、ヘッダーの上の帯＝`header`、ページの冒頭＝`hero`）を先に見て、
   無ければ body の直下の `header`・`footer`、どれでもなければ `body`。ページの冒頭（`PageHero`）にも `header` 要素があるため、「body の直下」で見分ける。
   新しく固定の枠を作ったときは、`data-ga-location` を付ける。

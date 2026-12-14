@@ -27,3 +27,13 @@ export type InquiryState = {
 };
 
 export const initialInquiryState: InquiryState = { status: "idle", attempt: 0 };
+
+/**
+ * お問い合わせフォームへのリンク（フォームの位置 #form まで進める）。
+ * topic に、サービスのスラッグ（またはサービス以外の選択肢の短い名前：business・multiple・other。data/services の inquiryTopicKeys の値）を
+ * 渡すと、フォームの「相談したい工事」を、その工事にしておく（components/contact/ContactForm.tsx が URL の ?topic= を読む）。
+ * お問い合わせページの canonical は /contact なので、?topic= の付いた URL が検索結果に別のページとして出ることはない。
+ */
+export function contactHref(topic?: string): string {
+  return topic ? `/contact?topic=${encodeURIComponent(topic)}#form` : "/contact#form";
+}
