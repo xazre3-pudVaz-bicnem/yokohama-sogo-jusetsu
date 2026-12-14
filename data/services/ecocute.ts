@@ -8,17 +8,19 @@ import { BOILER_PAGES } from "@/data/specialty";
  *   エネファームの撤去（/service/ene-farm）。
  * 数値は docs/VERIFIED_FACTS.md の「エコキュートの設置」「エコキュートの結露水と水漏れ」にあるものだけ。
  *   「寿命は◯年」とは書かない（設計上の標準使用期間を確認していない）。
- * 写真は生成したイメージ（当社のエコキュートの施工写真は、まだ無い。docs/TODO.md の D-4）。
+ * 写真は、当社が東芝の電気温水器を三菱電機のエコキュートに交換した現場（会社の LINE アルバム「R8.12.11 電温→エコキュート」。
+ *   2026-12-14 に、生成したイメージから替えた）。この現場の施工事例は、給湯器専門サイトが載せる（このサイトに同じ事例を書かない）。
  */
 export const ecocute: Service = {
   slug: "ecocute",
   category: "equipment",
   name: "エコキュート交換・設置",
   shortName: "エコキュート",
-  image: "photos/ecocute-side",
-  imageAlt: "住宅の横に設置した、エコキュートの貯湯タンクとヒートポンプユニット",
-  subImage: "photos/old-unit-and-tank",
-  subImageAlt: "屋外に置かれた年数のたった機器と、新しい貯湯タンク",
+  image: "works/ecocute-from-electric-heater-after",
+  imageAlt: "電気温水器から交換した、エコキュートの貯湯ユニットとヒートポンプユニット（横浜総合住設の施工）",
+  imageCaption: "電気温水器から交換したエコキュート（当社施工）",
+  subImage: "works/ecocute-from-electric-heater-before",
+  subImageAlt: "エコキュートに交換する前の、電気温水器（横浜総合住設の現場）",
   catch: "エコキュートの交換・新設、ガス給湯器や電気温水器からの切り替え",
   summary:
     "エコキュートの交換と新設、ガス給湯器や電気温水器からの切り替えに対応します。置き場所・基礎・搬入の経路・電気を現地で確かめ、設置できる機種と工事の内容をご提案します。",
@@ -30,7 +32,7 @@ export const ecocute: Service = {
   },
   h1: "エコキュート交換・設置",
   lead: "エコキュートを設置できるかどうかは、置き場所・基礎・搬入の経路・電気の4点で決まります。横浜総合住設は、いまお使いのエコキュートの交換から、ガス給湯器や電気温水器からの切り替えまで、現地調査のうえで、基礎・電気・配管の工事をまとめてお引き受けしています。",
-  updatedAt: "2026-10-07",
+  updatedAt: "2026-12-14",
   seeAlso: [
     { service: "water-heater", text: "ガス給湯器・エコジョーズを、同じガスの給湯器に交換する工事" },
     { service: "eco-one", text: "タンクを置く場所が限られる家に向く、電気とガスのハイブリッド給湯器（ECO ONE）" },

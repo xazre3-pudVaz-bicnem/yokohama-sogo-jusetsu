@@ -282,7 +282,8 @@ for (const [file, key, region, angle] of ALBUM_2026_10_20) {
 
 // 2026-12-07 に、依頼者（織田さん）経由で受け取った会社の LINE アルバム。受け取ったときは public/ に置かれていたので、
 // assets/line/2026-12-07/<アルバム>/NN.jpg に移した（元のファイル名「LINE_ALBUM_<アルバムの名前>_261207_N.jpg」との対応は、同じフォルダの index.json）。
-// このサイトで使うのは、下の4つのアルバムだけ。エアコン・給湯器の工事の写真は、それぞれの専門サイトが使う（同じ内容をこのサイトに書かない）。
+// このサイトで使うのは、下の4つのアルバムだけ。エアコン・給湯器の工事の写真は、それぞれの専門サイトが使う（同じ内容をこのサイトに書かない。
+// 2026-12-14 のアルバムから、エコキュートのページの写真だけを替えた。下の ALBUM_2026_12_14）。
 // どの写真がどの事例かは data/works.ts。元の写真には撮影データ（位置など）が付いているが、書き出した webp には残らない。
 // 3つ目に切り出す範囲、4つ目に回転の角度、5つ目にぼかす範囲（どちらも、回転したあと・切り出す前の座標）
 const ALBUM_2026_12_07 = [
@@ -354,6 +355,22 @@ for (const [file, key, region, angle, blurs] of ALBUM_2026_12_07) {
     buf = await sharp(buf).composite(patches).png().toBuffer();
   }
   const source = region ? sharp(buf).extract(region) : sharp(buf);
+  await emit(key, source.resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }));
+}
+
+// 2026-12-14 に、依頼者（織田さん）経由で受け取った会社の LINE アルバム3つ（給湯器の工事。受け取ったときは public/ に置かれていたので、
+// assets/line/2026-12-14/<アルバム>/NN.jpg に移した。元のファイル名との対応は、同じフォルダの index.json）。
+// 施工事例は給湯器専門サイトが載せる（同じ事例をこのサイトに書かない）。このサイトでは、エコキュートのページの写真（生成したイメージ）を、
+// 「R8.12.11 電温→エコキュート」の写真に替えるのにだけ使う。ご近所の家・通路のお客様の物・左下の橙色の物は、切り出す範囲の外。
+const ALBUM_2026_12_14 = [
+  // 15：交換したあとの貯湯ユニットとヒートポンプユニット。冒頭の写真の枠（4:5）に合わせて切り出す。
+  // 右の端（x 650 より右）に、通路のお客様の物とご近所の家が写るので、貯湯ユニットの右の側面が少し切れる位置で止める
+  ["2026-12-11-electric-to-ecocute/15.jpg", "works/ecocute-from-electric-heater-after", { left: 0, top: 130, width: 645, height: 806 }],
+  // 01：交換する前の東芝の電気温水器。本文の写真の枠（4:5）に合わせて切り出す。右のご近所の家・灯油の容器と、下の地面に置かれた部材は外す
+  ["2026-12-11-electric-to-ecocute/01.jpg", "works/ecocute-from-electric-heater-before", { left: 40, top: 140, width: 720, height: 900 }],
+];
+for (const [file, key, region] of ALBUM_2026_12_14) {
+  const source = sharp(path.join(lineDir, "2026-12-14", file)).rotate().extract(region);
   await emit(key, source.resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }));
 }
 
