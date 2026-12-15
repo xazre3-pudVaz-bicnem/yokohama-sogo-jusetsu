@@ -43,7 +43,7 @@ const SKIP = new Set(["/_not-found", "/_global-error"]);
 const pages = collect(APP).filter((p) => !SKIP.has(p.route));
 const routes = new Set(pages.map((p) => p.route));
 // HTML を持たないルート（XML など）
-for (const extra of ["/sitemap.xml", "/robots.txt", "/feed.xml", "/icon.png", "/apple-icon.png"]) routes.add(extra);
+for (const extra of ["/sitemap.xml", "/robots.txt", "/feed.xml", "/llms.txt", "/icon.png", "/apple-icon.png"]) routes.add(extra);
 
 const decode = (s) =>
   s

@@ -72,7 +72,7 @@ export function Hero() {
             <h1 className="flex flex-wrap items-center gap-x-3.5 gap-y-3">
               <span className="pill !text-[0.8125rem] xs:!text-[0.875rem] sm:!text-[0.9375rem]">
                 {siteConfig.primaryArea.city}
-                {siteConfig.primaryArea.ward}の住宅設備・リフォーム
+                {siteConfig.primaryArea.ward}のリフォーム・住宅設備工事
               </span>
               <span className="text-[0.875rem] font-bold tracking-[0.08em] text-navy-900">{siteConfig.name}</span>
             </h1>

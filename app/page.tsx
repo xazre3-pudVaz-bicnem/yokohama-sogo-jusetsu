@@ -22,10 +22,12 @@ import { siteConfig } from "@/lib/site";
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildMetadata({
-  // 社名から始める。「横浜市戸塚区の住宅設備・リフォーム」で始めると /area/totsuka の title と同じ文になり、同じ検索語を取り合うため
-  title: `${siteConfig.shortName}｜横浜市戸塚区の住宅設備・リフォーム会社`,
+  // 「横浜市 リフォーム」「横浜 リフォーム会社」をトップが受け持つ（2026-12-15 の依頼。data/seo-keyword-map.ts）。
+  // 12/14 の Search Console では、トップの社名以外の検索語は「横浜市 住宅設備」36.5位だけで、変えて失うものが無いことを確かめた。社名は title に残す。
+  // /area/totsuka（横浜市戸塚区の住宅設備・リフォーム）・/area/yokohama（横浜市の住宅設備工事）と同じ文にしない。
+  title: `横浜市のリフォーム・住宅設備工事なら${siteConfig.shortName}｜戸塚区`,
   description:
-    "横浜市戸塚区を中心に、給湯器・エコキュート・エアコン・トイレ・太陽光・蓄電池・外壁塗装・リフォーム・造園まで対応する株式会社 横浜総合住設。住まいの工事をまとめてご相談いただけます。見積もり・現地調査は無料です。",
+    "横浜市のリフォーム・住宅設備工事なら、戸塚区にオフィスのある株式会社 横浜総合住設へ。水まわり・内装・外壁塗装・外構から給湯器・エアコンまで、住まいの工事をまとめてご相談いただけます。見積もり・現地調査は無料です。",
   path: "/",
   keywords: keywordsFor("/"),
 });

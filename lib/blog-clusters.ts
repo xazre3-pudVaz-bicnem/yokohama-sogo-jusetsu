@@ -171,7 +171,7 @@ export const blogClusters: BlogCluster[] = [
     id: "yokohama",
     name: "横浜市",
     description: "横浜市で住宅設備の工事やリフォームをするときに役立つ、制度や地域の情報。",
-    pillar: { href: "/area/yokohama", label: "横浜市の住宅設備・リフォーム" },
+    pillar: { href: "/area/yokohama", label: "横浜市の住宅設備工事と支援制度" },
     image: "area/yokohama-minatomirai",
     imageAlt: "みなとみらいの街並み",
   },
