@@ -51,7 +51,7 @@ export function Footer() {
             )}
           </dl>
 
-          {(line || siteConfig.social.instagram) && (
+          {(line || siteConfig.social.instagram || siteConfig.gbp.reviewUrl) && (
             <div className="mt-7 flex flex-wrap gap-3">
               {line && (
                 <a
@@ -74,6 +74,18 @@ export function Footer() {
                 >
                   <Icon name="instagram" className="size-5" />
                   Instagram（施工写真）
+                </a>
+              )}
+              {/* Google ビジネスプロフィールの口コミを書くページ（lib/site.ts の gbp.reviewUrl。空なら出さない） */}
+              {siteConfig.gbp.reviewUrl && (
+                <a
+                  href={siteConfig.gbp.reviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 border border-white/30 px-4 text-sm font-bold text-white transition-colors hover:bg-white hover:text-navy-900"
+                >
+                  Google の口コミを書く
+                  <Icon name="external" className="size-4" />
                 </a>
               )}
             </div>

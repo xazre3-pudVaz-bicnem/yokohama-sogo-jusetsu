@@ -172,20 +172,20 @@ export const siteConfig = {
    * Googleビジネスプロフィール（取得後に記入）。
    * - mapsUrl   … プロフィールの共有リンク。入れると「Googleマップで見る」のリンク先がプロフィールになる
    * - embedUrl  … 「共有 → 地図を埋め込む」で出る iframe の src（https://www.google.com/maps/embed?pb=... の形）
-   * - reviewUrl … 口コミ投稿ページの URL。入れると口コミの導線が出る
+   * - reviewUrl … 口コミ投稿ページの URL。入れると、フッターに「Google の口コミを書く」が出る（2026-12-15 に依頼者から）
    * 住所の文字列だけで地図を埋め込むと、建物の名称のカードが出てしまうため、embedUrl が入るまで地図は埋め込まない。
    */
   gbp: {
     mapsUrl: "",
     embedUrl: "",
-    reviewUrl: "",
+    reviewUrl: "https://g.page/r/CZUrwMjasLDLEBM/review",
   },
 
   /**
    * アクセス解析（Google アナリティクス 4）。2026-12-14 に依頼者から届いた改善指示書で導入。
    * - 測定 ID は、GA4 の「横浜総合住設（総合）」プロパティのもの。環境変数 NEXT_PUBLIC_GA_ID があれば、そちらを使う（lib/analytics.ts）。
    * - 計測のタグを出すのは本番の出力だけで、動くのは本番のドメインで開いたときだけ（手元・プレビューからはデータを送らない）。
-   * - 「ヨコジュウ 給湯器」プロパティ（G-TJWSPWD3NB）は、別のサイト用の可能性があるため、このサイトには入れない。
+   * - 「ヨコジュウ 給湯器」プロパティ（G-TJWSPWD3NB）は、給湯器専門サイトのもの（2026-12-15 に依頼者が確認）。このサイトには入れない。
    * - 送るイベントと、GA4 の管理画面での設定は docs/analytics.md。
    */
   analytics: {
