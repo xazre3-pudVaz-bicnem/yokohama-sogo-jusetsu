@@ -9,6 +9,7 @@
  *   - 画像に alt がある（飾りの画像は alt="" で可）
  *   - JSON-LD が JSON として正しい／FAQPage は、ページに表示されている質問だけを含む
  *   - NEXT_PUBLIC_SITE_URL があるビルドでは canonical があり、無いビルドでは全ページが noindex
+ *   - /llms.txt（HTML ではないので別に読む）が出力されていて、「# 」で始まり、サイトの中へのリンクが実在するページを指している
  * 1件でも誤りがあれば、終了コード 1 で終わる。
  */
 import fs from "node:fs";
@@ -137,10 +138,34 @@ for (const { file, route } of pages) {
   }
 }
 
+/* /llms.txt … AI のサービス向けの案内（app/llms.txt/route.ts）。ビルドの出力（llms.txt.body）を読み、中身とリンクを確かめる */
+let llmsLinks = 0;
+{
+  const file = path.join(APP, "llms.txt.body");
+  if (!fs.existsSync(file)) errors.push("/llms.txt … ビルドの出力がありません（app/llms.txt/route.ts）");
+  else {
+    const t = fs.readFileSync(file, "utf8");
+    if (!t.startsWith("# ")) errors.push("/llms.txt … 1行目が「# 」（サイトの名前）で始まっていません");
+    const site = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/+$/, "");
+    for (const m of t.matchAll(/\]\(([^)\s]+)\)/g)) {
+      let href = m[1];
+      if (site && href.startsWith(`${site}/`)) href = href.slice(site.length);
+      else if (site && href === site) href = "/";
+      // 専門サイトなど、ほかのドメインへのリンクは確かめない
+      if (!href.startsWith("/") || href.startsWith("//")) continue;
+      llmsLinks += 1;
+      const p = href.split("#")[0].split("?")[0].replace(/\/$/, "") || "/";
+      if (routes.has(p) || fs.existsSync(path.join(PUBLIC, p))) continue;
+      errors.push(`/llms.txt … リンク先がありません：${m[1]}`);
+    }
+    if (llmsLinks < 10) errors.push(`/llms.txt … サイトの中へのリンクが ${llmsLinks} 件しかありません（サービス・地域・主なページが出ていない）`);
+  }
+}
+
 for (const [t, rs] of titles) if (rs.length > 1) errors.push(`title が重複しています：「${t}」 ${rs.join("、")}`);
 for (const [d, rs] of descriptions) if (rs.length > 1) errors.push(`description が重複しています：「${d.slice(0, 30)}…」 ${rs.join("、")}`);
 
-console.log(`ページ：${pages.length}　サイト内リンク：${linkCount}　JSON-LD：${ldCount}　検索に載せるページ：${indexable.length}`);
+console.log(`ページ：${pages.length}　サイト内リンク：${linkCount}　JSON-LD：${ldCount}　検索に載せるページ：${indexable.length}　llms.txt のリンク：${llmsLinks}`);
 console.log(process.env.NEXT_PUBLIC_SITE_URL ? `サイトの URL：${process.env.NEXT_PUBLIC_SITE_URL}` : "サイトの URL：未設定（全ページ noindex のビルド）");
 for (const w of warnings) console.log(`  △ ${w}`);
 for (const e of errors) console.log(`  × ${e}`);

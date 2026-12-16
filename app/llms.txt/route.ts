@@ -47,9 +47,10 @@ export async function GET(): Promise<Response> {
     phone ? `- 電話：${phone}${hours ? `（受付 ${hours}）` : ""}` : null,
     `- ご相談の方法：${contactWays({ form: isContactFormShown() }).join("、")}`,
     `- 対応エリア：${s.primaryArea.city}${s.primaryArea.ward}を中心に、神奈川県と東京都`,
-    "- 見積もり・現地調査は無料。補助金の申請のサポート、法人・工務店からのご依頼にも対応",
+    // AI のサービスがそのまま引用するので、docs/VERIFIED_FACTS.md の「会社」の節の言い方だけで書く（2026-12-16 の Codex のレビュー）
+    "- お見積もりは無料。現地調査にうかがう。補助金の申請のサポート、法人・工務店からのご依頼にも対応",
     "- 解体工事は、リフォームに伴う解体だけ（建物全体の解体のご依頼は受けていない）",
-    "- 料金表・施工件数・資格・保証の年数は、このサイトに載せていない（お見積もりのときにご説明）",
+    "- 料金表・施工件数・資格・保証の年数は、このサイトに載せていない",
     "",
     "## サービス",
     ...mainServices.map((x) => link(x.name, servicePath(x), `${x.summary}${note(x.slug)}`)),
