@@ -374,6 +374,29 @@ for (const [file, key, region] of ALBUM_2026_12_14) {
   await emit(key, source.resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }));
 }
 
+// 2026-12-18 に、依頼者（織田さん）経由で受け取った会社の LINE アルバム「施工写真」（5つの現場の写真が1つのアルバムに入っていた。
+// 受け取ったときは public/ に置かれていたので、assets/line/2026-12-18/<現場>/NN.jpg に分けて移した。元のファイル名との対応と、
+// 会社の LINE のノートの題名（お客様の名前・番地は除いた）は、同じフォルダの index.json）。
+// このサイトで使うのは「トイレ排水弁取替」（2026-12-16・横浜市戸塚区）だけ。エアコン2台の入れ替え・エコキュート・TES の工事は、
+// それぞれの専門サイトが載せる。相模原のエコキュートの現地調査は、工事の写真ではないので、どのサイトでも施工事例にしない。
+const ALBUM_2026_12_18 = [
+  // 02：取り替える前のタンクの全体（表紙）。下の床に敷いた黄色い養生マット（英字の柄）を切り落とす
+  ["2026-12-16-toilet-flush-valve/02.jpg", "works/toilet-flush-valve-before-tank", { left: 100, top: 60, width: 1377, height: 885 }],
+  // 01・03：取り替える前のタンクの中を、近くから（写真の全体を使う）
+  ["2026-12-16-toilet-flush-valve/01.jpg", "works/toilet-flush-valve-before-inside"],
+  ["2026-12-16-toilet-flush-valve/03.jpg", "works/toilet-flush-valve-before-parts"],
+  // 04・06：作業中。上の壁紙と、下の床・養生マット・布の袋・タンクの表のラベルを切り落とし、2枚を同じ縦横の比にそろえる
+  ["2026-12-16-toilet-flush-valve/04.jpg", "works/toilet-flush-valve-work-front", { left: 0, top: 150, width: 1477, height: 790 }],
+  ["2026-12-16-toilet-flush-valve/06.jpg", "works/toilet-flush-valve-work-side", { left: 0, top: 160, width: 1477, height: 790 }],
+  // 使わない：05（タンクの中の部品を寄って撮ったもの。取り替える前の部品か、新しい部品かが写真だけでは言えない）、
+  // 07（養生マットの上の、袋に入ったゴムの部品）
+];
+for (const [file, key, region] of ALBUM_2026_12_18) {
+  let source = sharp(path.join(lineDir, "2026-12-18", file)).rotate();
+  if (region) source = source.extract(region);
+  await emit(key, source.resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }));
+}
+
 /* ------------------------------------------------------------------ */
 /* 4. 会社の写真・出典の表示が必要な写真                                */
 /* ------------------------------------------------------------------ */

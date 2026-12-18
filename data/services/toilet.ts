@@ -24,7 +24,7 @@ export const toilet: Service = {
   },
   h1: "横浜市戸塚区のトイレ交換・トイレリフォーム",
   lead: "便器だけを替える工事から、床や壁紙まで新しくするトイレリフォームまでお引き受けします。水が止まらない、床が濡れるといった症状のご相談も、交換が必要かどうかの確認から対応します。",
-  updatedAt: "2026-10-06",
+  updatedAt: "2026-12-18",
   worries: [
     "タンクの中で水が流れ続けている音がする",
     "便器と床のすき間が濡れている",
@@ -144,6 +144,7 @@ export const toilet: Service = {
     { type: "menu", heading: "トイレ交換・リフォームの対応工事", variant: "rows" },
     { type: "note" },
     { type: "signs", heading: "トイレの交換を考える症状" },
+    { type: "works" },
     { type: "cost" },
     { type: "subsidy" },
     { type: "local" },
