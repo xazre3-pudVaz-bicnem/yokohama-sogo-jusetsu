@@ -9,7 +9,7 @@ import { contactWays, officeAddressWithPostal, primaryPhone, receptionHours, sit
 
 /**
  * /llms.txt … AI のサービス（ChatGPT・Gemini・Perplexity・Claude など）に、このサイトの概要と主なページを伝える案内（llmstxt.org の形）。
- * 専門サイト（給湯器・エアコン・練馬区の太陽光）にはあり、このサイトにだけ無かった（2026-12-15）。
+ * 専門サイト（給湯器・エアコン・太陽光）にはあり、このサイトにだけ無かった（2026-12-15）。
  * - 文はすべて、サイトのデータ（lib/site.ts・data/services・data/areas・data/works・コラム）から作る。新しい事実を書き足さない。
  * - 料金・施工件数・資格・保証年数など、サイトに載せていないことは「載せていない」と書く（推測で答えられないように）。
  */
@@ -26,12 +26,12 @@ export async function GET(): Promise<Response> {
   const phone = primaryPhone();
   const hours = receptionHours();
   const posts = (await getAllPosts()).slice(0, 12);
-  const sites = [s.specialtySites.boiler, s.specialtySites.aircon, s.specialtySites.solarNerima];
+  const sites = [s.specialtySites.boiler, s.specialtySites.aircon, s.specialtySites.solar];
   // 専門サイトが受け持つサービスには、その旨を添える（data/specialty.ts の分担）
   const note = (slug: string): string => {
     if (BOILER_SERVICES.includes(slug)) return "（機種・補助金のくわしい案内は給湯器専門サイト）";
     if (AIRCON_SERVICES.includes(slug)) return "（工事のくわしい案内はエアコン専門サイト）";
-    if (SOLAR_SERVICES.includes(slug)) return "（このページは戸塚区・横浜市。東京都練馬区は練馬区の太陽光発電・蓄電池のサイト）";
+    if (SOLAR_SERVICES.includes(slug)) return "（横浜市の制度と屋根の見方のくわしい案内は、太陽光・蓄電池専門サイト）";
     return "";
   };
 

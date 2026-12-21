@@ -26,7 +26,7 @@ import { backlog } from "@/lib/blog-generator/backlog";
 import { validateArticle } from "@/lib/blog-generator/validate";
 import { getCluster } from "@/lib/blog-clusters";
 import { fullKeywordMap, keywordConflicts } from "@/lib/seo-map";
-import { airconLinkForPost, boilerLinkForPost, isAirconTopic, isBoilerTopic, isHandedOverTopic, isSolarTopic, specialtySiteForTopic } from "@/data/specialty";
+import { airconLinkForPost, boilerLinkForPost, isAirconTopic, isBoilerTopic, isHandedOverTopic, isSolarTopic, solarLinkForPost, specialtySiteForTopic } from "@/data/specialty";
 import { publishedAreas } from "@/data/areas";
 import { fixedKeywordOwners, normalizeKeyword } from "@/data/seo-keyword-map";
 import { getService, servicePath } from "@/data/services";
@@ -246,7 +246,7 @@ console.log("8. 給湯器専門サイトとの分担");
   check("給湯器の話でない記事には、専門サイトの案内を付けない", others.every((p) => !isBoilerTopic(p.category, p.keywords[0] ?? "")), others.length + " 本");
 }
 
-console.log("9. 練馬区の太陽光発電・蓄電池のサイトとの分担");
+console.log("9. 太陽光発電・蓄電池の専門サイトとの分担（2026-12-21 から、地域も同じ横浜市）");
 {
   const ex = existing.map((p) => ({ slug: p.slug, intent: p.intent, category: p.category, keywords: p.keywords }));
   const picked: string[] = [];
@@ -256,14 +256,13 @@ console.log("9. 練馬区の太陽光発電・蓄電池のサイトとの分担"
     if (isSolarTopic(t.cluster, t.keyword)) picked.push(t.slug);
     ex.push({ slug: t.slug, intent: t.intent, category: t.cluster, keywords: [t.keyword] });
   }
-  check("題材を選び尽くしても、太陽光・蓄電池の一般的な題材は選ばない（専門サイトの自動投稿が書く）", picked.length === 0, picked.join(" / "));
-  check("太陽光・蓄電池の一般的な題材は、専門サイトに任せる", isSolarTopic("solar", "太陽光 屋根 向き 影") && isSolarTopic("storage-battery", "蓄電池 全負荷 特定負荷 違い"));
-  check(
-    "横浜・神奈川・戸塚に限った題材と、ほかのカテゴリの題材は、このサイトで書く",
-    !isSolarTopic("storage-battery", "横浜市 蓄電池 ポイント 120000") && !isSolarTopic("solar", "神奈川県 太陽光 補助金 受付") && !isSolarTopic("roof-painting", "太陽光パネル 屋根塗装 順番"),
-  );
-  const local = backlog.filter((c) => (c.cluster === "solar" || c.cluster === "storage-battery") && !isSolarTopic(c.cluster, c.keyword));
-  console.log(`      このサイトに残る太陽光・蓄電池の候補：${local.length} 件（${local.map((c) => c.keyword).join("・")}）`);
+  check("題材を選び尽くしても、太陽光・蓄電池の題材は選ばない（専門サイトの自動投稿が書く）", picked.length === 0, picked.join(" / "));
+  check("太陽光・蓄電池の題材は、地域つきでも専門サイトに任せる", isSolarTopic("solar", "太陽光 屋根 向き 影") && isSolarTopic("storage-battery", "蓄電池 全負荷 特定負荷 違い") && isSolarTopic("storage-battery", "横浜市 蓄電池 ポイント 120000") && isSolarTopic("totsuka", "戸塚区 太陽光 斜面 影"));
+  check("太陽光とほかの工事（屋根塗装など）をまとめて扱う題材は、このサイトで書く", !isSolarTopic("roof-painting", "太陽光パネル 屋根塗装 順番") && !isSolarTopic("solar", "太陽光 外壁塗装 足場 同時"));
+  const solarPosts = existing.filter((p) => specialtySiteForTopic(p.category, p.keywords[0] ?? "") === "solar");
+  check(`公開済みの太陽光・蓄電池の記事（${solarPosts.length} 本）には、専門サイトのくわしいページの案内が付く`, solarPosts.every((p) => solarLinkForPost(p) !== null));
+  const notSolar = existing.filter((p) => solarLinkForPost(p) === null);
+  check("太陽光・蓄電池の話でない記事には、太陽光の専門サイトの案内を付けない", notSolar.every((p) => specialtySiteForTopic(p.category, p.keywords[0] ?? "") !== "solar"), notSolar.length + " 本");
 }
 
 console.log("10. エアコン専門サイトとの分担");

@@ -6,7 +6,8 @@ import type { Service } from "./types";
  * 取りにいく検索語と検索意図は data/seo-keyword-map.ts に書く（1つの検索意図は、1つの URL だけが担当する）。
  * 書かないこと：蓄電池の種類と選び方（/service/storage-battery）
  * 売電単価・発電量・回収年数などの数字は書かない（年度と条件で変わるため。見積もりの時点の公式値で説明する）
- * 東京都練馬区の住宅は、同じ会社の練馬区の太陽光発電・蓄電池のサイトが受け持つ（戸塚区の話のあとに案内する。data/specialty.ts）
+ * 「戸塚区 太陽光発電」「横浜市 太陽光発電」などの地域＋太陽光の検索語は、同じ会社の太陽光発電・蓄電池の専門サイト
+ * 「横浜太陽光相談センター」に任せる（2026-12-21。data/specialty.ts）。このページは会社名つきの検索語で、屋根塗装などとまとめて頼む相談を受け持つ
  */
 export const solar: Service = {
   slug: "solar",
@@ -21,11 +22,12 @@ export const solar: Service = {
   summary:
     "住宅用の太陽光発電システムの設置に対応します。屋根の向き・形・状態を確認し、蓄電池との組み合わせや補助金の活用まで含めてご提案します。",
   seo: {
-    title: "戸塚区の太陽光発電の設置工事",
+    // 地域＋太陽光の検索語は、太陽光発電・蓄電池の専門サイトに任せる（data/specialty.ts。2026-12-21）。このページは会社名つきで
+    title: "太陽光発電の設置工事",
     description:
-      "横浜市戸塚区の太陽光発電は横浜総合住設へ。屋根の向き・影・状態の確認、自家消費と売電の考え方、屋根塗装や蓄電池との同時工事、補助金のご相談まで対応します。見積もり・現地調査は無料です。",
+      "横浜総合住設の太陽光発電の設置工事。屋根の向き・影・状態の確認、屋根塗装や蓄電池との同時工事、補助金のご相談まで対応します。横浜市の制度と屋根の見方は、専門サイトでくわしくご案内しています。",
   },
-  h1: "横浜市戸塚区の太陽光発電の設置工事",
+  h1: "太陽光発電の設置工事",
   lead: "太陽光発電の発電量は、屋根の向き、勾配、まわりの建物や木の影によって変わります。現地で屋根の状態まで確認したうえで、載せるかどうか、どれだけ載せるかをご提案します。蓄電池との組み合わせや、使える補助金についてもご案内します。",
   updatedAt: "2026-12-14",
   worries: [
@@ -191,15 +193,15 @@ export const solar: Service = {
     { type: "signs", heading: "太陽光発電の設置で迷うこと" },
     { type: "cost" },
     { type: "local" },
-    { type: "specialty" },
   ],
   related: ["storage-battery", "exterior-painting", "eco-one", "water-heater"],
   blogClusters: ["solar", "storage-battery", "subsidy"],
   subsidyIds: ["yokohama-gep", "kanagawa-solar"],
+  // 専門サイトの案内は、ページの上の方（layout に specialty を置かない。給湯器・エアコンと同じ。読み手も専門サイトも横浜市）
   specialtySite: {
-    site: "solarNerima",
-    title: "東京都練馬区のお住まいは、専門サイトでくわしく",
-    note: "練馬区の補助金と東京都の助成の申請の順番、練馬区の住宅地で屋根と影を見るときのことは、当社の練馬区の太陽光発電・蓄電池のサイトにまとめています。",
-    links: [SOLAR_PAGES.solar, SOLAR_PAGES.subsidy],
+    site: "solar",
+    title: "太陽光発電は、専門サイトでくわしく",
+    note: "横浜市の住宅で太陽光発電を考えるときの屋根と影の見方、横浜市・神奈川県・国の制度の受付状況と申請の順番、費用の内訳は、当社の太陽光発電・蓄電池の専門サイト「横浜太陽光相談センター」にまとめています。",
+    links: [SOLAR_PAGES.solar, SOLAR_PAGES.subsidy, SOLAR_PAGES.price],
   },
 };

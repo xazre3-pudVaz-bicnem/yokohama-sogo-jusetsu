@@ -23,8 +23,9 @@
  * 給湯器（ガス給湯器・エコジョーズ・エコキュート・ハイブリッド給湯器・エネファームからの交換）の地域＋工事の検索語は、
  * 給湯器専門サイト（https://www.yokoju-boiler.com）が担当する。このサイトの給湯器のページは、会社名つきの検索語を担当する。
  *
- * 太陽光発電・蓄電池は、このサイトが戸塚区・横浜市（「戸塚区 太陽光発電」「戸塚区 蓄電池」）、練馬区の太陽光発電・蓄電池のサイト
- * （https://www.yokoju-solar.com）が東京都練馬区と、地域に限らない一般的な疑問（しくみ・屋根の向きと影・蓄電池の種類など）を担当する。
+ * 太陽光発電・蓄電池の地域＋工事の検索語（「戸塚区 太陽光発電」「横浜市 蓄電池」など）と一般的な疑問は、太陽光発電・蓄電池の専門サイト
+ * 「横浜太陽光相談センター」（https://www.yokoju-solar.com）が担当する（2026-12-21 に専門サイトの地域が東京都練馬区から横浜市になった）。
+ * このサイトの太陽光・蓄電池のページは、会社名つきの検索語を担当する（給湯器・エアコンと同じ分け方）。
  *
  * エアコン（家庭用・業務用の取り付け・交換・修理、TESエアコン・ガスエアコンからの交換など）の地域＋工事の検索語は、
  * エアコン・空調工事の専門サイト（https://www.yokoju-aircon.com）が担当する（2026-11-04）。このサイトのエアコンのページは、会社名つきの検索語を担当する。
@@ -284,29 +285,39 @@ export const seoPages: SeoPageEntry[] = [
   },
   {
     url: "/service/solar",
-    primaryKeyword: "戸塚区 太陽光発電",
-    secondaryKeywords: ["戸塚区 太陽光", "横浜市 太陽光発電 設置", "戸塚区 太陽光パネル 設置"],
-    searchIntent: "戸塚区・横浜市で、太陽光発電の設置を頼める会社と、屋根の条件・制度を知りたい",
+    primaryKeyword: "横浜総合住設 太陽光",
+    secondaryKeywords: ["ヨコジュウ 太陽光", "太陽光発電 屋根塗装 同時 工事"],
+    searchIntent: "横浜総合住設に、太陽光発電の設置を、屋根塗装や蓄電池などほかの工事とあわせて頼めるかを知りたい",
     contentType: "service",
     parentTopic: "/service",
+    // 地域＋太陽光の検索語は、太陽光発電・蓄電池の専門サイト（横浜市）に譲る（2026-12-21。data/specialty.ts）
     cedes: [
-      { keyword: "練馬区 太陽光発電", to: SOLAR_PAGES.top.url },
-      { keyword: "練馬区 太陽光 補助金", to: SOLAR_PAGES.subsidy.url },
+      { keyword: "戸塚区 太陽光発電", to: SOLAR_PAGES.top.url },
+      { keyword: "横浜 太陽光発電", to: SOLAR_PAGES.top.url },
+      { keyword: "横浜市 太陽光発電 設置", to: SOLAR_PAGES.top.url },
+      { keyword: "横浜市 太陽光 補助金", to: SOLAR_PAGES.subsidy.url },
+      { keyword: "横浜 住宅用太陽光発電", to: SOLAR_PAGES.solar.url },
       { keyword: "太陽光 屋根 方角 影", to: SOLAR_PAGES.solar.url },
       { keyword: "太陽光 自家消費 売電", to: SOLAR_PAGES.solar.url },
+      { keyword: "太陽光パネル 屋根塗装 順番", to: "/blog/roof-painting-before-solar-panels" },
     ],
   },
   {
     url: "/service/storage-battery",
-    primaryKeyword: "戸塚区 蓄電池",
-    secondaryKeywords: ["横浜市 蓄電池 設置", "戸塚区 家庭用蓄電池", "蓄電池 設置 工事"],
-    searchIntent: "戸塚区・横浜市で、家庭用蓄電池の設置を頼める会社と、選び方・制度を知りたい",
+    primaryKeyword: "横浜総合住設 蓄電池",
+    secondaryKeywords: ["ヨコジュウ 蓄電池", "蓄電池 給湯器 エアコン まとめて 相談"],
+    searchIntent: "横浜総合住設に、家庭用蓄電池の設置を、給湯器やエアコンなど家の設備全体とあわせて頼めるかを知りたい",
     contentType: "service",
     parentTopic: "/service",
+    // 地域＋蓄電池の検索語は、太陽光発電・蓄電池の専門サイト（横浜市）に譲る（2026-12-21。data/specialty.ts）
     cedes: [
-      { keyword: "練馬区 蓄電池", to: SOLAR_PAGES.battery.url },
+      { keyword: "戸塚区 蓄電池", to: SOLAR_PAGES.battery.url },
+      { keyword: "横浜 蓄電池", to: SOLAR_PAGES.battery.url },
+      { keyword: "横浜市 蓄電池 設置", to: SOLAR_PAGES.battery.url },
+      { keyword: "横浜市 蓄電池 補助金", to: SOLAR_PAGES.subsidy.url },
       { keyword: "家庭用蓄電池 全負荷 特定負荷", to: SOLAR_PAGES.battery.url },
       { keyword: "既設 太陽光 蓄電池 追加", to: SOLAR_PAGES.solarBattery.url },
+      { keyword: "横浜 太陽光 蓄電池", to: SOLAR_PAGES.solarBattery.url },
     ],
   },
   {

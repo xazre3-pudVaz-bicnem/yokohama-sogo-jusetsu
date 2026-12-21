@@ -7,7 +7,7 @@ import { ServiceTile } from "@/components/cards/ServiceCard";
 import { WorkCard, WorkFeature } from "@/components/cards/WorkCard";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { SpecialtySiteBanner } from "@/components/sections/SpecialtySiteBanner";
-import { airconLinkForPost, boilerLinkForPost } from "@/data/specialty";
+import { airconLinkForPost, boilerLinkForPost, solarLinkForPost } from "@/data/specialty";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { FaqList } from "@/components/ui/FaqList";
@@ -77,6 +77,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const phone = primaryPhone();
   const boilerLink = boilerLinkForPost(p);
   const airconLink = boilerLink ? null : airconLinkForPost(p);
+  const solarLink = boilerLink || airconLink ? null : solarLinkForPost(p);
   const relatedAreas = p.relatedAreas.map(getArea).filter((a) => a !== undefined);
   const works = relatedServices.length ? worksByService(relatedServices[0].slug).slice(0, 3) : [];
   const relatedPosts = getRelatedPosts(all, p, 3);
@@ -247,6 +248,19 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 title="エアコン工事は、専門サイトでくわしく"
                 note={`この記事に近い「${airconLink.label}」のページがあります。工事の前に確かめることや、当社の施工事例を見られます。`}
                 links={[airconLink]}
+              />
+            )}
+
+            {/* 太陽光・蓄電池の記事：横浜市の太陽光発電・蓄電池をくわしく扱う専門サイト（同じ会社）の、近いページの案内（data/specialty.ts） */}
+            {solarLink && (
+              <SpecialtySiteBanner
+                site="solar"
+                mascot={/蓄電池/.test(solarLink.label) ? "battery" : "point"}
+                compact
+                className="mt-10"
+                title="太陽光発電・蓄電池は、専門サイトでくわしく"
+                note={`この記事に近い「${solarLink.label}」のページがあります。横浜市・神奈川県の制度の受付状況や、屋根と影の見方をまとめています。`}
+                links={[solarLink]}
               />
             )}
 

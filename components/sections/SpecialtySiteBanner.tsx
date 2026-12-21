@@ -11,7 +11,7 @@ import { siteConfig, type SpecialtySiteId } from "@/lib/site";
  * それぞれの専門サイトの目印（背景の絵・案内役のキャラクター・ボタンの色）をそのまま使い、移った先で
  * 「さっきの会社の専門サイト」だと分かるようにする。このサイトの青と紺の配色から、あえて外している。
  *   boiler      … 給湯器専門サイト。泡の背景・「ゆげまる」・赤のボタン
- *   solarNerima … 練馬区の太陽光発電・蓄電池のサイト。晴れた住宅地の絵・「ひなたまる」・青緑のボタン・墨色の線
+ *   solar       … 太陽光発電・蓄電池の専門サイト（横浜太陽光相談センター）。晴れた住宅地の絵・「ひなたまる」・青緑のボタン・墨色の線
  *   aircon      … エアコン・空調工事の専門サイト。淡い水色と浅い波（絵ではなく CSS）・「そよまる」・濃い青のボタン・バター色の札
  * 置く場所（data/specialty.ts の分担どおり、その分野の話をしているところだけ）：
  *   - その分野のサービスページ（data/services/*.ts の specialtySite。位置は layout の specialty）
@@ -33,7 +33,7 @@ const THEMES: Record<SpecialtySiteId, { banner: string; compact: string; bg: str
     button: "btn-boiler",
     mascots: { point: "boiler/mascot-point", wave: "boiler/mascot-wave", ok: "boiler/mascot-ok" },
   },
-  solarNerima: {
+  solar: {
     banner: "solar-banner",
     compact: "solar-banner-compact",
     bg: "solar-banner-bg",
@@ -67,7 +67,7 @@ export function SpecialtySiteBanner({
   title: string;
   note: string;
   links?: SpecialtyLink[];
-  /** 案内役のポーズ（battery は練馬区の太陽光発電・蓄電池のサイトだけ。無いポーズは point になる） */
+  /** 案内役のポーズ（battery は太陽光発電・蓄電池の専門サイトだけ。無いポーズは point になる） */
   mascot?: Mascot;
   compact?: boolean;
   className?: string;

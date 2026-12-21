@@ -47,7 +47,7 @@ export function Header() {
                 </Link>
               </li>
             ))}
-            {/* 同じ会社の専門サイト（給湯器・エアコン・練馬区の太陽光発電と蓄電池。data/specialty.ts） */}
+            {/* 同じ会社の専門サイト（給湯器・エアコン・太陽光発電と蓄電池。data/specialty.ts） */}
             {Object.values(siteConfig.specialtySites).map((site) => (
               <li key={site.url}>
                 <a href={site.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1 whitespace-nowrap py-2 text-silver-200 transition-colors hover:text-white">

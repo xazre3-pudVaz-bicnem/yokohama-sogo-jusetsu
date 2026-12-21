@@ -4,7 +4,7 @@ import { airconSiteUrl, boilerSiteUrl, siteConfig, solarSiteUrl, type SpecialtyS
 /**
  * 同じ会社が運営する専門サイト（lib/site.ts の specialtySites）との分担と、案内のリンク先。
  *   1. 給湯器専門サイト（boiler）… 下の「給湯器」
- *   2. 練馬区の太陽光発電・蓄電池のサイト（solarNerima）… 下の「太陽光発電・蓄電池」
+ *   2. 太陽光発電・蓄電池の専門サイト「横浜太陽光相談センター」（solar）… 下の「太陽光発電・蓄電池」
  *   3. エアコン・空調工事の専門サイト（aircon）… 下の「エアコン」
  * 専門サイトに任せた題材は、このサイトのコラムの自動投稿では書かない（isHandedOverTopic）。
  */
@@ -103,46 +103,68 @@ export function boilerLinkForArea(areaSlug: string): SpecialtyLink | null {
 /* 太陽光発電・蓄電池                                                  */
 /* ------------------------------------------------------------------ */
 /**
- * 練馬区の太陽光発電・蓄電池のサイト（https://www.yokoju-solar.com）との分担と、案内のリンク先（2026-10-26）。
+ * 太陽光発電・蓄電池の専門サイト「横浜太陽光相談センター」（https://www.yokoju-solar.com）との分担と、案内のリンク先。
  *
- * 専門サイトが受け持つもの：東京都練馬区の戸建て住宅の太陽光発電・蓄電池（「練馬区 太陽光発電」「練馬区 蓄電池」など）と、
+ * 2026-10-26 から 2026-12-20 までは「練馬区太陽光相談センター」（東京都練馬区の住宅向け）で、地域が違うため、このサイトが
+ * 戸塚区・横浜市の太陽光発電・蓄電池を受け持っていた。2026-12-21 に依頼者の「エリアを練馬じゃなくて横浜にして　SEO最強にして」で、
+ * 専門サイトの地域が横浜市になった。給湯器・エアコンと同じく地域も同じになったので、分け方も同じにした：
+ *
+ * 専門サイトが受け持つもの：横浜市（戸塚区を含む）の戸建て住宅の太陽光発電・蓄電池と、地域＋太陽光・蓄電池の検索語
+ *   （「横浜 太陽光発電」「戸塚区 太陽光発電」「横浜市 蓄電池」「横浜市 太陽光 補助金」など）、横浜市・神奈川県・国の太陽光と蓄電池の制度、
  *   太陽光発電・蓄電池の一般的な疑問（しくみ・屋根の向きと影・自家消費と売電・蓄電池の種類と容量・寿命・売電価格など）。
- *   一般的な疑問は、専門サイトの柱のページと自動投稿のコラムがすでに書いている。
- * このサイトが受け持つもの：戸塚区・横浜市の太陽光発電・蓄電池（「戸塚区 太陽光発電」「戸塚区 蓄電池」）、
- *   横浜市・神奈川県の制度、戸塚区の地形に関わる話、屋根塗装などのほかの工事とまとめて頼む相談。
+ * このサイトが受け持つもの：会社全体の紹介・会社名つきの検索語（「横浜総合住設 太陽光」「横浜総合住設 蓄電池」）・
+ *   屋根塗装などのほかの工事と太陽光をまとめて頼む相談・横浜市のポイント還元の制度の全体（エコキュート・エネファームを含む。
+ *   コラム yokohama-energy-point-program-2026）。
  *
- * - 太陽光・蓄電池のサービスページ（SOLAR_SERVICES）は、いまの検索語のまま残す（地域が違うので取り合わない）。
- *   専門サイトの案内は、ページの上の方ではなく、戸塚区の話（local）のあとに出す（layout の specialty）。
- *   読み手は戸塚区・横浜市の方なので、冒頭に練馬区の案内を出すと迷わせるため（専門サイトの docs/CORPORATE_LINK.md の指摘）。
- * - コラムの自動投稿は、太陽光・蓄電池の一般的な題材を書かない（isSolarTopic）。横浜・神奈川・戸塚に限った題材は、このサイトで書く。
+ * - 太陽光・蓄電池のサービスページ（SOLAR_SERVICES）は残し、ページの上の方に専門サイトの案内を出す（給湯器・エアコンと同じ）。
+ *   主な検索語は会社名つきにし、地域＋太陽光・蓄電池の検索語は専門サイトに譲る（data/seo-keyword-map.ts の cedes）。
+ * - コラムの自動投稿は、太陽光・蓄電池の題材を書かない（専門サイトの自動投稿が書く。isSolarTopic）。屋根塗装・外壁・リフォームと
+ *   まとめて扱う題材は、このサイトで書く。公開済みの太陽光・蓄電池の記事は残し、末尾に専門サイトのくわしいページの案内を出す（solarLinkForPost）。
  * - 専門サイトの URL を変えるときは、ここと lib/site.ts の specialtySites だけを直す。
- * 背景：専門サイトのリポジトリ（c:\projects\yokohama-sogo-jusetsu-solar-nerima）の docs/CORPORATE_LINK.md（2026-10-26 の提案）。
  */
 
-/** 専門サイトと分担する工事（このサイトのサービスの slug。このサイトは戸塚区・横浜市を受け持つ） */
+/** 専門サイトと分担する工事（このサイトのサービスの slug） */
 export const SOLAR_SERVICES: readonly string[] = ["solar", "storage-battery"];
 
 /** 太陽光・蓄電池のコラムのカテゴリ */
 export const SOLAR_CLUSTERS: readonly BlogClusterId[] = ["solar", "storage-battery"];
 
-/** 横浜市・神奈川県・戸塚区に限った話（このサイトで書く） */
-const LOCAL_WORDS = /横浜|神奈川|戸塚/;
+/** 太陽光・蓄電池の話かどうかを見分ける語 */
+const SOLAR_WORDS = /太陽光|ソーラー|蓄電池|V2H|卒FIT|売電/;
 
-/** 題材（または記事）が、専門サイトの受け持ちか（太陽光・蓄電池のカテゴリで、横浜・神奈川・戸塚に限らない一般的な話） */
+/** 太陽光と、このサイトが受け持つほかの工事（屋根塗装・外壁・リフォームなど）をまとめて扱う話は、このサイトで書く */
+const SOLAR_COMBINED_WORDS = /屋根塗装|外壁|塗装|リフォーム|足場|葺き替え/;
+
+/**
+ * 題材（または記事）が、専門サイトの受け持ちか。カテゴリが太陽光・蓄電池、または主キーワードに太陽光・蓄電池の語がある
+ * （ほかの工事とまとめて扱う話は除く。例：「太陽光パネル 屋根塗装 順番」はこのサイト）
+ */
 export function isSolarTopic(cluster: string, keyword: string): boolean {
-  return (SOLAR_CLUSTERS as readonly string[]).includes(cluster) && !LOCAL_WORDS.test(keyword);
+  if (SOLAR_COMBINED_WORDS.test(keyword)) return false;
+  return (SOLAR_CLUSTERS as readonly string[]).includes(cluster) || SOLAR_WORDS.test(keyword);
 }
 
-/** 専門サイトのページ（ラベルは専門サイトの見出しに合わせる。2026-10-26 に確認） */
+/** 専門サイトのページ（ラベルは専門サイトの見出しに合わせる。2026-12-21 に地域を横浜市に替えたときの見出し） */
 export const SOLAR_PAGES = {
-  top: { label: siteConfig.specialtySites.solarNerima.label, url: solarSiteUrl("/") },
-  solar: { label: "練馬区の住宅用太陽光発電", url: solarSiteUrl("/solar") },
-  battery: { label: "練馬区の家庭用蓄電池", url: solarSiteUrl("/battery") },
+  top: { label: "横浜市の太陽光発電・蓄電池", url: solarSiteUrl("/") },
+  solar: { label: "横浜市の住宅用太陽光発電", url: solarSiteUrl("/solar") },
+  battery: { label: "横浜市の家庭用蓄電池", url: solarSiteUrl("/battery") },
   solarBattery: { label: "太陽光と蓄電池を組み合わせる", url: solarSiteUrl("/solar-battery") },
-  subsidy: { label: "練馬区・東京都の補助金（2026年度）", url: solarSiteUrl("/subsidy") },
+  subsidy: { label: "横浜市・神奈川県の太陽光・蓄電池の補助金", url: solarSiteUrl("/subsidy") },
   price: { label: "太陽光発電・蓄電池の費用", url: solarSiteUrl("/price") },
   flow: { label: "太陽光発電の設置までの流れ", url: solarSiteUrl("/flow") },
+  faq: { label: "太陽光発電・蓄電池のよくある質問", url: solarSiteUrl("/faq") },
 } satisfies Record<string, SpecialtyLink>;
+
+/** 公開済みの記事ごとの、専門サイトのくわしいページ（記事が無い間は空。カテゴリの既定を使う） */
+const SOLAR_POST_LINKS: Record<string, SpecialtyLink> = {};
+
+/** 記事の末尾に出す、専門サイトのくわしいページ（太陽光・蓄電池の記事でなければ null。給湯器の記事を先に見分ける） */
+export function solarLinkForPost(p: { slug: string; category: string; keywords: string[] }): SpecialtyLink | null {
+  if (SOLAR_POST_LINKS[p.slug]) return SOLAR_POST_LINKS[p.slug];
+  if (specialtySiteForTopic(p.category, p.keywords[0] ?? "") !== "solar") return null;
+  return p.category === "storage-battery" || /蓄電池/.test(p.keywords[0] ?? "") ? SOLAR_PAGES.battery : SOLAR_PAGES.solar;
+}
 
 /* ------------------------------------------------------------------ */
 /* エアコン                                                            */
@@ -232,7 +254,7 @@ export function airconLinkForArea(areaSlug: string): SpecialtyLink | null {
 /** 題材（または記事）を受け持つ専門サイト（このサイトで書く題材なら null） */
 export function specialtySiteForTopic(cluster: string, keyword: string): SpecialtySiteId | null {
   if (isBoilerTopic(cluster, keyword)) return "boiler";
-  if (isSolarTopic(cluster, keyword)) return "solarNerima";
+  if (isSolarTopic(cluster, keyword)) return "solar";
   if (isAirconTopic(cluster, keyword)) return "aircon";
   return null;
 }

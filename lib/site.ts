@@ -185,7 +185,7 @@ export const siteConfig = {
    * アクセス解析（Google アナリティクス 4）。2026-12-14 に依頼者から届いた改善指示書で導入。
    * - 測定 ID は、GA4 の「横浜総合住設（総合）」プロパティのもの。環境変数 NEXT_PUBLIC_GA_ID があれば、そちらを使う（lib/analytics.ts）。
    * - 計測のタグを出すのは本番の出力だけで、動くのは本番のドメインで開いたときだけ（手元・プレビューからはデータを送らない）。
-   * - 給湯器（「ヨコジュウ 給湯器」G-TJW5PWD3NB）・エアコン（G-58DM52T5LM）・練馬の太陽光（G-JMTF7NFJN8）のプロパティは、
+   * - 給湯器（「ヨコジュウ 給湯器」G-TJW5PWD3NB）・エアコン（G-58DM52T5LM）・太陽光（G-JMTF7NFJN8）のプロパティは、
    *   それぞれの専門サイトのもの（2026-12-15 に依頼者が GA4 の管理画面で確認）。このサイトには入れない。
    * - 送るイベントと、GA4 の管理画面での設定は docs/analytics.md。
    */
@@ -200,10 +200,10 @@ export const siteConfig = {
    *
    * boiler … 給湯器専門サイト（2026-10-16 に依頼者から「給湯器専門サイトも作った」）。リポジトリは
    *   c:\projects\yokohamatotalhousingsolutions-boiler（別の Vercel）。給湯器の機種・価格の考え方・補助金・地域ごとの案内を受け持つ。
-   * solarNerima … 練馬区の太陽光発電・蓄電池のサイト（2026-10-26 に依頼者から「太陽光専門ページも作ったから給湯器のページみたいに繋げて」）。
-   *   リポジトリは c:\projects\yokohama-sogo-jusetsu-solar-nerima（別の Vercel）。東京都練馬区の戸建て住宅に向けたサイトで、
-   *   このサイトの太陽光・蓄電池のページ（戸塚区・横浜市）とは地域が違う。行き先が練馬区のサイトだと分かるよう、
-   *   リンクの文字には「練馬区」を入れる（専門サイトの docs/CORPORATE_LINK.md の提案どおり）。
+   * solar … 太陽光発電・蓄電池の専門サイト「横浜太陽光相談センター」（2026-10-26 に依頼者から「太陽光専門ページも作ったから給湯器のページみたいに繋げて」）。
+   *   リポジトリは c:\projects\yokohama-sogo-jusetsu-solar-nerima（別の Vercel）。2026-12-21 までは東京都練馬区の戸建て住宅に向けた
+   *   「練馬区太陽光相談センター」だったが、依頼者の「エリアを練馬じゃなくて横浜にして」で、地域を横浜市に替えた（id も solarNerima から solar に）。
+   *   給湯器・エアコンと同じく、地域も同じ横浜市になったので、分け方も同じにした（data/specialty.ts）。
    * aircon … エアコン・空調工事の専門サイト（2026-11-04 に依頼者から「給湯器とか太陽光のサイトみたいに公式総合ページにもエアコンのサイトの情報繋げて」）。
    *   リポジトリは c:\projects\yokohama-sogo-jusetsu-aircon（別の Vercel）。横浜市（戸塚区を中心）の家庭用・業務用エアコンの
    *   取り付け・交換・修理と、TESエアコン・ガスエアコンからの交換、高所・隠ぺい配管の工事を受け持つ（給湯器と同じく、地域も同じ横浜市）。
@@ -223,11 +223,11 @@ export const siteConfig = {
       about: "家庭用・業務用エアコンの取り付け・交換・修理と、TESエアコン・ガスエアコンからの交換",
       url: "https://www.yokoju-aircon.com",
     },
-    solarNerima: {
-      name: "横浜総合住設 練馬区の太陽光発電・蓄電池",
-      label: "練馬区の太陽光発電・蓄電池",
-      navLabel: "練馬区の太陽光",
-      about: "東京都練馬区の戸建て住宅の太陽光発電・蓄電池と、練馬区・東京都の補助金",
+    solar: {
+      name: "横浜太陽光相談センター（太陽光発電・蓄電池の専門サイト）",
+      label: "太陽光・蓄電池専門サイト",
+      navLabel: "太陽光専門サイト",
+      about: "横浜市の戸建て住宅の太陽光発電・蓄電池と、横浜市・神奈川県・国の支援制度",
       url: "https://www.yokoju-solar.com",
     },
   },
@@ -261,9 +261,9 @@ export function boilerSiteUrl(path = "/"): string {
   return specialtySiteUrl("boiler", path);
 }
 
-/** 練馬区の太陽光発電・蓄電池のサイトのページの URL（例：solarSiteUrl("/subsidy")） */
+/** 太陽光発電・蓄電池の専門サイトのページの URL（例：solarSiteUrl("/subsidy")） */
 export function solarSiteUrl(path = "/"): string {
-  return specialtySiteUrl("solarNerima", path);
+  return specialtySiteUrl("solar", path);
 }
 
 /** エアコン・空調工事の専門サイトのページの URL（例：airconSiteUrl("/business-aircon")） */

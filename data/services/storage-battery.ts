@@ -6,7 +6,8 @@ import type { Service } from "./types";
  * 取りにいく検索語と検索意図は data/seo-keyword-map.ts に書く（1つの検索意図は、1つの URL だけが担当する）。
  * 書かないこと：太陽光パネルと屋根の話（/service/solar）
  * 容量ごとの「何時間使える」などの数字は書かない（機種と使い方で変わるため）
- * 東京都練馬区の住宅は、同じ会社の練馬区の太陽光発電・蓄電池のサイトが受け持つ（戸塚区の話のあとに案内する。data/specialty.ts）
+ * 「戸塚区 蓄電池」「横浜市 蓄電池」などの地域＋蓄電池の検索語は、同じ会社の太陽光発電・蓄電池の専門サイト
+ * 「横浜太陽光相談センター」に任せる（2026-12-21。data/specialty.ts）。このページは会社名つきの検索語で、ほかの設備とまとめて頼む相談を受け持つ
  */
 export const storageBattery: Service = {
   slug: "storage-battery",
@@ -19,11 +20,12 @@ export const storageBattery: Service = {
   summary:
     "家庭用蓄電池の設置に対応します。太陽光発電との同時設置はもちろん、すでに太陽光がある家への後付けも、いまの機器との相性を確認してご提案します。",
   seo: {
-    title: "戸塚区の家庭用蓄電池の設置工事",
+    // 地域＋蓄電池の検索語は、太陽光発電・蓄電池の専門サイトに任せる（data/specialty.ts。2026-12-21）。このページは会社名つきで
+    title: "家庭用蓄電池の設置工事",
     description:
-      "横浜市戸塚区の家庭用蓄電池は横浜総合住設へ。容量の決め方、全負荷型と特定負荷型の違い、太陽光への後付け、設置場所の条件、補助金のご相談まで対応します。見積もり・現地調査は無料です。",
+      "横浜総合住設の家庭用蓄電池の設置工事。太陽光への後付け、設置場所の条件、給湯器やエアコンを含めた家の設備全体のご相談まで対応します。容量の選び方と横浜市の制度は、専門サイトでくわしくご案内しています。",
   },
-  h1: "横浜市戸塚区の家庭用蓄電池の設置工事",
+  h1: "家庭用蓄電池の設置工事",
   lead: "昼に太陽光でつくった電気を夜に使いたいのか、停電に備えたいのか。蓄電池は、目的によって選ぶ機種と容量が変わります。太陽光発電との同時設置にも、すでに太陽光がある家への後付けにも対応します。",
   updatedAt: "2026-12-14",
   worries: [
@@ -159,15 +161,15 @@ export const storageBattery: Service = {
     { type: "signs", heading: "蓄電池の検討でよくある疑問" },
     { type: "cost" },
     { type: "local" },
-    { type: "specialty" },
   ],
   related: ["solar", "eco-one", "water-heater", "ene-farm"],
   blogClusters: ["storage-battery", "solar", "subsidy"],
   subsidyIds: ["yokohama-gep", "kanagawa-solar"],
+  // 専門サイトの案内は、ページの上の方（layout に specialty を置かない。給湯器・エアコンと同じ。読み手も専門サイトも横浜市）
   specialtySite: {
-    site: "solarNerima",
-    title: "東京都練馬区のお住まいは、専門サイトでくわしく",
-    note: "練馬区の住宅に当てはめた蓄電池の容量・全負荷と特定負荷の選び方と、練馬区と東京都の補助金は、当社の練馬区の太陽光発電・蓄電池のサイトにまとめています。",
-    links: [SOLAR_PAGES.battery, SOLAR_PAGES.subsidy],
+    site: "solar",
+    title: "蓄電池は、専門サイトでくわしく",
+    note: "蓄電池の容量・全負荷型と特定負荷型の選び方、太陽光との組み合わせ方、横浜市・神奈川県・国の制度の受付状況は、当社の太陽光発電・蓄電池の専門サイト「横浜太陽光相談センター」にまとめています。",
+    links: [SOLAR_PAGES.battery, SOLAR_PAGES.solarBattery, SOLAR_PAGES.subsidy],
   },
 };

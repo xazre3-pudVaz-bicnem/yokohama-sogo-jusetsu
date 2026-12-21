@@ -1,10 +1,10 @@
 # SEO 監査の結果
 
-このファイルは `npm run seo:audit` が書き出します（手で直さない）。作成日：2026-12-18
+このファイルは `npm run seo:audit` が書き出します（手で直さない）。作成日：2026-12-21
 
 - 調べたページ：126（検索結果に出すページ：116）
-- ビルドの種類：本番 URL あり（https://www.yokohama-sogo-jusetsu.com）。canonical と index / noindex まで確認
-- 検索語の割り当て：122 ページ／これから書く題材 53 件／候補 200 件（ほかに、給湯器専門サイトに任せた題材 18 件・候補 94 件、練馬区の太陽光発電・蓄電池のサイトに任せた題材 4 件・候補 51 件、エアコン専門サイトに任せた題材 8 件・候補 27 件）
+- ビルドの種類：本番 URL なし（全ページ noindex のビルド）。canonical と index / noindex は、ページの一覧（lib/routes.ts）の設定で代用
+- 検索語の割り当て：122 ページ／これから書く題材 53 件／候補 196 件（ほかに、給湯器専門サイトに任せた題材 18 件・候補 94 件、練馬区の太陽光発電・蓄電池のサイトに任せた題材 4 件・候補 55 件、エアコン専門サイトに任せた題材 8 件・候補 27 件）
 - **誤り：0 件**／注意：5 件
 
 ## 誤り（直すまで公開しない）
@@ -50,8 +50,8 @@
 | /service/other | サービス | 浴室暖房乾燥機 交換 横浜 | 戸塚区 浴室暖房乾燥機、カップボード 設置 横浜、水栓 交換 戸塚区 | 浴室暖房乾燥機・カップボード・水栓・配線など、専用のページが無い設備の工事を頼めるかを知りたい | /service | water-heater、air-conditioner、reform、window | 4 | 5 |
 | /service/reform | サービス | 戸塚区 リフォーム | 横浜市戸塚区 リフォーム会社、戸塚区 キッチンリフォーム、戸塚区 浴室リフォーム、戸塚区 水まわりリフォーム、戸塚区 内装リフォーム | 戸塚区で、水まわりや内装のリフォームをまとめて頼める会社を探している | /service | window、tatami、toilet、kitchen-equipment、demolition、other | 7 | 5 |
 | /service/roof-painting | サービス | 戸塚区 屋根塗装 | 横浜市 屋根塗装、戸塚区 屋根 塗り替え、屋根塗装 費用、屋根塗装 時期、スレート屋根 塗装 | 戸塚区・横浜市で、屋根の塗り替えを頼める会社と、塗装が要るかどうかの判断材料を知りたい | /service | exterior-painting、solar、storage-battery、reform | 1 | 5 |
-| /service/solar | サービス | 戸塚区 太陽光発電 | 戸塚区 太陽光、横浜市 太陽光発電 設置、戸塚区 太陽光パネル 設置 | 戸塚区・横浜市で、太陽光発電の設置を頼める会社と、屋根の条件・制度を知りたい | /service | storage-battery、exterior-painting、eco-one、water-heater | — | 5 |
-| /service/storage-battery | サービス | 戸塚区 蓄電池 | 横浜市 蓄電池 設置、戸塚区 家庭用蓄電池、蓄電池 設置 工事 | 戸塚区・横浜市で、家庭用蓄電池の設置を頼める会社と、選び方・制度を知りたい | /service | solar、eco-one、water-heater、ene-farm | — | 5 |
+| /service/solar | サービス | 横浜総合住設 太陽光 | ヨコジュウ 太陽光、太陽光発電 屋根塗装 同時 工事 | 横浜総合住設に、太陽光発電の設置を、屋根塗装や蓄電池などほかの工事とあわせて頼めるかを知りたい | /service | storage-battery、exterior-painting、eco-one、water-heater | — | 5 |
+| /service/storage-battery | サービス | 横浜総合住設 蓄電池 | ヨコジュウ 蓄電池、蓄電池 給湯器 エアコン まとめて 相談 | 横浜総合住設に、家庭用蓄電池の設置を、給湯器やエアコンなど家の設備全体とあわせて頼めるかを知りたい | /service | solar、eco-one、water-heater、ene-farm | — | 5 |
 | /service/tatami | サービス | 戸塚区 畳 張り替え | 横浜市 畳 張り替え、戸塚区 襖 張り替え、戸塚区 畳 表替え、琉球畳 張り替え 横浜 | 戸塚区・横浜市で、畳や襖の張り替え（琉球畳への張り替えを含む）を頼める会社と、張り替えの方法の違いを知りたい | /service | reform、window、air-conditioner、other | 1 | 4 |
 | /service/toilet | サービス | 戸塚区 トイレ交換 | 戸塚区 トイレリフォーム、横浜市 トイレ交換、トイレ 交換 費用、トイレ 水漏れ 交換 | 戸塚区・横浜市で、便器の交換やトイレのリフォームを頼める会社を探している | /service | reform、kitchen-equipment、other、water-heater | 1 | 5 |
 | /service/water-heater | サービス | 横浜総合住設 給湯器 | ヨコジュウ 給湯器、給湯器 交換 浴室リフォーム 同時 | 横浜総合住設に、ガス給湯器（エコジョーズを含む）の交換を、ほかの住まいの工事とあわせて頼めるかを知りたい | /service | ecocute、ene-farm、eco-one、kitchen-equipment | 1 | 5 |
@@ -190,13 +190,21 @@
 | /service/reform | 戸塚区 トイレリフォーム | /service/toilet |
 | /service/reform | リフォーム 解体工事 | /service/demolition |
 | /service/roof-painting | 戸塚区 外壁塗装 | /service/exterior-painting |
-| /service/solar | 練馬区 太陽光発電 | https://www.yokoju-solar.com |
-| /service/solar | 練馬区 太陽光 補助金 | https://www.yokoju-solar.com/subsidy |
+| /service/solar | 戸塚区 太陽光発電 | https://www.yokoju-solar.com |
+| /service/solar | 横浜 太陽光発電 | https://www.yokoju-solar.com |
+| /service/solar | 横浜市 太陽光発電 設置 | https://www.yokoju-solar.com |
+| /service/solar | 横浜市 太陽光 補助金 | https://www.yokoju-solar.com/subsidy |
+| /service/solar | 横浜 住宅用太陽光発電 | https://www.yokoju-solar.com/solar |
 | /service/solar | 太陽光 屋根 方角 影 | https://www.yokoju-solar.com/solar |
 | /service/solar | 太陽光 自家消費 売電 | https://www.yokoju-solar.com/solar |
-| /service/storage-battery | 練馬区 蓄電池 | https://www.yokoju-solar.com/battery |
+| /service/solar | 太陽光パネル 屋根塗装 順番 | /blog/roof-painting-before-solar-panels |
+| /service/storage-battery | 戸塚区 蓄電池 | https://www.yokoju-solar.com/battery |
+| /service/storage-battery | 横浜 蓄電池 | https://www.yokoju-solar.com/battery |
+| /service/storage-battery | 横浜市 蓄電池 設置 | https://www.yokoju-solar.com/battery |
+| /service/storage-battery | 横浜市 蓄電池 補助金 | https://www.yokoju-solar.com/subsidy |
 | /service/storage-battery | 家庭用蓄電池 全負荷 特定負荷 | https://www.yokoju-solar.com/battery |
 | /service/storage-battery | 既設 太陽光 蓄電池 追加 | https://www.yokoju-solar.com/solar-battery |
+| /service/storage-battery | 横浜 太陽光 蓄電池 | https://www.yokoju-solar.com/solar-battery |
 | /service/toilet | トイレ 排水芯 | /blog/toilet-drain-position-check |
 | /service/water-heater | 戸塚区 給湯器交換 | https://www.yokoju-boiler.com/area/totsuka |
 | /service/water-heater | 横浜市 給湯器交換 | https://www.yokoju-boiler.com/area/yokohama |
@@ -214,8 +222,8 @@
 
 | URL | index | title（全角換算の字数） | description の字数 | h1 | h2 | 構造化データ | 本文のリンク | 被リンク | 画像（alt なし） | 本文の字数 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| / | ○ | 横浜市のリフォーム・住宅設備工事なら横浜総合住設｜戸塚区（28） | 106.5 | 横浜市 戸塚区 のリフォーム・住宅設備工事 株式会社 横浜総合住設 | 11 | （共通のみ） | 40 | 125 | 59（0） | 6101 |
-| /area | ○ | 対応エリア｜横浜市戸塚区を中心に神奈川・東京｜横浜総合住設（29） | 87 | 戸塚区を中心に、 横浜市全域・神奈川・東京へ。 | 5 | BreadcrumbList | 4 | 19 | 5（0） | 1176 |
+| / | ○ | 横浜市のリフォーム・住宅設備工事なら横浜総合住設｜戸塚区（28） | 106.5 | 横浜市 戸塚区 のリフォーム・住宅設備工事 株式会社 横浜総合住設 | 11 | （共通のみ） | 40 | 125 | 59（0） | 6103 |
+| /area | ○ | 対応エリア｜横浜市戸塚区を中心に神奈川・東京｜横浜総合住設（29） | 87 | 戸塚区を中心に、 横浜市全域・神奈川・東京へ。 | 5 | BreadcrumbList | 4 | 19 | 5（0） | 1183 |
 | /area/totsuka | ○ | 横浜市戸塚区の住宅設備・リフォーム｜横浜総合住設（24） | 103 | 横浜市戸塚区の 住宅設備・ リフォーム | 10 | BreadcrumbList、FAQPage | 20 | 25 | 6（0） | 3984 |
 | /area/yokohama | ○ | 横浜市の住宅設備工事｜対応エリアと市の支援制度｜横浜総合住設（30） | 111 | 横浜市の 住宅設備工事 | 10 | BreadcrumbList、FAQPage | 19 | 13 | 9（0） | 4508 |
 | /blog | ○ | 住宅設備コラム｜交換時期・選び方・費用の考え方｜横浜総合住設（30） | 95 | 住宅設備コラム | 13 | BreadcrumbList、ItemList | 33 | 73 | 16（0） | 2044 |
@@ -292,7 +300,7 @@
 | /blog/yokohama-energy-point-program-2026 | ○ | 横浜グリーンエネルギーパートナーシップのポイント還元額と条件（30） | 112 | 横浜グリーンエネルギーパートナーシップの ポイント還元額と 条件 | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 8 | 7（0） | 3672 |
 | /blog/yokohama-insulation-renovation-support | ○ | 横浜市の断熱改修の補助、対象になる工事とならない工事（26） | 108 | 横浜市の 断熱改修の 補助、 対象に なる 工事とならない 工事 | 12 | BlogPosting、BreadcrumbList、FAQPage | 15 | 7 | 8（0） | 3961 |
 | /business | ○ | 法人・工務店・ハウスメーカーの方へ｜設備工事の協力先（26） | 111 | 法人・ 工務店・ ハウスメーカーの 方へ | 6 | BreadcrumbList、FAQPage | 4 | 5 | 8（0） | 1961 |
-| /company | ○ | 会社案内｜株式会社 横浜総合住設（15.5） | 98.5 | 会社案内 | 7 | BreadcrumbList | 23 | 53 | 9（0） | 2753 |
+| /company | ○ | 会社案内｜株式会社 横浜総合住設（15.5） | 98.5 | 会社案内 | 7 | BreadcrumbList | 23 | 53 | 9（0） | 2763 |
 | /contact | ○ | お問い合わせ・無料見積もり｜横浜総合住設（20） | 112 | お問い合わせ・ 無料見積もり | 1 | BreadcrumbList | 3 | 125 | 4（0） | 1083 |
 | /faq | ○ | よくある質問｜見積もり・対応エリア・補助金｜横浜総合住設（28） | 92 | よく ある 質問 | 7 | BreadcrumbList、FAQPage | 20 | 19 | 4（0） | 2211 |
 | /flow | ○ | 工事の流れ｜お問い合わせから完了まで｜横浜総合住設（25） | 96 | 工事の 流れ | 10 | BreadcrumbList | 4 | 15 | 20（0） | 1427 |
@@ -309,8 +317,8 @@
 | /service/other | ○ | 浴室暖房乾燥機の交換・カップボード・水栓の工事｜横浜市戸塚区（30） | 117 | 横浜市戸塚区の 浴室暖房乾燥機の 交換・ カップボード・ 水栓の 工事 | 11 | BreadcrumbList、FAQPage、Service | 22 | 19 | 19（0） | 3341 |
 | /service/reform | ○ | 戸塚区の住宅リフォーム｜キッチン・浴室・洗面・内装（25） | 92 | 横浜市戸塚区の 住宅リフォーム | 13 | BreadcrumbList、FAQPage、Service | 23 | 42 | 19（0） | 5583 |
 | /service/roof-painting | ○ | 戸塚区の屋根塗装・屋根の塗り替え｜横浜総合住設（23） | 103 | 横浜市戸塚区の 屋根塗装 | 14 | BreadcrumbList、FAQPage、Service | 18 | 23 | 17（0） | 5185 |
-| /service/solar | ○ | 戸塚区の太陽光発電の設置工事｜横浜総合住設（21） | 92 | 横浜市戸塚区の 太陽光発電の 設置工事 | 13 | BreadcrumbList、FAQPage、Service | 17 | 16 | 14（0） | 5380 |
-| /service/storage-battery | ○ | 戸塚区の家庭用蓄電池の設置工事｜横浜総合住設（22） | 90 | 横浜市戸塚区の 家庭用蓄電池の 設置工事 | 11 | BreadcrumbList、FAQPage、Service | 16 | 12 | 13（0） | 5000 |
+| /service/solar | ○ | 太陽光発電の設置工事｜横浜総合住設（17） | 95 | 太陽光発電の 設置工事 | 13 | BreadcrumbList、FAQPage、Service | 17 | 16 | 14（0） | 5405 |
+| /service/storage-battery | ○ | 家庭用蓄電池の設置工事｜横浜総合住設（18） | 100 | 家庭用蓄電池の 設置工事 | 11 | BreadcrumbList、FAQPage、Service | 16 | 12 | 13（0） | 5017 |
 | /service/tatami | ○ | 畳・襖の張り替え｜横浜市戸塚区・琉球畳への張り替えも（26） | 98 | 横浜市戸塚区の 畳・ 襖の 張り替え | 10 | BreadcrumbList、FAQPage、Service | 17 | 7 | 13（0） | 2639 |
 | /service/toilet | ○ | 戸塚区のトイレ交換・トイレリフォーム｜横浜総合住設（25） | 84 | 横浜市戸塚区の トイレ交換・ トイレリフォーム | 12 | BreadcrumbList、FAQPage、Service | 18 | 15 | 14（0） | 3906 |
 | /service/water-heater | ○ | 給湯器交換（ガス給湯器・エコジョーズ）｜横浜総合住設（26） | 108 | 給湯器交換 （ガス給湯器・ エコジョーズ） | 11 | BreadcrumbList、FAQPage、Service | 20 | 24 | 14（0） | 5391 |
@@ -346,7 +354,7 @@
 ## コラムのクラスター（カテゴリごとの本数）
 
 「題材」は、すぐに書ける形で決めてあるもの（`lib/blog-generator/topics.ts`）。「候補」は、検索意図だけを洗い出してあるもの（`lib/blog-generator/backlog.ts`）。
-給湯器の題材と候補は給湯器専門サイト（https://www.yokoju-boiler.com）、太陽光発電・蓄電池の一般的な題材と候補は練馬区の太陽光発電・蓄電池のサイト（https://www.yokoju-solar.com）、エアコンの題材と候補はエアコン専門サイト（https://www.yokoju-aircon.com）の自動投稿が書くので、ここでは数えていません（`data/specialty.ts`）。
+給湯器の題材と候補は給湯器専門サイト（https://www.yokoju-boiler.com）、太陽光発電・蓄電池の題材と候補は太陽光発電・蓄電池の専門サイト（https://www.yokoju-solar.com。2026-12-21 から横浜市）、エアコンの題材と候補はエアコン専門サイト（https://www.yokoju-aircon.com）の自動投稿が書くので、ここでは数えていません（`data/specialty.ts`）。
 
 | カテゴリ | 親ページ | 公開済み | 題材（未公開） | 候補 | 合計 |
 | --- | --- | --- | --- | --- | --- |
@@ -360,15 +368,15 @@
 | レンジフード | /service/kitchen-equipment | 2 | 0 | 11 | 13 |
 | 外壁塗装 | /service/exterior-painting | 7 | 4 | 22 | 33 |
 | 屋根塗装 | /service/roof-painting | 7 | 4 | 20 | 31 |
-| 太陽光 | /service/solar | 0 | 0 | 2 | 2 |
-| 蓄電池 | /service/storage-battery | 0 | 0 | 1 | 1 |
+| 太陽光 | /service/solar | 0 | 0 | 0 | 0 |
+| 蓄電池 | /service/storage-battery | 0 | 0 | 0 | 0 |
 | リフォーム | /service/reform | 4 | 1 | 24 | 29 |
 | 解体 | /service/demolition | 2 | 0 | 13 | 15 |
 | 造園 | /service/garden | 3 | 3 | 24 | 30 |
 | その他の設備 | /service | 3 | 1 | 21 | 25 |
 | 補助金 | /area/yokohama | 4 | 0 | 8 | 12 |
 | 横浜市 | /area/yokohama | 3 | 0 | 8 | 11 |
-| 戸塚区 | /area/totsuka | 1 | 0 | 7 | 8 |
+| 戸塚区 | /area/totsuka | 1 | 0 | 6 | 7 |
 
 ## これから書くコラムの順番
 

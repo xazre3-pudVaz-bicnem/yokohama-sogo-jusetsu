@@ -264,8 +264,8 @@ const plan = planNewArticles(90);
 // このサイトの計画には入れない
 const boilerTopics = topics.filter((t) => specialtySiteForTopic(t.cluster, t.keyword) === "boiler").length;
 const boilerCandidates = backlog.filter((c) => specialtySiteForTopic(c.cluster, c.keyword) === "boiler").length;
-const solarTopics = topics.filter((t) => specialtySiteForTopic(t.cluster, t.keyword) === "solarNerima").length;
-const solarCandidates = backlog.filter((c) => specialtySiteForTopic(c.cluster, c.keyword) === "solarNerima").length;
+const solarTopics = topics.filter((t) => specialtySiteForTopic(t.cluster, t.keyword) === "solar").length;
+const solarCandidates = backlog.filter((c) => specialtySiteForTopic(c.cluster, c.keyword) === "solar").length;
 const airconTopics = topics.filter((t) => specialtySiteForTopic(t.cluster, t.keyword) === "aircon").length;
 const airconCandidates = backlog.filter((c) => specialtySiteForTopic(c.cluster, c.keyword) === "aircon").length;
 const planTable = [
@@ -358,7 +358,7 @@ const lines: string[] = [
   "## コラムのクラスター（カテゴリごとの本数）",
   "",
   "「題材」は、すぐに書ける形で決めてあるもの（`lib/blog-generator/topics.ts`）。「候補」は、検索意図だけを洗い出してあるもの（`lib/blog-generator/backlog.ts`）。",
-  "給湯器の題材と候補は給湯器専門サイト（https://www.yokoju-boiler.com）、太陽光発電・蓄電池の一般的な題材と候補は練馬区の太陽光発電・蓄電池のサイト（https://www.yokoju-solar.com）、エアコンの題材と候補はエアコン専門サイト（https://www.yokoju-aircon.com）の自動投稿が書くので、ここでは数えていません（`data/specialty.ts`）。",
+  "給湯器の題材と候補は給湯器専門サイト（https://www.yokoju-boiler.com）、太陽光発電・蓄電池の題材と候補は太陽光発電・蓄電池の専門サイト（https://www.yokoju-solar.com。2026-12-21 から横浜市）、エアコンの題材と候補はエアコン専門サイト（https://www.yokoju-aircon.com）の自動投稿が書くので、ここでは数えていません（`data/specialty.ts`）。",
   "",
   "| カテゴリ | 親ページ | 公開済み | 題材（未公開） | 候補 | 合計 |",
   "| --- | --- | --- | --- | --- | --- |",
