@@ -1,9 +1,9 @@
 # SEO 監査の結果
 
-このファイルは `npm run seo:audit` が書き出します（手で直さない）。作成日：2026-12-21
+このファイルは `npm run seo:audit` が書き出します（手で直さない）。作成日：2026-12-22
 
 - 調べたページ：126（検索結果に出すページ：116）
-- ビルドの種類：本番 URL なし（全ページ noindex のビルド）。canonical と index / noindex は、ページの一覧（lib/routes.ts）の設定で代用
+- ビルドの種類：本番 URL あり（https://www.yokohama-sogo-jusetsu.com）。canonical と index / noindex まで確認
 - 検索語の割り当て：122 ページ／これから書く題材 53 件／候補 196 件（ほかに、給湯器専門サイトに任せた題材 18 件・候補 94 件、練馬区の太陽光発電・蓄電池のサイトに任せた題材 4 件・候補 55 件、エアコン専門サイトに任せた題材 8 件・候補 27 件）
 - **誤り：0 件**／注意：5 件
 
@@ -197,13 +197,16 @@
 | /service/solar | 横浜 住宅用太陽光発電 | https://www.yokoju-solar.com/solar |
 | /service/solar | 太陽光 屋根 方角 影 | https://www.yokoju-solar.com/solar |
 | /service/solar | 太陽光 自家消費 売電 | https://www.yokoju-solar.com/solar |
+| /service/solar | 横浜 パワコン 交換 | https://www.yokoju-solar.com/power-conditioner |
+| /service/solar | 横浜 太陽光 点検 | https://www.yokoju-solar.com/power-conditioner |
 | /service/solar | 太陽光パネル 屋根塗装 順番 | /blog/roof-painting-before-solar-panels |
 | /service/storage-battery | 戸塚区 蓄電池 | https://www.yokoju-solar.com/battery |
 | /service/storage-battery | 横浜 蓄電池 | https://www.yokoju-solar.com/battery |
 | /service/storage-battery | 横浜市 蓄電池 設置 | https://www.yokoju-solar.com/battery |
 | /service/storage-battery | 横浜市 蓄電池 補助金 | https://www.yokoju-solar.com/subsidy |
 | /service/storage-battery | 家庭用蓄電池 全負荷 特定負荷 | https://www.yokoju-solar.com/battery |
-| /service/storage-battery | 既設 太陽光 蓄電池 追加 | https://www.yokoju-solar.com/solar-battery |
+| /service/storage-battery | 既設 太陽光 蓄電池 追加 | https://www.yokoju-solar.com/battery-retrofit |
+| /service/storage-battery | 蓄電池 後付け 横浜 | https://www.yokoju-solar.com/battery-retrofit |
 | /service/storage-battery | 横浜 太陽光 蓄電池 | https://www.yokoju-solar.com/solar-battery |
 | /service/toilet | トイレ 排水芯 | /blog/toilet-drain-position-check |
 | /service/water-heater | 戸塚区 給湯器交換 | https://www.yokoju-boiler.com/area/totsuka |
@@ -317,8 +320,8 @@
 | /service/other | ○ | 浴室暖房乾燥機の交換・カップボード・水栓の工事｜横浜市戸塚区（30） | 117 | 横浜市戸塚区の 浴室暖房乾燥機の 交換・ カップボード・ 水栓の 工事 | 11 | BreadcrumbList、FAQPage、Service | 22 | 19 | 19（0） | 3341 |
 | /service/reform | ○ | 戸塚区の住宅リフォーム｜キッチン・浴室・洗面・内装（25） | 92 | 横浜市戸塚区の 住宅リフォーム | 13 | BreadcrumbList、FAQPage、Service | 23 | 42 | 19（0） | 5583 |
 | /service/roof-painting | ○ | 戸塚区の屋根塗装・屋根の塗り替え｜横浜総合住設（23） | 103 | 横浜市戸塚区の 屋根塗装 | 14 | BreadcrumbList、FAQPage、Service | 18 | 23 | 17（0） | 5185 |
-| /service/solar | ○ | 太陽光発電の設置工事｜横浜総合住設（17） | 95 | 太陽光発電の 設置工事 | 13 | BreadcrumbList、FAQPage、Service | 17 | 16 | 14（0） | 5405 |
-| /service/storage-battery | ○ | 家庭用蓄電池の設置工事｜横浜総合住設（18） | 100 | 家庭用蓄電池の 設置工事 | 11 | BreadcrumbList、FAQPage、Service | 16 | 12 | 13（0） | 5017 |
+| /service/solar | ○ | 太陽光発電の設置工事｜横浜総合住設（17） | 95 | 太陽光発電の 設置工事 | 13 | BreadcrumbList、FAQPage、Service | 17 | 16 | 14（0） | 5479 |
+| /service/storage-battery | ○ | 家庭用蓄電池の設置工事｜横浜総合住設（18） | 100 | 家庭用蓄電池の 設置工事 | 11 | BreadcrumbList、FAQPage、Service | 16 | 12 | 13（0） | 5042 |
 | /service/tatami | ○ | 畳・襖の張り替え｜横浜市戸塚区・琉球畳への張り替えも（26） | 98 | 横浜市戸塚区の 畳・ 襖の 張り替え | 10 | BreadcrumbList、FAQPage、Service | 17 | 7 | 13（0） | 2639 |
 | /service/toilet | ○ | 戸塚区のトイレ交換・トイレリフォーム｜横浜総合住設（25） | 84 | 横浜市戸塚区の トイレ交換・ トイレリフォーム | 12 | BreadcrumbList、FAQPage、Service | 18 | 15 | 14（0） | 3906 |
 | /service/water-heater | ○ | 給湯器交換（ガス給湯器・エコジョーズ）｜横浜総合住設（26） | 108 | 給湯器交換 （ガス給湯器・ エコジョーズ） | 11 | BreadcrumbList、FAQPage、Service | 20 | 24 | 14（0） | 5391 |

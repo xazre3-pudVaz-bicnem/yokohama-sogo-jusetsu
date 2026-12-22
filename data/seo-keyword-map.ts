@@ -299,6 +299,9 @@ export const seoPages: SeoPageEntry[] = [
       { keyword: "横浜 住宅用太陽光発電", to: SOLAR_PAGES.solar.url },
       { keyword: "太陽光 屋根 方角 影", to: SOLAR_PAGES.solar.url },
       { keyword: "太陽光 自家消費 売電", to: SOLAR_PAGES.solar.url },
+      // すでに太陽光がある家のパワコン交換・点検（2026-12-22。専門サイトの /power-conditioner）
+      { keyword: "横浜 パワコン 交換", to: SOLAR_PAGES.powerConditioner.url },
+      { keyword: "横浜 太陽光 点検", to: SOLAR_PAGES.powerConditioner.url },
       { keyword: "太陽光パネル 屋根塗装 順番", to: "/blog/roof-painting-before-solar-panels" },
     ],
   },
@@ -316,7 +319,9 @@ export const seoPages: SeoPageEntry[] = [
       { keyword: "横浜市 蓄電池 設置", to: SOLAR_PAGES.battery.url },
       { keyword: "横浜市 蓄電池 補助金", to: SOLAR_PAGES.subsidy.url },
       { keyword: "家庭用蓄電池 全負荷 特定負荷", to: SOLAR_PAGES.battery.url },
-      { keyword: "既設 太陽光 蓄電池 追加", to: SOLAR_PAGES.solarBattery.url },
+      // すでにある太陽光への蓄電池の後付けは、2026-12-22 から専門サイトの /battery-retrofit
+      { keyword: "既設 太陽光 蓄電池 追加", to: SOLAR_PAGES.batteryRetrofit.url },
+      { keyword: "蓄電池 後付け 横浜", to: SOLAR_PAGES.batteryRetrofit.url },
       { keyword: "横浜 太陽光 蓄電池", to: SOLAR_PAGES.solarBattery.url },
     ],
   },

@@ -201,7 +201,7 @@ export const solar: Service = {
   specialtySite: {
     site: "solar",
     title: "太陽光発電は、専門サイトでくわしく",
-    note: "横浜市の住宅で太陽光発電を考えるときの屋根と影の見方、横浜市・神奈川県・国の制度の受付状況と申請の順番、費用の内訳は、当社の太陽光発電・蓄電池の専門サイト「横浜太陽光相談センター」にまとめています。",
-    links: [SOLAR_PAGES.solar, SOLAR_PAGES.subsidy, SOLAR_PAGES.price],
+    note: "横浜市の住宅で太陽光発電を考えるときの屋根と影の見方、横浜市・神奈川県・国の制度の受付状況と申請の順番、費用の内訳、設置から年数がたった太陽光のパワコン交換と点検は、当社の太陽光発電・蓄電池の専門サイト「横浜太陽光相談センター」にまとめています。パワコン交換と点検は、ほかの会社が設置した太陽光でも受けています。",
+    links: [SOLAR_PAGES.solar, SOLAR_PAGES.subsidy, SOLAR_PAGES.price, SOLAR_PAGES.powerConditioner],
   },
 };

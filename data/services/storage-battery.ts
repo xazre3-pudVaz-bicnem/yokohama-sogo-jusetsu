@@ -169,7 +169,7 @@ export const storageBattery: Service = {
   specialtySite: {
     site: "solar",
     title: "蓄電池は、専門サイトでくわしく",
-    note: "蓄電池の容量・全負荷型と特定負荷型の選び方、太陽光との組み合わせ方、横浜市・神奈川県・国の制度の受付状況は、当社の太陽光発電・蓄電池の専門サイト「横浜太陽光相談センター」にまとめています。",
-    links: [SOLAR_PAGES.battery, SOLAR_PAGES.solarBattery, SOLAR_PAGES.subsidy],
+    note: "蓄電池の容量・全負荷型と特定負荷型の選び方、太陽光との組み合わせ方、すでにある太陽光への後付け、横浜市・神奈川県・国の制度の受付状況は、当社の太陽光発電・蓄電池の専門サイト「横浜太陽光相談センター」にまとめています。",
+    links: [SOLAR_PAGES.battery, SOLAR_PAGES.batteryRetrofit, SOLAR_PAGES.solarBattery, SOLAR_PAGES.subsidy],
   },
 };

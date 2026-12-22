@@ -129,8 +129,8 @@ export const SOLAR_SERVICES: readonly string[] = ["solar", "storage-battery"];
 /** 太陽光・蓄電池のコラムのカテゴリ */
 export const SOLAR_CLUSTERS: readonly BlogClusterId[] = ["solar", "storage-battery"];
 
-/** 太陽光・蓄電池の話かどうかを見分ける語 */
-const SOLAR_WORDS = /太陽光|ソーラー|蓄電池|V2H|卒FIT|売電/;
+/** 太陽光・蓄電池の話かどうかを見分ける語（パワコン（パワーコンディショナ）の交換と点検も、専門サイトの受け持ち。2026-12-22 から。専門サイトの /power-conditioner） */
+const SOLAR_WORDS = /太陽光|ソーラー|蓄電池|V2H|卒FIT|売電|パワコン|パワーコンディショナ/;
 
 /** 太陽光と、このサイトが受け持つほかの工事（屋根塗装・外壁・リフォームなど）をまとめて扱う話は、このサイトで書く */
 const SOLAR_COMBINED_WORDS = /屋根塗装|外壁|塗装|リフォーム|足場|葺き替え/;
@@ -150,6 +150,9 @@ export const SOLAR_PAGES = {
   solar: { label: "横浜市の住宅用太陽光発電", url: solarSiteUrl("/solar") },
   battery: { label: "横浜市の家庭用蓄電池", url: solarSiteUrl("/battery") },
   solarBattery: { label: "太陽光と蓄電池を組み合わせる", url: solarSiteUrl("/solar-battery") },
+  // 2026-12-22：すでに太陽光がある家の、パワコンの交換と点検・蓄電池の後付け（依頼者「足してもよい」。会社はパワコンの交換と点検を「できる」、ほかの会社が設置した太陽光も「受ける」と確認）
+  powerConditioner: { label: "横浜市のパワコン交換と太陽光の点検", url: solarSiteUrl("/power-conditioner") },
+  batteryRetrofit: { label: "横浜市の蓄電池の後付け", url: solarSiteUrl("/battery-retrofit") },
   subsidy: { label: "横浜市・神奈川県の太陽光・蓄電池の補助金", url: solarSiteUrl("/subsidy") },
   price: { label: "太陽光発電・蓄電池の費用", url: solarSiteUrl("/price") },
   flow: { label: "太陽光発電の設置までの流れ", url: solarSiteUrl("/flow") },
