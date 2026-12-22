@@ -61,7 +61,7 @@ export function phrases(text: string): string[] {
       const badStart = /^(?:[、。，．・）」』】〕？！ー〜～％／｜/─]|など)/.test(c);
       const badEnd = /[（「『【〔]$/.test(prev);
       const insideKeep = keep.some(([from, to]) => from < pos && pos < to);
-      if (insideWord || range || numbering || unit || perUnit || badStart || badEnd || insideKeep) {
+      if (insideWord || range || numbering || unit || perUnit || badStart || badEnd || insideKeep || insideCompoundVerb(prev, c)) {
         out[out.length - 1] = prev + c;
         pos += c.length;
         continue;
@@ -95,6 +95,13 @@ function wordRanges(text: string): [number, number][] {
   return [...dictionary.segment(text)]
     .filter((s) => s.isWordLike && s.segment.length > 1 && !s.segment.includes("・"))
     .map((s) => [s.index + (/^[はがをにでとのもへやな]/.test(s.segment) ? 1 : 0), s.index + s.segment.length]);
+}
+
+/**
+ * 動詞が2つつながった語（「打ち｜替え」「絞り｜込む」「洗い｜流す」）の途中か。「白い｜粉」「高い｜所」「少し｜待つ」のような、形容詞・副詞の後ろは含めない
+ */
+function insideCompoundVerb(prev: string, next: string): boolean {
+  return /(?:[一-龠][りきちみぎびけせめれげべ]|[使洗思吸買払扱追]い|[考数植据]え)$/.test(prev) && /^[一-龠][ぁ-ん]/.test(next);
 }
 
 /**
@@ -196,6 +203,28 @@ const KEEP = [
   "切り替わ",
   "当てはま",
   "しくみ",
+  // 2026-12-23：公開済みのコラムの本文をすべて区切って見つけた語と、離れると読みにくい言い方（毎日増えるコラムの題名のため）
+  "その場",
+  "この場",
+  "そのとき",
+  "このとき",
+  "そのあと",
+  "その都度",
+  "その上で",
+  "どのくらい",
+  "どの程度",
+  "一つずつ",
+  "気になる",
+  "気をつけ",
+  "なお、",
+  "にじみ",
+  "にじむ",
+  "にじん",
+  "へこみ",
+  "へこむ",
+  "へこん",
+  "手洗い器",
+  "電源プラグ",
 ];
 
 export function Phrase({ children }: { children: ReactNode }) {
