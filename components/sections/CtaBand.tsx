@@ -46,7 +46,9 @@ export function CtaBand({
           <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto_10rem] lg:gap-10">
             <div>
               <p className="mb-5 flex">
-                <span className="pill">お見積もり・現地調査は無料です</span>
+                <span className="pill">
+                  <Phrase>お見積もり・現地調査は無料です</Phrase>
+                </span>
               </p>
               <h2 id={`${id}-title`} className="h-section">
                 <Phrase>{title}</Phrase>
@@ -57,7 +59,7 @@ export function CtaBand({
             <div className="flex min-w-0 flex-col gap-3 lg:w-[20.5rem]">
               {form && (
                 <Link href={contactHref(topic)} className="btn btn-primary min-h-14 w-full text-base">
-                  お問い合わせフォーム
+                  <span><Phrase>お問い合わせフォーム</Phrase></span>
                   <Icon name="arrowRight" className="btn-arrow size-4" />
                 </Link>
               )}
@@ -70,25 +72,29 @@ export function CtaBand({
                   data-cv="line"
                 >
                   <LineIcon className="size-7" />
-                  LINE で相談する
+                  <span>
+                    <Phrase>LINE で相談する</Phrase>
+                  </span>
                 </a>
               )}
               {phone && (
-                <a href={telHref(phone)} className="flex min-h-14 items-center justify-center gap-3 rounded-full border-2 border-navy-900 bg-white px-5 py-1.5 text-navy-900 transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-cream" data-cv="tel">
+                <a href={telHref(phone)} className="flex min-h-14 items-center justify-center gap-3 rounded-full border-2 border-navy-900 bg-white px-5 py-1.5 text-navy-900 transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-cream max-[359px]:gap-2 max-[359px]:px-3" data-cv="tel">
                   <Icon name="phone" className="size-5 shrink-0 text-brand-600" />
                   <span className="text-left leading-none">
                     <span className="block text-xs font-bold text-ink-mute">
                       お電話でのご相談
-                      {hours && <span className="ml-1 inline-block font-normal">（受付 {hours}）</span>}
+                      {hours && <span className="ml-1 inline-block whitespace-nowrap font-normal max-[359px]:ml-0 max-[359px]:text-[0.6875rem]">（受付 {hours}）</span>}
                     </span>
                     <span className="num mt-1 block text-[1.3125rem] font-semibold tracking-wider">{phone}</span>
                   </span>
                 </a>
               )}
               {instagram && (
-                <a href={instagram} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-1.5 text-sm font-bold text-brand-700 underline underline-offset-4">
+                <a href={instagram} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-1.5 text-sm font-bold text-brand-700 underline underline-offset-4 [&_.ib]:underline">
                   <Icon name="instagram" className="size-4" />
-                  Instagram のメッセージでもご相談いただけます
+                  <span>
+                    <Phrase>Instagram のメッセージでもご相談いただけます</Phrase>
+                  </span>
                 </a>
               )}
             </div>

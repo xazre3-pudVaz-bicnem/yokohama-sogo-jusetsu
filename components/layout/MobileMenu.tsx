@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState, type MouseEvent } from "react";
+import { Chunks } from "@/components/ui/Chunks";
 import { LineIcon } from "@/components/ui/LineIcon";
-import { siteConfig } from "@/lib/site";
 
-type LinkItem = { href: string; label: string };
+/** parts … 文節に区切った文字（ヘッダーがサーバー側で区切って渡す。語の途中で折り返さないように） */
+type LinkItem = { href: string; parts: string[] };
+type SiteItem = { url: string; parts: string[]; about: string[] };
 
 /**
  * スマホ・タブレット用のメニュー（1024px 未満）。
@@ -16,6 +18,7 @@ export function MobileMenu({
   main,
   sub,
   services,
+  sites,
   phone,
   telHref,
   hours,
@@ -25,6 +28,8 @@ export function MobileMenu({
   main: LinkItem[];
   sub: LinkItem[];
   services: { name: string; links: LinkItem[] }[];
+  /** 同じ会社の専門サイト（data/specialty.ts） */
+  sites: SiteItem[];
   phone: string;
   telHref: string;
   hours: string;
@@ -86,12 +91,16 @@ export function MobileMenu({
               </a>
             )}
             <Link href="/contact" className={`btn btn-primary btn-sm ${phone ? "" : "col-span-2"}`}>
-              無料見積もり
+              <span>
+                <Chunks parts={["無料", "見積もり"]} />
+              </span>
             </Link>
             {line && (
               <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm col-span-2" data-cv="line">
                 <LineIcon className="size-5" />
-                LINE で相談する
+                <span>
+                  <Chunks parts={["LINE で", "相談する"]} />
+                </span>
               </a>
             )}
           </div>
@@ -107,7 +116,9 @@ export function MobileMenu({
                   {cat.links.map((l) => (
                     <li key={l.href} className="border-b border-silver-200">
                       <Link href={l.href} className="flex min-h-12 items-center py-2 text-[0.9375rem] font-bold leading-snug text-navy-900 text-balance">
-                        {l.label}
+                        <span>
+                          <Chunks parts={l.parts} />
+                        </span>
                       </Link>
                     </li>
                   ))}
@@ -116,7 +127,9 @@ export function MobileMenu({
             ))}
           </div>
           <Link href="/service" className="link-arrow mt-5 !text-sm">
-            サービス一覧
+            <span>
+              <Chunks parts={["サービス", "一覧"]} />
+            </span>
           </Link>
 
           {/* そのほかのページ */}
@@ -125,7 +138,9 @@ export function MobileMenu({
             {[...main.filter((l) => l.href !== "/service"), ...sub].map((l) => (
               <li key={l.href} className="border-b border-silver-200">
                 <Link href={l.href} className="flex min-h-12 items-center py-2 text-[0.9375rem] font-bold leading-snug text-navy-900 text-balance">
-                  {l.label}
+                  <span>
+                    <Chunks parts={l.parts} />
+                  </span>
                 </Link>
               </li>
             ))}
@@ -133,19 +148,25 @@ export function MobileMenu({
 
           {/* 同じ会社の専門サイト（給湯器・エアコン・太陽光発電と蓄電池。data/specialty.ts） */}
           <ul className="mt-7 space-y-3">
-            {Object.values(siteConfig.specialtySites).map((site) => (
+            {sites.map((site) => (
               <li key={site.url}>
                 <a href={site.url} target="_blank" rel="noopener" className="link-arrow !text-sm">
-                  {site.label}
+                  <span>
+                    <Chunks parts={site.parts} />
+                  </span>
                 </a>
-                <p className="mt-0.5 text-xs leading-relaxed text-ink-mute">{site.about}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-ink-mute">
+                  <Chunks parts={site.about} />
+                </p>
               </li>
             ))}
           </ul>
 
           {instagram && (
             <a href={instagram} target="_blank" rel="noopener noreferrer" className="link-arrow mt-4 !text-sm">
-              Instagram（施工写真）
+              <span>
+                <Chunks parts={["Instagram", "（施工写真）"]} />
+              </span>
             </a>
           )}
         </nav>

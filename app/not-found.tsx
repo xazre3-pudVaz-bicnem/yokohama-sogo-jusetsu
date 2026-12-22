@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
+import { Phrase } from "@/components/ui/Phrase";
 import { serviceCategories, servicePath, servicesByCategory } from "@/data/services";
 
 export const metadata: Metadata = {
@@ -26,7 +27,9 @@ export default function NotFound() {
     <div className="bg-white">
       <div className="container-x section">
         <p className="num text-sm font-medium tracking-[0.2em] text-ink-mute">404</p>
-        <h1 className="h-page mt-2">ページが見つかりません</h1>
+        <h1 className="h-page mt-2">
+          <Phrase>ページが見つかりません</Phrase>
+        </h1>
         <p className="lead mt-5">ページが移動したか、URL が変わった可能性があります。下の一覧から、目的のページをお探しください。</p>
 
         <nav aria-label="主なページ" className="mt-12 grid gap-x-12 gap-y-10 lg:grid-cols-12">

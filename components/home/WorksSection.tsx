@@ -5,6 +5,7 @@ import { Illust } from "@/components/ui/Photo";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getWork, worksSorted, type Work } from "@/data/works";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 施工事例（実際の現場の写真だけ）。
@@ -45,7 +46,9 @@ export function WorksSection() {
                   <Link href={`/works/${w.slug}`} className="group flex items-center gap-4 py-3.5">
                     <div className="flex-1">
                       <p className="text-xs font-bold tracking-wider text-ink-mute">{w.category}</p>
-                      <h3 className="mt-0.5 text-[0.9688rem] font-bold leading-relaxed transition-colors group-hover:text-brand-700">{w.title}</h3>
+                      <h3 className="mt-0.5 text-[0.9688rem] font-bold leading-relaxed transition-colors group-hover:text-brand-700">
+                        <Phrase>{w.title}</Phrase>
+                      </h3>
                     </div>
                     <span className="arrow-dot">
                       <Icon name="arrowRight" className="size-4" />
@@ -59,7 +62,7 @@ export function WorksSection() {
 
         <p className="mt-10 text-center" {...reveal()}>
           <Link href="/works" className="btn btn-outline">
-            施工事例の一覧（{worksSorted.length}件）
+            <span><Phrase>施工事例の一覧（{worksSorted.length}件）</Phrase></span>
             <Icon name="arrowRight" className="btn-arrow size-4" />
           </Link>
         </p>

@@ -95,7 +95,9 @@ export function SpecialtySiteBanner({
               {links.map((l) => (
                 <li key={l.url}>
                   <a href={l.url} className={t.chip} target="_blank" rel="noopener">
-                    {l.label}
+                    <span>
+                      <Phrase>{l.label}</Phrase>
+                    </span>
                     <Icon name="arrowUpRight" className="size-3.5" />
                   </a>
                 </li>

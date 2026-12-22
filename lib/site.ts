@@ -329,6 +329,12 @@ export function officeAddressWithPostal(key: OfficeKey): string {
   return `〒${siteConfig.offices[key].postalCode} ${officeAddress(key)}`;
 }
 
+/** 〒つきの住所を、途中で折り返さない塊（〒・都道府県・市区・町名と番地）に分けたもの。画面に出すときは components/ui/OfficeAddress.tsx */
+export function officeAddressParts(key: OfficeKey): string[] {
+  const o = siteConfig.offices[key];
+  return [`〒${o.postalCode} `, o.prefecture, o.city, o.street];
+}
+
 /** Googleマップのリンク。ビジネスプロフィールの URL があればそれを、無ければ住所での検索 URL を返す */
 export function officeMapUrl(key: OfficeKey): string {
   if (key === "totsuka" && siteConfig.gbp.mapsUrl) return siteConfig.gbp.mapsUrl;

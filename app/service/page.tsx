@@ -4,6 +4,7 @@ import { CtaBand } from "@/components/sections/CtaBand";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FieldNote } from "@/components/ui/FieldNote";
 import { PageHero } from "@/components/ui/PageHero";
+import { Phrase } from "@/components/ui/Phrase";
 import { mainServices, serviceCategories, servicePath, servicesByCategory } from "@/data/services";
 import { reveal } from "@/lib/reveal";
 import { itemListSchema } from "@/lib/schema";
@@ -52,7 +53,7 @@ export default function ServiceIndexPage() {
               <section key={cat.id} aria-labelledby={cat.id} className="grid scroll-mt-28 gap-x-12 gap-y-5 lg:grid-cols-12">
                 <div className="lg:col-span-3" {...reveal()}>
                   <h2 id={cat.id} className="h-section">
-                    {cat.name}
+                    <Phrase>{cat.name}</Phrase>
                   </h2>
                   <p className="mt-3 text-[0.9375rem] leading-[1.95]">{cat.description}</p>
                 </div>

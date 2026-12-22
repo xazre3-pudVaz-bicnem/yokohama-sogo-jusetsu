@@ -4,6 +4,8 @@ import { FaqList } from "@/components/ui/FaqList";
 import { Icon } from "@/components/ui/Icon";
 import { Illust, Photo, PhotoFill } from "@/components/ui/Photo";
 import { Phrase } from "@/components/ui/Phrase";
+import { OfficeAddress } from "@/components/ui/OfficeAddress";
+import { NameList } from "@/components/ui/Chunks";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getArea, yokohamaWards } from "@/data/areas";
 import { creditOf, flowSpot, flowSteps, instagramPosts } from "@/data/company";
@@ -11,7 +13,7 @@ import { pickupFaqs } from "@/data/faq";
 import { greeting, representativeLabel } from "@/data/greeting";
 import { getAllPosts } from "@/lib/blog";
 import { reveal } from "@/lib/reveal";
-import { siteConfig, primaryPhone, telHref, receptionHours, officeAddressWithPostal, officeMapUrl, type OfficeKey } from "@/lib/site";
+import { siteConfig, primaryPhone, telHref, receptionHours, officeMapUrl, type OfficeKey } from "@/lib/site";
 
 /** 対応エリア（戸塚区が中心であることを、区の航空写真と町名で伝える） */
 export function AreaSection() {
@@ -29,8 +31,8 @@ export function AreaSection() {
           {credit && (
             <figcaption className="mt-3 text-[0.6875rem] leading-relaxed text-ink-mute">
               戸塚駅周辺。写真：
-              <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">
-                {credit.author}
+              <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline [&_.ib]:underline">
+                <Phrase>{credit.author}</Phrase>
               </a>
               （
               <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline">
@@ -52,13 +54,15 @@ export function AreaSection() {
             <div className="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[7.5rem_1fr]">
               <dt className="font-heading font-bold text-navy-900">横浜市戸塚区</dt>
               <dd>
-                {totsuka.towns?.join("・")}
-                <span className="mt-1 block text-ink-mute">区内の駅：{totsuka.stations?.map((s) => s.name).join("・")}</span>
+                <NameList names={totsuka.towns ?? []} />
+                <span className="mt-1 block text-ink-mute">区内の駅：<NameList names={(totsuka.stations ?? []).map((s) => s.name)} /></span>
               </dd>
             </div>
             <div className="grid gap-x-6 gap-y-1 border-t-2 border-dotted border-silver-300 py-4 sm:grid-cols-[7.5rem_1fr]">
               <dt className="font-heading font-bold text-navy-900">横浜市</dt>
-              <dd>{yokohamaWards.join("・")}</dd>
+              <dd>
+                <NameList names={yokohamaWards} />
+              </dd>
             </div>
             <div className="grid gap-x-6 gap-y-1 border-t-2 border-dotted border-silver-300 py-4 sm:grid-cols-[7.5rem_1fr]">
               <dt className="font-heading font-bold text-navy-900">神奈川・東京</dt>
@@ -67,11 +71,11 @@ export function AreaSection() {
           </dl>
           <p className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3" {...reveal(120)}>
             <Link href="/area/totsuka" className="btn btn-navy">
-              戸塚区の住宅設備・リフォーム
+              <span><Phrase>戸塚区の住宅設備・リフォーム</Phrase></span>
               <Icon name="arrowRight" className="btn-arrow size-4" />
             </Link>
             <Link href="/area/yokohama" className="link-arrow">
-              横浜市の対応エリア
+              <span><Phrase>横浜市の対応エリア</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </p>
@@ -96,12 +100,14 @@ export function BusinessSection() {
           />
           <ul className="dash-list mt-6 grid gap-x-8 gap-y-2 text-[0.9375rem] font-bold text-navy-900 sm:grid-cols-2" {...reveal(80)}>
             {["住宅設備の設置・交換工事", "業務用エアコンの設置・交換", "空調配管・ラッキングカバー", "リフォームに伴う解体と設備工事"].map((t) => (
-              <li key={t}>{t}</li>
+              <li key={t}>
+                <Phrase>{t}</Phrase>
+              </li>
             ))}
           </ul>
           <p className="mt-7" {...reveal(120)}>
             <Link href="/business" className="btn btn-outline">
-              法人・工務店向けのご案内
+              <span><Phrase>法人・工務店向けのご案内</Phrase></span>
               <Icon name="arrowRight" className="btn-arrow size-4" />
             </Link>
           </p>
@@ -112,7 +118,9 @@ export function BusinessSection() {
               <PhotoFill image="works/lagging-3" alt="業務用の室外機の間を通る、ラッキングカバーを施工した空調配管" sizes="(min-width: 1024px) 44vw, 100vw" />
             </div>
           </div>
-          <figcaption className="mt-3 text-xs leading-relaxed text-ink-mute">業務用空調の配管にラッキングカバーを施工した現場（当社施工）</figcaption>
+          <figcaption className="mt-3 text-xs leading-relaxed text-ink-mute">
+            <Phrase>業務用空調の配管にラッキングカバーを施工した現場（当社施工）</Phrase>
+          </figcaption>
         </figure>
       </div>
     </section>
@@ -138,7 +146,9 @@ export function FlowSection() {
                 <Illust image={flowSpot(s.id)} width={80} className="spot-img" />
               </div>
               <div className="lg:mt-4">
-                <h3 className="text-[1.0625rem] font-bold leading-snug">{s.title}</h3>
+                <h3 className="text-[1.0625rem] font-bold leading-snug">
+                  <Phrase>{s.title}</Phrase>
+                </h3>
                 <p className="mt-1 text-[0.8125rem] leading-relaxed text-ink-mute lg:mt-1.5">{s.lead}</p>
               </div>
             </li>
@@ -147,7 +157,7 @@ export function FlowSection() {
 
         <p className="mt-10 text-center" {...reveal()}>
           <Link href="/flow" className="btn btn-outline">
-            工事の流れをくわしく
+            <span><Phrase>工事の流れをくわしく</Phrase></span>
             <Icon name="arrowRight" className="btn-arrow size-4" />
           </Link>
         </p>
@@ -167,7 +177,7 @@ export function InstagramSection() {
           <SectionHeading id="home-instagram" eyebrow="Instagram" color="sun" title="現場の写真（Instagram）" lead="施工の前後や作業中の様子を、Instagram に投稿しています。メッセージでのご相談もお受けしています。" />
           <a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm shrink-0" {...reveal(80)}>
             <Icon name="instagram" className="size-4" />
-            Instagram を開く
+            <span><Phrase>Instagram を開く</Phrase></span>
           </a>
         </div>
         <ul className="mt-9 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:mt-11 lg:grid-cols-6">
@@ -176,7 +186,9 @@ export function InstagramSection() {
               <a href={p.url} target="_blank" rel="noopener noreferrer" className="zoom-wrap group relative block aspect-square overflow-hidden rounded-2xl bg-silver-100 shadow-card" aria-label={`${p.caption}（Instagram の投稿を開く）`}>
                 <PhotoFill image={p.image} alt={p.alt} sizes="(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw" className="zoom-img" />
               </a>
-              <p className="mt-2 text-xs leading-relaxed text-ink-mute">{p.caption}</p>
+              <p className="mt-2 text-xs leading-relaxed text-ink-mute">
+                <Phrase>{p.caption}</Phrase>
+              </p>
             </li>
           ))}
         </ul>
@@ -213,7 +225,7 @@ export async function BlogSection() {
         )}
         <p className="mt-10 text-center" {...reveal()}>
           <Link href="/blog" className="btn btn-outline">
-            コラムの一覧
+            <span><Phrase>コラムの一覧</Phrase></span>
             <Icon name="arrowRight" className="btn-arrow size-4" />
           </Link>
         </p>
@@ -234,7 +246,7 @@ export function FaqSection() {
           </div>
           <p className="mt-6" {...reveal(80)}>
             <Link href="/faq" className="btn btn-outline">
-              よくある質問の一覧
+              <span><Phrase>よくある質問の一覧</Phrase></span>
               <Icon name="arrowRight" className="btn-arrow size-4" />
             </Link>
           </p>
@@ -300,7 +312,7 @@ export function CompanySection() {
               </div>
               <p className="mt-5">
                 <Link href="/company#message" className="link-arrow">
-                  代表挨拶の全文
+                  <span><Phrase>代表挨拶の全文</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
               </p>
@@ -324,7 +336,7 @@ export function CompanySection() {
               <div key={key}>
                 <dt>{siteConfig.offices[key].label}</dt>
                 <dd>
-                  {officeAddressWithPostal(key)}
+                  <OfficeAddress office={key} />
                   <a href={officeMapUrl(key)} target="_blank" rel="noopener noreferrer" className="text-link ml-3 inline-flex items-center gap-1 text-sm">
                     地図
                     <Icon name="arrowUpRight" className="size-3.5" />
@@ -345,16 +357,20 @@ export function CompanySection() {
             )}
             <div>
               <dt>事業内容</dt>
-              <dd>住宅設備工事、太陽光発電・蓄電池、外壁・屋根塗装、住宅リフォーム、造園・外構工事</dd>
+              <dd>
+                <Phrase>住宅設備工事、太陽光発電・蓄電池、外壁・屋根塗装、住宅リフォーム、造園・外構工事</Phrase>
+              </dd>
             </div>
             <div>
               <dt>対応エリア</dt>
-              <dd>横浜市戸塚区を中心に、横浜市全域、神奈川県・東京都</dd>
+              <dd>
+                <Phrase>横浜市戸塚区を中心に、横浜市全域、神奈川県・東京都</Phrase>
+              </dd>
             </div>
           </dl>
           <p className="mt-7">
             <Link href="/company" className="btn btn-outline">
-              会社案内
+              <span><Phrase>会社案内</Phrase></span>
               <Icon name="arrowRight" className="btn-arrow size-4" />
             </Link>
           </p>

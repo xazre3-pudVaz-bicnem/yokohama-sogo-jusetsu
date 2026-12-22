@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { LineIcon } from "@/components/ui/LineIcon";
 import { mainNav, subNav, serviceNav } from "@/lib/nav";
 import { siteConfig, primaryPhone, telHref, lineUrl, receptionHours } from "@/lib/site";
+import { Phrase, phrases } from "@/components/ui/Phrase";
 
 /**
  * ヘッダー。
@@ -20,6 +21,9 @@ import { siteConfig, primaryPhone, telHref, lineUrl, receptionHours } from "@/li
  *   数の多い「住宅設備」は2列に分け、数の少ない「外装」と「リフォーム」は1つの列に重ねる。
  */
 const MEGA_COLUMNS: string[][] = [["equipment"], ["energy"], ["exterior", "reform"], ["site"]];
+
+/** スマホのメニューの項目。MobileMenu は "use client" なので、文字はここ（サーバー側）で文節に区切って渡す（BudouX をブラウザに送らない） */
+const withParts = (links: { href: string; label: string }[]) => links.map((l) => ({ href: l.href, parts: phrases(l.label) }));
 
 export function Header() {
   const phone = primaryPhone();
@@ -77,7 +81,7 @@ export function Header() {
       </nav>
 
       <header className="sticky top-0 z-50 border-b border-silver-200 bg-white">
-        <div className="container-x relative flex h-16 items-center justify-between gap-2 sm:gap-4 lg:h-[4.5rem]">
+        <div className="container-x relative flex h-16 items-center justify-between gap-2 max-[359px]:px-4 sm:gap-4 lg:h-[4.5rem]">
           <Logo priority />
 
           <nav aria-label="メインメニュー" className="hidden h-full lg:block">
@@ -110,7 +114,7 @@ export function Header() {
                                         {cat.links.map((s) => (
                                           <li key={s.href} className="border-b-2 border-dotted border-silver-200">
                                             <Link href={s.href} className="block py-2.5 text-[0.9375rem] font-bold leading-snug text-navy-900 transition-colors hover:text-brand-700">
-                                              {s.label}
+                                              <Phrase>{s.label}</Phrase>
                                             </Link>
                                           </li>
                                         ))}
@@ -154,12 +158,13 @@ export function Header() {
               </a>
             )}
             <Link href="/contact" className="btn btn-primary btn-sm hidden sm:inline-flex">
-              お問い合わせ
+              <span><Phrase>お問い合わせ</Phrase></span>
             </Link>
             <MobileMenu
-              main={mainNav}
-              sub={subNav}
-              services={serviceNav.map((c) => ({ name: c.name, links: c.links.map((s) => ({ href: s.href, label: s.label })) }))}
+              main={withParts(mainNav)}
+              sub={withParts(subNav)}
+              services={serviceNav.map((c) => ({ name: c.name, links: withParts(c.links) }))}
+              sites={Object.values(siteConfig.specialtySites).map((s) => ({ url: s.url, parts: phrases(s.label), about: phrases(s.about) }))}
               phone={phone}
               telHref={telHref(phone)}
               hours={hours}

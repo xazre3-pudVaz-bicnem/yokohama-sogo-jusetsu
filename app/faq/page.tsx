@@ -4,6 +4,7 @@ import { CtaBand } from "@/components/sections/CtaBand";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FaqList } from "@/components/ui/FaqList";
 import { PageHero } from "@/components/ui/PageHero";
+import { Phrase } from "@/components/ui/Phrase";
 import { faqGroups, allFaqs } from "@/data/faq";
 import { servicePath, services } from "@/data/services";
 import { reveal } from "@/lib/reveal";
@@ -60,7 +61,7 @@ export default function FaqPage() {
             {faqGroups.map((g) => (
               <section key={g.id} id={g.id} aria-labelledby={`${g.id}-title`} className="scroll-mt-28">
                 <h2 id={`${g.id}-title`} className="h-sub mb-4" {...reveal()}>
-                  {g.title}
+                  <Phrase>{g.title}</Phrase>
                 </h2>
                 <div {...reveal(60)}>
                   <FaqList faqs={g.items} />
@@ -78,7 +79,9 @@ export default function FaqPage() {
                 {services.map((s) => (
                   <li key={s.slug}>
                     <Link href={`${servicePath(s)}#faq`} className="flex min-h-12 items-center py-2 text-[0.9375rem] font-bold text-ink transition-colors hover:text-brand-700">
-                      {s.name}
+                      <span>
+                        <Phrase>{s.name}</Phrase>
+                      </span>
                     </Link>
                   </li>
                 ))}

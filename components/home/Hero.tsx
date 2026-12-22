@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Illust } from "@/components/ui/Photo";
 import { img } from "@/lib/images";
 import { siteConfig } from "@/lib/site";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * トップページの最初の画面。写真を一面の背景に敷き、文字を写真の上に直接載せる。
@@ -71,8 +72,10 @@ export function Hero() {
           <div className="enter-rise">
             <h1 className="flex flex-wrap items-center gap-x-3.5 gap-y-3">
               <span className="pill !text-[0.8125rem] xs:!text-[0.875rem] sm:!text-[0.9375rem]">
-                {siteConfig.primaryArea.city}
-                {siteConfig.primaryArea.ward}のリフォーム・住宅設備工事
+                <Phrase>
+                  {siteConfig.primaryArea.city}
+                  {siteConfig.primaryArea.ward}のリフォーム・住宅設備工事
+                </Phrase>
               </span>
               <span className="text-[0.875rem] font-bold tracking-[0.08em] text-navy-900">{siteConfig.name}</span>
             </h1>
@@ -133,7 +136,7 @@ export function FirstNote() {
             </span>
           </p>
           <Link href="/flow" className="link-arrow hidden shrink-0 !text-sm sm:inline-flex">
-            工事の流れ
+            <span><Phrase>工事の流れ</Phrase></span>
             <Icon name="arrowRight" className="size-4" />
           </Link>
         </div>

@@ -79,11 +79,11 @@ export function WorkFeature({ work, heading }: { work: Work; heading: ReactNode 
         <p className="mt-3 text-[0.9375rem] leading-[1.95]">{work.summary}</p>
         <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link href={`/works/${work.slug}`} className="btn btn-navy btn-sm">
-            この事例の写真と内容
+            <span><Phrase>この事例の写真と内容</Phrase></span>
             <Icon name="arrowRight" className="btn-arrow size-4" />
           </Link>
           <Link href="/works" className="link-arrow">
-            施工事例の一覧
+            <span><Phrase>施工事例の一覧</Phrase></span>
             <Icon name="arrowRight" className="size-4" />
           </Link>
         </p>

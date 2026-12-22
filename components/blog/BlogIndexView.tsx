@@ -7,6 +7,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { activeClusters, getAllPosts, getPostsByCluster, pageCount, paginate } from "@/lib/blog";
 import type { BlogCluster } from "@/lib/blog-clusters";
 import { itemListSchema } from "@/lib/schema";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * コラムの一覧（全体／カテゴリ別）。1ページ目と2ページ目以降で同じ見た目を使う。
@@ -19,7 +20,7 @@ export async function BlogIndexView({ page, cluster }: { page: number; cluster?:
   const posts = paginate(all, page);
   const basePath = cluster ? `/blog/category/${cluster.id}` : "/blog";
   const crumbs = [{ name: "住宅設備コラム", href: "/blog" }, ...(cluster ? [{ name: cluster.name, href: basePath }] : [])];
-  const pageNote = page > 1 ? <span className="ml-3 text-[0.55em] font-bold text-ink-mute">{page}ページ目</span> : null;
+  const heading = cluster ? `「${cluster.name}」のコラム` : "住宅設備コラム";
 
   return (
     <>
@@ -27,14 +28,13 @@ export async function BlogIndexView({ page, cluster }: { page: number; cluster?:
         illust="illust/pose-laptop"
         eyebrow={cluster ? "住宅設備コラム" : undefined}
         title={
-          cluster ? (
+          page > 1 ? (
             <>
-              「{cluster.name}」のコラム{pageNote}
+              <Phrase>{heading}</Phrase>
+              <span className="ml-3 text-[0.55em] font-bold text-ink-mute">{page}ページ目</span>
             </>
           ) : (
-            <>
-              住宅設備コラム{pageNote}
-            </>
+            heading
           )
         }
         lead={cluster ? cluster.description : "交換の時期、機種の選び方、費用の考え方など、住宅設備の工事を頼む前に確認しておきたいことを、設備ごと・地域ごとにまとめています。"}
@@ -43,7 +43,7 @@ export async function BlogIndexView({ page, cluster }: { page: number; cluster?:
         {cluster && (
           <p className="mt-6">
             <Link href={cluster.pillar.href} className="link-arrow">
-              {cluster.pillar.label}
+              <span><Phrase>{cluster.pillar.label}</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </p>

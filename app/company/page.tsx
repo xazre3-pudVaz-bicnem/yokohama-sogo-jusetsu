@@ -6,6 +6,7 @@ import { LineIcon } from "@/components/ui/LineIcon";
 import { PageHero } from "@/components/ui/PageHero";
 import { Photo, PhotoFill } from "@/components/ui/Photo";
 import { Phrase } from "@/components/ui/Phrase";
+import { OfficeAddress } from "@/components/ui/OfficeAddress";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
 import { photoCredits } from "@/data/company";
 import { greeting, representativeLabel } from "@/data/greeting";
@@ -13,7 +14,7 @@ import { serviceCategories, servicePath, servicesByCategory } from "@/data/servi
 import { reveal } from "@/lib/reveal";
 import { keywordsFor } from "@/data/seo-keyword-map";
 import { buildMetadata } from "@/lib/seo";
-import { siteConfig, primaryPhone, mobilePhone, telHref, lineUrl, receptionHours, officeAddressWithPostal, officeMapUrl, mapEmbedUrl, type OfficeKey } from "@/lib/site";
+import { siteConfig, primaryPhone, mobilePhone, telHref, lineUrl, receptionHours, officeMapUrl, mapEmbedUrl, type OfficeKey } from "@/lib/site";
 
 /**
  * 会社案内
@@ -80,7 +81,7 @@ export default function CompanyPage() {
     ...(c.capital ? [{ label: "資本金", value: c.capital }] : []),
     ...(c.employees ? [{ label: "従業員数", value: c.employees }] : []),
     ...(c.corporateNumber ? [{ label: "法人番号", value: c.corporateNumber }] : []),
-    ...offices.map((key) => ({ label: siteConfig.offices[key].label, value: officeAddressWithPostal(key) })),
+    ...offices.map((key) => ({ label: siteConfig.offices[key].label, value: <OfficeAddress office={key} /> })),
     ...(phone
       ? [
           {
@@ -114,7 +115,9 @@ export default function CompanyPage() {
       value: (
         <ul className="dash-list space-y-1">
           {c.business.map((b) => (
-            <li key={b}>{b}</li>
+            <li key={b}>
+              <Phrase>{b}</Phrase>
+            </li>
           ))}
         </ul>
       ),
@@ -133,7 +136,9 @@ export default function CompanyPage() {
               <>
                 <a href={line} target="_blank" rel="noopener noreferrer" className="text-link inline-flex items-center gap-1.5" data-cv="line">
                   <LineIcon className="size-[1.125rem]" />
-                  LINE 公式アカウント（友だち追加）
+                  <span>
+                    <Phrase>LINE 公式アカウント（友だち追加）</Phrase>
+                  </span>
                   <Icon name="arrowUpRight" className="size-3.5 shrink-0" />
                 </a>
                 {siteConfig.social.lineId && <span className="mt-0.5 block text-sm text-ink-mute">ID {siteConfig.social.lineId}</span>}
@@ -163,10 +168,14 @@ export default function CompanyPage() {
           {Object.values(siteConfig.specialtySites).map((site) => (
             <li key={site.url}>
               <a href={site.url} target="_blank" rel="noopener" className="text-link inline-flex items-center gap-1">
-                {site.name}
+                <span>
+                  <Phrase>{site.name}</Phrase>
+                </span>
                 <Icon name="arrowUpRight" className="size-3.5 shrink-0" />
               </a>
-              <span className="block text-sm text-ink-mute">{site.about}</span>
+              <span className="block text-sm text-ink-mute">
+                <Phrase>{site.about}</Phrase>
+              </span>
             </li>
           ))}
         </ul>
@@ -258,18 +267,20 @@ export default function CompanyPage() {
             <ul className="rows mt-9" {...reveal(60)}>
               {POLICY.map((p) => (
                 <li key={p.title} className="grid gap-x-9 gap-y-1.5 py-5 md:grid-cols-[17rem_1fr]">
-                  <h3 className="text-base font-bold leading-[1.75]">{p.title}</h3>
+                  <h3 className="text-base font-bold leading-[1.75]">
+                    <Phrase>{p.title}</Phrase>
+                  </h3>
                   <p className="text-[0.9375rem] leading-[1.95]">{p.body}</p>
                 </li>
               ))}
             </ul>
             <p className="mt-7 flex flex-wrap gap-x-9 gap-y-3">
               <Link href="/works" className="link-arrow">
-                施工事例
+                <span><Phrase>施工事例</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
               <Link href="/flow" className="link-arrow">
-                工事の流れ
+                <span><Phrase>工事の流れ</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>
@@ -293,7 +304,9 @@ export default function CompanyPage() {
               {rows.map((r) => (
                 <div key={r.label}>
                   <dt>{r.label}</dt>
-                  <dd>{r.value}</dd>
+                  <dd>
+                    <Phrase>{r.value}</Phrase>
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -305,7 +318,9 @@ export default function CompanyPage() {
               {offices.map((key) => (
                 <li key={key} className="card card-line p-5">
                   <h3 className="text-base font-bold">{siteConfig.offices[key].label}</h3>
-                  <p className="mt-2 text-[0.9375rem] leading-[1.9]">{officeAddressWithPostal(key)}</p>
+                  <p className="mt-2 text-[0.9375rem] leading-[1.9]">
+                    <OfficeAddress office={key} />
+                  </p>
                   <p className="mt-2">
                     <a href={officeMapUrl(key)} target="_blank" rel="noopener noreferrer" className="text-link inline-flex items-center gap-1 text-sm">
                       地図
@@ -342,11 +357,11 @@ export default function CompanyPage() {
             </dl>
             <p className="mt-7 flex flex-wrap gap-x-9 gap-y-3">
               <Link href="/service" className="link-arrow">
-                サービス一覧
+                <span><Phrase>サービス一覧</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
               <Link href="/business" className="link-arrow">
-                法人・工務店の方へ
+                <span><Phrase>法人・工務店の方へ</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>

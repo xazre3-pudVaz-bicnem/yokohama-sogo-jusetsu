@@ -93,7 +93,18 @@
 - 本番のフォームに、正しい内容で試し送信をしない（受信先に実際に届く）。動きの確認は、手元のビルドか、空のままの送信で行う。
 - 本番ドメインは `lib/site.ts` の `productionUrl`（`https://www.yokohama-sogo-jusetsu.com`）。使われるのは Vercel の本番デプロイだけ。
   手元のビルドとプレビューは、全ページ noindex・sitemap は空（意図した動作）。本番と同じ出力を確かめるときは `NEXT_PUBLIC_SITE_URL` を付けてビルドする。
-- 見出しは `components/ui/Phrase.tsx`（BudouX）で文節ごとに区切る。サーバーコンポーネント専用（`"use client"` から読み込まない）。
+- 見出し・カードの題名と一言・パンくず・写真の説明と、ボタン・矢印つきのリンク・メニュー・目次・札などの短い文字は、`components/ui/Phrase.tsx`（BudouX）で文節の塊にして、
+  語の途中で折り返さないようにする（2026-12-23。`word-break: auto-phrase` は Chrome だけで、Safari では「現／地調査は無料」のように折れていた）。
+  `.btn`・`.link-arrow` のような flex の箱の中は `<span><Phrase>…</Phrase></span>`。Phrase はサーバーコンポーネント専用（`"use client"` から読み込まない）
+  なので、画面側の部品（スマホのメニューなど）には、サーバー側で `phrases()` に区切った文字を渡し、`components/ui/Chunks.tsx` で並べる。
+  塊は inline-block で、リンクの下線が届かないので、塊にも下線を引く（`.link-arrow`・`.text-link` は `app/globals.css` で対応済み。
+  塊どうしは 0.5px 重ねてある。下線の境目に、すき間が見えるため。
+  `hover:underline` には `hover:[&_.ib]:underline` を足す）。区画の見出し（`SectionHeading`）は、いちばん長い文節が幅に収まらないときだけ文字が
+  小さくなる（`--fit`。`SectionSplit` の左の列は `@container`。コラムの題名の h1 は `fitToScreen`）。本文・出典の題名・表（th・td）には使わない（会社概要・工事の概要の dl の値には使う。
+  日付は「2026／年10月」と割れないよう、`.ib` で1つにする）。
+  住所は `components/ui/OfficeAddress.tsx`（「相模原／市南区」のように折らない）。
+  BudouX の区切りが単語の途中（「落と｜して」）に来たときは、Node に標準で入っている辞書（Intl.Segmenter）で見つけて、区切らない。
+  辞書でも見分けられない語は、Phrase.tsx の `KEEP` に足す。
   見出しの文言を大きく足したら `npx tsx scripts/phrase-check.ts --show` で区切りを見る。
 - カスタムの CSS クラスは `app/globals.css` の `@layer components` の中に書く（外に書くとユーティリティを打ち消す）。
 - 横にずらす登場アニメーションは、スマホでは縦の動きに変えてある（横スクロールが出るため）。`body` は `overflow-x: clip`。
@@ -167,6 +178,6 @@ npm run typecheck && npm run lint && npm run build && npm run site:check && npm 
 `seo:audit` は、検索語の取り合い・内部リンクのそろい方・ページの一覧との食い違いを確かめ、`docs/seo-audit-report.md` を書き直す。
 計画は `docs/SEO_ROADMAP.md`、会社への確認事項は `docs/TODO_SEO_VERIFICATION.md`。
 
-画面を変えたときは、幅 360px・390px・1440px で横はみ出しと見出しの折り返しを確かめる。
+画面を変えたときは、幅 320px（iPhone の「拡大表示」）・360px・390px・1440px で横はみ出しと見出しの折り返しを確かめる（360px 未満だけの直しは `max-[359px]:`）。
 確かめるときは、**登場の動きを止める上書きをしない実際の表示**で、スクロールして現れる所まで、**Chrome と Safari（WebKit）の両方**で見る
 （片方でしか起きない崩れがある。`body` が `overflow-x: clip` なので、横にはみ出した文字は横スクロールにならず、見えないまま切れる）。

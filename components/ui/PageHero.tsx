@@ -36,7 +36,9 @@ function Heading({ eyebrow, title, lead }: { eyebrow?: string; title: ReactNode;
     <>
       {eyebrow && (
         <p className="mb-5 flex">
-          <span className="pill">{eyebrow}</span>
+          <span className="pill">
+            <Phrase>{eyebrow}</Phrase>
+          </span>
         </p>
       )}
       <h1 className="h-page text-balance">
@@ -131,7 +133,11 @@ export function PhotoHero({
                 {credit && <p className="absolute bottom-0 right-0 rounded-tl-lg bg-navy-950/70 px-2 py-1 text-[0.625rem] leading-none text-white">{credit}</p>}
               </div>
             </div>
-            {caption && <figcaption className="mt-3 text-xs leading-relaxed text-ink-mute">{caption}</figcaption>}
+            {caption && (
+              <figcaption className="mt-3 text-xs leading-relaxed text-ink-mute">
+                <Phrase>{caption}</Phrase>
+              </figcaption>
+            )}
           </figure>
         </div>
       </div>

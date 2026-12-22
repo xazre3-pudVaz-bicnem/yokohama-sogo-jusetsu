@@ -6,6 +6,7 @@ import { strengths } from "@/data/company";
 import { hasImage } from "@/lib/images";
 import { reveal } from "@/lib/reveal";
 import { siteConfig } from "@/lib/site";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 横浜総合住設の特徴。
@@ -29,7 +30,7 @@ export function AboutSection() {
             </div>
             <div className="mt-6 flex items-end gap-5" {...reveal(100)}>
               <Link href="/company" className="btn btn-outline mb-2">
-                会社案内
+                <span><Phrase>会社案内</Phrase></span>
                 <Icon name="arrowRight" className="btn-arrow size-4" />
               </Link>
               <Illust image="illust/pose-ok" width={96} className="h-auto w-20 animate-wiggle" />
@@ -48,7 +49,9 @@ export function AboutSection() {
                 </div>
               </div>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-ink-mute">空調配管のラッキングカバー施工／浴室暖房乾燥機の取替作業（どちらも当社の施工現場）</p>
+            <p className="mt-3 text-xs leading-relaxed text-ink-mute">
+              <Phrase>空調配管のラッキングカバー施工／浴室暖房乾燥機の取替作業（どちらも当社の施工現場）</Phrase>
+            </p>
           </div>
         </div>
 
@@ -64,7 +67,9 @@ export function AboutSection() {
                       <Illust image={spot} width={96} className="spot-img" />
                     </span>
                   )}
-                  <h3 className="mt-4 text-[1.0313rem] font-bold leading-snug">{s.title}</h3>
+                  <h3 className="mt-4 text-[1.0313rem] font-bold leading-snug">
+                    <Phrase>{s.title}</Phrase>
+                  </h3>
                   <p className="mt-2.5 text-sm leading-[1.9]">{s.body}</p>
                 </li>
               );

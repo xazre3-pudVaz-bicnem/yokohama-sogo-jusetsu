@@ -106,7 +106,9 @@ export function ServicesSection() {
               })}
             </ul>
           </div>
-          <figcaption className="mt-3 text-center text-xs text-ink-mute">家の中から外まわりまで、住まいの工事をまとめてお受けしています（イラストはイメージです）</figcaption>
+          <figcaption className="mt-3 text-center text-xs text-ink-mute">
+            <Phrase>家の中から外まわりまで、住まいの工事をまとめてお受けしています（イラストはイメージです）</Phrase>
+          </figcaption>
         </figure>
 
         <div className="mt-14 space-y-14 lg:mt-20 lg:space-y-20">
@@ -120,7 +122,9 @@ export function ServicesSection() {
                     <p>
                       <span className="tag tag-blue">{b.tag}</span>
                     </p>
-                    <h3 className="h-sub mt-3 !text-[1.5rem] sm:!text-[1.75rem]">{b.title}</h3>
+                    <h3 className="h-sub mt-3 !text-[1.5rem] sm:!text-[1.75rem]">
+                      <Phrase>{b.title}</Phrase>
+                    </h3>
                   </div>
                   <p className="text-[0.9375rem] leading-[2]">{b.body}</p>
                 </div>
@@ -141,13 +145,15 @@ export function ServicesSection() {
                         <span className="tag">{subsidy.status === "open" ? "受付中" : "受付終了"}</span>
                         使える制度の例（{subsidy.level}）
                       </p>
-                      <p className="mt-2 font-heading text-lg font-black text-navy-900">{subsidy.name}</p>
+                      <p className="mt-2 font-heading text-lg font-black text-navy-900">
+                        <Phrase>{subsidy.name}</Phrase>
+                      </p>
                       <p className="mt-3 text-[0.8125rem] leading-[1.9] text-ink-body">
                         性能の要件を満たす機種には加算があります。登録された事業者が申請する制度で、予算の上限に達すると期限の前でも終了します。
                         <span className="ib">（{formatDateJa(subsidy.checkedAt)}に公式サイトで確認）</span>
                       </p>
                       <Link href="/service/eco-one#subsidy" className="link-arrow mt-2 !text-sm">
-                        補助金の条件
+                        <span><Phrase>補助金の条件</Phrase></span>
                         <Icon name="arrowRight" className="size-3.5" />
                       </Link>
                     </div>
@@ -210,7 +216,7 @@ export function ServicesSection() {
 
         <p className="mt-12 text-center lg:mt-16" {...reveal()}>
           <Link href="/service" className="btn btn-outline">
-            サービス一覧
+            <span><Phrase>サービス一覧</Phrase></span>
             <Icon name="arrowRight" className="btn-arrow size-4" />
           </Link>
         </p>

@@ -112,7 +112,9 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
   const heading = (
     <>
       <p className="mb-4 flex">
-        <span className="pill pill-navy">施工事例　／　{w.category}</span>
+        <span className="pill pill-navy">
+          <Phrase>施工事例　／　{w.category}</Phrase>
+        </span>
       </p>
       <h1 className="h-page text-balance">
         {w.area && <span className="mb-1 block text-[0.6em] font-bold tracking-[0.04em] text-brand-700">{w.area.label}</span>}
@@ -126,7 +128,9 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
       {spec.map((row) => (
         <div key={row.label} className="!py-3 sm:!grid-cols-[7.5rem_1fr]">
           <dt>{row.label}</dt>
-          <dd>{row.value}</dd>
+          <dd>
+            <Phrase>{row.value}</Phrase>
+          </dd>
         </div>
       ))}
     </dl>
@@ -155,7 +159,11 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
                       <Photo image={w.cover.key} alt={w.cover.alt} sizes="(min-width: 1280px) 470px, (min-width: 1024px) 40vw, 100vw" priority />
                     </div>
                   </div>
-                  {w.photoNote && <figcaption className="mt-2 text-xs leading-relaxed text-ink-mute">{w.photoNote}</figcaption>}
+                  {w.photoNote && (
+                    <figcaption className="mt-2 text-xs leading-relaxed text-ink-mute">
+                      <Phrase>{w.photoNote}</Phrase>
+                    </figcaption>
+                  )}
                 </figure>
                 <div className="lg:col-span-7 lg:col-start-1">{specList}</div>
               </div>
@@ -178,7 +186,11 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
               <div className="photo-card">
                 <Photo image={w.cover.key} alt={w.cover.alt} sizes="(min-width: 1280px) 1168px, 100vw" priority />
               </div>
-              {w.photoNote && <figcaption className="mt-3 text-xs leading-relaxed text-ink-mute">{w.photoNote}</figcaption>}
+              {w.photoNote && (
+                <figcaption className="mt-3 text-xs leading-relaxed text-ink-mute">
+                  <Phrase>{w.photoNote}</Phrase>
+                </figcaption>
+              )}
             </figure>
           </div>
         )}
@@ -221,7 +233,9 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
                     const portrait = a.height > a.width;
                     return (
                       <div key={pair.title} {...reveal()}>
-                        <h3 className="mb-3 text-base font-bold">{pair.title}</h3>
+                        <h3 className="mb-3 text-base font-bold">
+                          <Phrase>{pair.title}</Phrase>
+                        </h3>
                         <div className={`grid grid-cols-2 items-start gap-2 sm:gap-4 ${portrait ? "max-w-2xl" : ""}`}>
                           <Labeled image={pair.before} portrait={portrait} sizes="(min-width: 1024px) 380px, 50vw" />
                           <Labeled image={pair.after} portrait={portrait} sizes="(min-width: 1024px) 380px, 50vw" />
@@ -246,7 +260,9 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
                         {/* 説明文は写真の代替テキストと同じ文なので、読み上げでは1回だけ読まれるようにする */}
                         <figcaption className="mt-2 text-[0.8125rem] leading-relaxed text-ink-mute">
                           {g.label && <span className="mr-2 font-bold text-ink">{g.label}</span>}
-                          <span aria-hidden="true">{g.alt}</span>
+                          <span aria-hidden="true">
+                            <Phrase>{g.alt}</Phrase>
+                          </span>
                         </figcaption>
                       </figure>
                     </li>
@@ -296,12 +312,12 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
               <p className="mt-2 text-[0.9375rem] leading-[1.95]">{mainService.summary}</p>
               <p className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
                 <Link href={servicePath(mainService)} className="link-arrow">
-                  {mainService.shortName}のサービス内容
+                  <span><Phrase>{mainService.shortName}のサービス内容</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
                 {listPath && (
                   <Link href={listPath} className="link-arrow">
-                    {mainService.shortName}の施工事例の一覧
+                    <span><Phrase>{mainService.shortName}の施工事例の一覧</Phrase></span>
                     <Icon name="arrowRight" className="size-4" />
                   </Link>
                 )}
@@ -330,7 +346,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
             <SectionHeading id="other-works" title="ほかの施工事例" />
             <Link href="/works" className="link-arrow shrink-0" {...reveal(80)}>
-              施工事例の一覧
+              <span><Phrase>施工事例の一覧</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </div>

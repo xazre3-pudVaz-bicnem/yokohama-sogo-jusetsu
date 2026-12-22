@@ -11,6 +11,8 @@ import { FieldNote } from "@/components/ui/FieldNote";
 import { Icon } from "@/components/ui/Icon";
 import { PhotoHero } from "@/components/ui/PageHero";
 import { Phrase } from "@/components/ui/Phrase";
+import { OfficeAddress } from "@/components/ui/OfficeAddress";
+import { NameList } from "@/components/ui/Chunks";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
 import { getArea, publishedAreas, yokohamaWards } from "@/data/areas";
 import { creditOf } from "@/data/company";
@@ -24,7 +26,7 @@ import { reveal } from "@/lib/reveal";
 import { faqSchema } from "@/lib/schema";
 import { keywordsFor } from "@/data/seo-keyword-map";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { officeAddressWithPostal, officeMapUrl } from "@/lib/site";
+import { officeMapUrl } from "@/lib/site";
 
 /**
  * 地域ページ（data/areas.ts の1件が1ページになる）。
@@ -111,7 +113,11 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                 <dd className={`mt-1 text-navy-900 ${/^[0-9]/.test(f.value) ? "num text-[1.5rem] font-medium leading-tight" : "text-[1.0313rem] font-bold leading-snug"}`}>
                   <Phrase>{f.value}</Phrase>
                 </dd>
-                {f.note && <dd className="mt-1.5 text-[0.6875rem] leading-snug text-ink-mute">{f.note}</dd>}
+                {f.note && (
+                  <dd className="mt-1.5 text-[0.6875rem] leading-snug text-ink-mute">
+                    <Phrase>{f.note}</Phrase>
+                  </dd>
+                )}
               </div>
             ))}
           </dl>
@@ -132,7 +138,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                 {sec.id === "office" && (
                   <p className="mt-6 border-t-2 border-dotted border-silver-300 pt-4 text-sm leading-relaxed" {...reveal(100)}>
                     <span className="mr-3 font-bold text-ink">戸塚オフィス</span>
-                    {officeAddressWithPostal("totsuka")}
+                    <OfficeAddress office="totsuka" />
                     <a href={officeMapUrl("totsuka")} target="_blank" rel="noopener noreferrer" className="text-link ml-3 inline-flex items-center gap-1">
                       地図
                       <Icon name="arrowUpRight" className="size-3.5" />
@@ -166,7 +172,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                 {a.towns && (
                   <div className="grid gap-x-9 gap-y-1 border-b-2 border-dotted border-silver-300 pb-5 last:border-b-0 md:grid-cols-[8rem_1fr]">
                     <dt className="font-bold text-ink">町名</dt>
-                    <dd>{a.towns.join("・")}</dd>
+                    <dd>
+                      <NameList names={a.towns} />
+                    </dd>
                   </div>
                 )}
                 {a.stations && (
@@ -177,7 +185,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                         {a.stations.map((s) => (
                           <li key={s.name}>
                             <span className="font-bold text-ink">{s.name}</span>
-                            <span className="ml-3 text-sm text-ink-mute">{s.lines}</span>
+                            <span className="ml-3 text-sm text-ink-mute">
+                              <Phrase>{s.lines}</Phrase>
+                            </span>
                           </li>
                         ))}
                       </ul>
@@ -187,7 +197,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                 {a.neighbors && (
                   <div className="grid gap-x-9 gap-y-1 border-b-2 border-dotted border-silver-300 py-5 last:border-b-0 md:grid-cols-[8rem_1fr]">
                     <dt className="font-bold text-ink">隣り合う区・市</dt>
-                    <dd>{a.neighbors.join("・")}</dd>
+                    <dd>
+                      <NameList names={a.neighbors} />
+                    </dd>
                   </div>
                 )}
               </dl>
@@ -234,21 +246,27 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                   </h3>
                   <p className="mt-2 text-[0.9375rem] leading-[1.95]">{n.body}</p>
                   <p className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
-                    <Link href={servicePath(s)} className="inline-flex items-center gap-1.5 text-sm font-bold text-navy-900 underline decoration-silver-400 underline-offset-4 transition-colors hover:text-brand-700">
-                      {s.name}
+                    <Link href={servicePath(s)} className="inline-flex items-center gap-1.5 text-sm font-bold text-navy-900 underline decoration-silver-400 underline-offset-4 transition-colors hover:text-brand-700 [&_.ib]:underline [&_.ib]:decoration-silver-400">
+                      <span>
+                        <Phrase>{s.name}</Phrase>
+                      </span>
                       <Icon name="arrowRight" className="size-3.5" />
                     </Link>
                     {/* 給湯器は、地域ごとの案内を給湯器専門サイト（同じ会社）が受け持つ（data/specialty.ts） */}
                     {boilerArea && BOILER_SERVICES.includes(s.slug) && (
-                      <a href={boilerArea.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-sm font-bold text-navy-900 underline decoration-silver-400 underline-offset-4 transition-colors hover:text-brand-700">
-                        給湯器専門サイトの「{boilerArea.label}」
+                      <a href={boilerArea.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-sm font-bold text-navy-900 underline decoration-silver-400 underline-offset-4 transition-colors hover:text-brand-700 [&_.ib]:underline [&_.ib]:decoration-silver-400">
+                        <span>
+                          <Phrase>給湯器専門サイトの「{boilerArea.label}」</Phrase>
+                        </span>
                         <Icon name="arrowUpRight" className="size-3.5" />
                       </a>
                     )}
                     {/* エアコンは、地域の工事の案内をエアコン専門サイト（同じ会社）が受け持つ（data/specialty.ts） */}
                     {airconArea && AIRCON_SERVICES.includes(s.slug) && (
-                      <a href={airconArea.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-sm font-bold text-navy-900 underline decoration-silver-400 underline-offset-4 transition-colors hover:text-brand-700">
-                        エアコン専門サイトの「{airconArea.label}」
+                      <a href={airconArea.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-sm font-bold text-navy-900 underline decoration-silver-400 underline-offset-4 transition-colors hover:text-brand-700 [&_.ib]:underline [&_.ib]:decoration-silver-400">
+                        <span>
+                          <Phrase>エアコン専門サイトの「{airconArea.label}」</Phrase>
+                        </span>
                         <Icon name="arrowUpRight" className="size-3.5" />
                       </a>
                     )}
@@ -292,7 +310,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
               lead={areaWorks.length > 0 ? `${a.name}で当社が施工した現場です。` : "当社が施工した現場の写真です。地域ごとの事例は、順次追加していきます。"}
             />
             <Link href="/works" className="link-arrow shrink-0" {...reveal(80)}>
-              施工事例の一覧
+              <span><Phrase>施工事例の一覧</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </div>
@@ -326,7 +344,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
               </ul>
               <p className="mt-7">
                 <Link href={hasAreaCategory ? `/blog/category/${a.slug}` : "/blog"} className="link-arrow">
-                  {hasAreaCategory ? `「${a.shortName}」のコラム一覧` : "住宅設備コラム"}
+                  <span>
+                    <Phrase>{hasAreaCategory ? `「${a.shortName}」のコラム一覧` : "住宅設備コラム"}</Phrase>
+                  </span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
               </p>
@@ -360,7 +380,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                 .filter((x) => x.slug !== a.slug)
                 .map((x) => (
                   <Link key={x.slug} href={`/area/${x.slug}`} className="link-arrow">
-                    {x.name}の対応エリア
+                    <span><Phrase>{x.name}の対応エリア</Phrase></span>
                     <Icon name="arrowRight" className="size-4" />
                   </Link>
                 ))}

@@ -23,7 +23,8 @@ export function serviceSpot(service: Pick<Service, "slug">): ImageKey | undefine
 export function ServiceTile({ service, headingLevel: H = "h3" }: { service: Service; headingLevel?: Level }) {
   const spot = serviceSpot(service);
   return (
-    <Link href={servicePath(service)} className="card card-line card-hover group flex h-full items-center gap-3 px-4 py-3.5 sm:px-5">
+    // 360px 未満と、640〜767px（2列）・1024〜1279px（3列・右の列の2列）は文字の幅が狭いので、余白を詰めて、9文字の文節（「エネファームからの」など）が1行に入るようにする
+    <Link href={servicePath(service)} className="card card-line card-hover group flex h-full items-center gap-3 px-4 py-3.5 max-[359px]:gap-2 max-[359px]:px-3 sm:max-md:gap-2 md:max-lg:px-5 lg:max-xl:gap-2 xl:px-5">
       {spot && (
         <span className="spot-tile" aria-hidden="true">
           <Illust image={spot} width={64} className="spot-img transition-transform duration-300 group-hover:-translate-y-0.5" />
@@ -34,7 +35,9 @@ export function ServiceTile({ service, headingLevel: H = "h3" }: { service: Serv
         <H className="text-[0.9688rem] font-bold leading-snug transition-colors group-hover:text-brand-700">
           <Phrase>{service.name}</Phrase>
         </H>
-        <p className="mt-1 text-xs leading-relaxed text-ink-mute">{service.catch}</p>
+        <p className="mt-1 text-xs leading-relaxed text-ink-mute">
+          <Phrase>{service.catch}</Phrase>
+        </p>
       </div>
       <span className="arrow-dot">
         <Icon name="arrowRight" className="size-4" />
@@ -45,7 +48,7 @@ export function ServiceTile({ service, headingLevel: H = "h3" }: { service: Serv
 
 export function ServiceThumbRow({ service, headingLevel: H = "h3" }: { service: Service; headingLevel?: "h2" | "h3" }) {
   return (
-    <Link href={servicePath(service)} className="card card-line card-hover group grid grid-cols-[6.5rem_1fr] items-center gap-4 p-3 sm:grid-cols-[11rem_1fr_auto] sm:gap-6 sm:p-4">
+    <Link href={servicePath(service)} className="card card-line card-hover group grid grid-cols-[6.5rem_1fr] items-center gap-4 p-3 max-[359px]:grid-cols-[5rem_1fr] max-[359px]:gap-3 sm:grid-cols-[11rem_1fr_auto] sm:gap-6 sm:p-4">
       <div className="photo-card-sm zoom-wrap relative aspect-[4/3]">
         <PhotoFill image={service.image} alt="" sizes="(min-width: 640px) 176px, 104px" className="zoom-img" />
       </div>

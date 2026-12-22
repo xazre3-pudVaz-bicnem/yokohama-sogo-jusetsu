@@ -12,6 +12,7 @@ import { itemListSchema } from "@/lib/schema";
 import { keywordsFor } from "@/data/seo-keyword-map";
 import { buildMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 施工事例一覧
@@ -91,12 +92,14 @@ export default function WorksPage() {
             return (
               <div key={g.id} id={g.id} className="scroll-mt-28">
                 <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2" {...reveal()}>
-                  <h2 className="h-section">{g.title}</h2>
+                  <h2 className="h-section">
+                    <Phrase>{g.title}</Phrase>
+                  </h2>
                   {g.links && (
                     <p className="flex flex-wrap items-center gap-x-6 gap-y-1">
                       {g.links.map((l) => (
                         <Link key={l.href} href={l.href} className="link-arrow !text-sm">
-                          {l.label}
+                          <span><Phrase>{l.label}</Phrase></span>
                           <Icon name="arrowRight" className="size-3.5" />
                         </Link>
                       ))}

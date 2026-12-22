@@ -1,4 +1,5 @@
 import { Icon } from "@/components/ui/Icon";
+import { Phrase } from "@/components/ui/Phrase";
 import type { Subsidy } from "@/data/subsidies";
 import { formatDateJa } from "@/lib/seo";
 
@@ -17,16 +18,24 @@ export function SubsidyNote({ subsidy, headingLevel: H = "h3", wide = false }: {
         <span className="font-bold text-navy-900">{subsidy.level}</span>
         <span>{subsidy.operator}</span>
       </p>
-      <H className="mt-2.5 text-lg font-black leading-snug">{subsidy.name}</H>
+      <H className="mt-2.5 text-lg font-black leading-snug">
+        <Phrase>{subsidy.name}</Phrase>
+      </H>
       <p className="mt-1.5 text-sm leading-[1.85] text-ink-body">{subsidy.summary}</p>
 
       <dl className={`mt-5 grid gap-2.5 sm:grid-cols-2 ${wide ? "lg:grid-cols-3" : ""}`}>
         {subsidy.amounts.map((a) => (
           <div key={a.label} className="rounded-2xl bg-mist px-4 py-3">
-            <dt className="text-[0.8125rem] font-bold text-navy-900">{a.label}</dt>
+            <dt className="text-[0.8125rem] font-bold text-navy-900">
+              <Phrase>{a.label}</Phrase>
+            </dt>
             <dd className="mt-0.5">
               <span className="num text-[1.375rem] font-semibold leading-tight text-brand-700">{a.value}</span>
-              {a.note && <span className="mt-0.5 block text-xs leading-relaxed text-ink-mute">{a.note}</span>}
+              {a.note && (
+                <span className="mt-0.5 block text-xs leading-relaxed text-ink-mute">
+                  <Phrase>{a.note}</Phrase>
+                </span>
+              )}
             </dd>
           </div>
         ))}
@@ -59,7 +68,10 @@ export function SubsidyNote({ subsidy, headingLevel: H = "h3", wide = false }: {
 
       <footer className="mt-4 rounded-xl bg-paper-2 px-4 py-3 text-xs leading-relaxed text-ink-mute">
         <p>
-          <time dateTime={subsidy.checkedAt}>{formatDateJa(subsidy.checkedAt)}</time>に公式ページで確認した内容です。
+          <time dateTime={subsidy.checkedAt} className="ib">
+            {formatDateJa(subsidy.checkedAt)}
+          </time>
+          に<Phrase>公式ページで確認した内容です。</Phrase>
         </p>
         <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
           {subsidy.sources.map((s) => (

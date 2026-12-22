@@ -91,7 +91,9 @@ function Fig({ photo, sizes, aspect, frame }: { photo: BlockPhoto; sizes: string
   return (
     <figure>
       {frame ? <div className={`photo-frame ${frame === "r" ? "photo-frame-r" : ""}`}>{card}</div> : card}
-      <figcaption className="mt-2.5 text-xs leading-relaxed text-ink-mute">{photo.caption ?? "写真はイメージです"}</figcaption>
+      <figcaption className="mt-2.5 text-xs leading-relaxed text-ink-mute">
+        <Phrase>{photo.caption ?? "写真はイメージです"}</Phrase>
+      </figcaption>
     </figure>
   );
 }
@@ -148,7 +150,9 @@ function PhotoSteps({ items, photos }: { items: Item[]; photos: BlockPhoto[] }) 
               <Phrase>{it.title}</Phrase>
             </h3>
             <p className="mt-2 text-[0.9375rem] leading-[1.9]">{it.body}</p>
-            <p className="mt-3 text-xs leading-relaxed text-ink-mute">{photos[i].caption ?? "写真はイメージです"}</p>
+            <p className="mt-3 text-xs leading-relaxed text-ink-mute">
+              <Phrase>{photos[i].caption ?? "写真はイメージです"}</Phrase>
+            </p>
           </div>
         </li>
       ))}
@@ -201,7 +205,9 @@ function SpecTable({ service }: { service: Service }) {
   if (!t) return null;
   return (
     <div className="mt-10" {...reveal()}>
-      <p className="mb-3 font-heading text-[0.9375rem] font-bold text-navy-900">{t.caption}</p>
+      <p className="mb-3 font-heading text-[0.9375rem] font-bold text-navy-900">
+        <Phrase>{t.caption}</Phrase>
+      </p>
       <p className="mb-2 text-xs text-ink-mute sm:hidden">表は横にスクロールできます</p>
       {/* 横にスクロールする領域は、キーボードでも動かせるようにフォーカスを受ける */}
       <div className="table-wrap" tabIndex={0} role="region" aria-label={t.caption}>
@@ -620,7 +626,9 @@ export function ServiceBlockView({
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
             <SectionHeading id="works" eyebrow="当社の現場から" color="navy" title={`${service.shortName}の施工事例`} lead="当社が施工した現場の写真です。" />
             <Link href={workListPath(service.slug) ?? "/works"} className="link-arrow shrink-0" {...reveal(80)}>
-              {workListPath(service.slug) ? `${service.shortName}の施工事例の一覧` : "施工事例の一覧"}
+              <span>
+                <Phrase>{workListPath(service.slug) ? `${service.shortName}の施工事例の一覧` : "施工事例の一覧"}</Phrase>
+              </span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </div>
@@ -657,11 +665,11 @@ export function ServiceBlockView({
             <GuideMoreLinks links={localMore} />
             <p className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3" {...reveal(100)}>
               <Link href="/area/totsuka" className="btn btn-navy btn-sm">
-                横浜市戸塚区の住宅設備・リフォーム
+                <span><Phrase>横浜市戸塚区の住宅設備・リフォーム</Phrase></span>
                 <Icon name="arrowRight" className="btn-arrow size-4" />
               </Link>
               <Link href="/area" className="link-arrow">
-                対応エリア
+                <span><Phrase>対応エリア</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>

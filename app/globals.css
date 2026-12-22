@@ -355,12 +355,14 @@
     font-weight: 900;
   }
   .h-page {
-    font-size: clamp(1.625rem, 1.25rem + 1.6vw, 2.375rem);
+    /* --fit：長い文節のあるコラムの題名だけ（components/ui/Phrase.tsx の fitToScreen） */
+    font-size: min(clamp(1.625rem, 1.25rem + 1.6vw, 2.375rem), var(--fit, 100vw));
     line-height: 1.4;
     font-weight: 900;
   }
   .h-section {
-    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+    /* --fit：いちばん長い文節が幅に収まる大きさ（SectionHeading が、長い文節のある見出しにだけ付ける。cqi は、いちばん近い @container の幅） */
+    font-size: min(clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem), var(--fit, 100vw));
     line-height: 1.4;
     font-weight: 900;
   }
@@ -485,6 +487,12 @@
     text-underline-offset: 0.4em;
     transition: color 0.2s var(--ease-out-soft);
   }
+  /* 文節の塊（.ib・components/ui/Phrase.tsx）は inline-block なので、リンクの下線が届かない。塊にも同じ下線を引く */
+  .link-arrow .ib {
+    text-decoration: underline;
+    text-decoration-color: var(--color-sun-400);
+    text-decoration-thickness: 3px;
+  }
   .link-arrow:hover {
     color: var(--color-brand-700);
   }
@@ -507,6 +515,13 @@
     text-decoration-thickness: 1px;
   }
   .text-link:hover {
+    text-decoration-thickness: 2px;
+  }
+  .text-link .ib {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+  .text-link:hover .ib {
     text-decoration-thickness: 2px;
   }
   /* 丸いラベルのリンク（ページ内の案内、カテゴリの切り替え） */
@@ -1437,6 +1452,10 @@
   .ib {
     display: inline-block;
     max-width: 100%;
+  }
+  /* 隣り合う塊を 0.5px だけ重ねる。塊ごとに引いた下線の境目に、1画素のすき間が見えないようにする（2026-12-23） */
+  .ib + .ib {
+    margin-left: -0.5px;
   }
 }
 

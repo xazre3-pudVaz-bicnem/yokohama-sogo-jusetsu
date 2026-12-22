@@ -14,6 +14,7 @@ import { getAllPosts, getPostsByClusters, getPostsByService } from "@/lib/blog";
 import { reveal } from "@/lib/reveal";
 import { itemListSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * サービス別の施工事例の一覧（/works/service/<サービス>）。
@@ -103,11 +104,11 @@ export default async function WorksByServicePage({ params }: { params: Promise<{
             <p className="mt-2 text-[0.9375rem] leading-[1.95]">{service.summary}</p>
             <p className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
               <Link href={servicePath(service)} className="btn btn-navy btn-sm">
-                {service.shortName}のサービス内容
+                <span><Phrase>{service.shortName}のサービス内容</Phrase></span>
                 <Icon name="arrowRight" className="btn-arrow size-4" />
               </Link>
               <Link href="/works" className="link-arrow">
-                すべての施工事例
+                <span><Phrase>すべての施工事例</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>

@@ -22,6 +22,7 @@ import { reveal } from "@/lib/reveal";
 import { faqSchema, serviceSchema } from "@/lib/schema";
 import { buildMetadata } from "@/lib/seo";
 import { keywordsFor } from "@/data/seo-keyword-map";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * サービスの詳細ページの中身（data/services/*.ts の1件が1ページになる）。
@@ -174,14 +175,14 @@ export async function ServicePageView({ service: s }: { service: Service }) {
       {/* よくある質問 */}
       <section aria-labelledby="faq" className={`cv section ${faqOnCream ? "band band-cream deco-bl" : "bg-white"}`}>
         <div className="container-x grid gap-x-12 gap-y-8 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-4">
+          <div className="@container min-w-0 lg:col-span-4">
             <SectionHeading id="faq" eyebrow="よくある質問" title={`${s.shortName}のよくある質問`} />
             <div className="mt-4 hidden lg:block" {...reveal(120, "pop")}>
               <Illust image="illust/people-woman-think" width={152} className="h-auto w-32 animate-float-slow" />
             </div>
             <p className="mt-6">
               <Link href="/faq" className="btn btn-outline btn-sm">
-                よくある質問の一覧
+                <span><Phrase>よくある質問の一覧</Phrase></span>
                 <Icon name="arrowRight" className="btn-arrow size-4" />
               </Link>
             </p>
@@ -211,7 +212,9 @@ export async function ServicePageView({ service: s }: { service: Service }) {
             )}
             <p className="mt-6">
               <Link href={mainCluster ? `/blog/category/${mainCluster.id}` : "/blog"} className="link-arrow">
-                {mainCluster ? `「${mainCluster.name}」のコラム一覧` : "住宅設備コラム"}
+                <span>
+                  <Phrase>{mainCluster ? `「${mainCluster.name}」のコラム一覧` : "住宅設備コラム"}</Phrase>
+                </span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>

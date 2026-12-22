@@ -144,18 +144,20 @@ export default function BusinessPage() {
                   <div className="photo-card-sm relative aspect-[4/3]">
                     <PhotoFill image={p.key} alt={p.alt} sizes="(min-width: 640px) 32vw, 100vw" />
                   </div>
-                  <figcaption className="mt-2 text-xs leading-relaxed text-ink-mute">{p.caption}（当社施工）</figcaption>
+                  <figcaption className="mt-2 text-xs leading-relaxed text-ink-mute">
+                    <Phrase>{p.caption}（当社施工）</Phrase>
+                  </figcaption>
                 </figure>
               </li>
             ))}
           </ul>
           <p className="mt-8 flex flex-wrap gap-x-9 gap-y-3" {...reveal(80)}>
             <Link href="/works/air-conditioning-pipe-lagging" className="link-arrow">
-              この施工事例の詳細
+              <span><Phrase>この施工事例の詳細</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
             <Link href="/works" className="link-arrow">
-              施工事例の一覧
+              <span><Phrase>施工事例の一覧</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </p>
@@ -171,7 +173,9 @@ export default function BusinessPage() {
                 <li key={s.title} className="flex gap-5 py-5 sm:gap-7">
                   <span className="num w-6 shrink-0 text-[1.375rem] font-medium leading-[1.4] text-silver-500">{i + 1}</span>
                   <div>
-                    <h3 className="text-base font-bold leading-[1.75]">{s.title}</h3>
+                    <h3 className="text-base font-bold leading-[1.75]">
+                      <Phrase>{s.title}</Phrase>
+                    </h3>
                     <p className="mt-1.5 text-[0.9375rem] leading-[1.95]">{s.body}</p>
                   </div>
                 </li>

@@ -14,7 +14,8 @@ import { FaqList } from "@/components/ui/FaqList";
 import { Icon } from "@/components/ui/Icon";
 import { LineIcon } from "@/components/ui/LineIcon";
 import { PhotoFill } from "@/components/ui/Photo";
-import { Phrase } from "@/components/ui/Phrase";
+import { fitToScreen, Phrase } from "@/components/ui/Phrase";
+import { Chunks } from "@/components/ui/Chunks";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
 import { getArea } from "@/data/areas";
 import { creditOf } from "@/data/company";
@@ -27,7 +28,7 @@ import { img } from "@/lib/images";
 import { reveal } from "@/lib/reveal";
 import { blogPostingSchema, faqSchema } from "@/lib/schema";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { officeAddress, primaryPhone, siteConfig, telHref, lineUrl } from "@/lib/site";
+import { primaryPhone, siteConfig, telHref, lineUrl } from "@/lib/site";
 
 /**
  * コラムの記事ページ（content/blog/<slug>.md の1ファイルが1ページ）。
@@ -83,6 +84,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const relatedPosts = getRelatedPosts(all, p, 3);
   const cover = img(p.photo.image);
   const coverCredit = creditOf(p.photo.image);
+  const totsuka = siteConfig.offices.totsuka;
   const toc = p.headings.filter((h) => h.level === 2);
   const updated = p.updatedAt !== p.publishedAt;
 
@@ -112,7 +114,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   )}
                 </span>
               </p>
-              <h1 className="h-page mt-3 text-balance">
+              <h1 className="h-page mt-3 text-balance" style={fitToScreen(p.title)}>
                 <Phrase>{p.title}</Phrase>
               </h1>
               <p className="lead mt-5 max-w-none">{p.description}</p>
@@ -156,7 +158,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                     <li key={h.id}>
                       <a href={`#${h.id}`} className="group flex gap-3.5 py-1.5 text-[0.9375rem] leading-relaxed text-ink hover:text-brand-700">
                         <span className="num w-4 shrink-0 text-ink-mute">{i + 1}</span>
-                        <span className="underline-offset-4 group-hover:underline">{h.text}</span>
+                        <span className="underline-offset-4 group-hover:underline group-hover:[&_.ib]:underline">
+                          <Phrase>{h.text}</Phrase>
+                        </span>
                       </a>
                     </li>
                   ))}
@@ -170,20 +174,22 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 フォームの「相談したい工事」は、この記事のサービスにしておく。文は、サイトで確かめた表現（見積もり無料・現地調査）だけ */}
             {primary && (
               <aside aria-label="ご相談・お見積もり" className="mt-12 rounded-2xl bg-cream px-5 py-6 sm:px-8">
-                <p className="text-base font-bold leading-[1.8] text-ink">{primary.shortName}のお見積もりは無料です</p>
+                <p className="text-base font-bold leading-[1.8] text-ink">
+                  <Phrase>{primary.shortName}のお見積もりは無料です</Phrase>
+                </p>
                 {/* サービスのページへのリンクは、本文の中に必ずある（記事の決まり。lib/blog-generator/validate.ts）ので、ここでは繰り返さない */}
                 <p className="mt-1.5 text-[0.9375rem] leading-[1.95]">現地調査にうかがい、内訳の分かる見積書をお出しします。</p>
                 <div className="mt-5 grid gap-3 sm:flex sm:flex-wrap">
                   {form && (
                     <Link href={contactHref(primary.slug)} className="btn btn-primary btn-sm">
-                      フォームで相談する
+                      <span><Phrase>フォームで相談する</Phrase></span>
                       <Icon name="arrowRight" className="btn-arrow size-4" />
                     </Link>
                   )}
                   {line && (
                     <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm" data-cv="line">
                       <LineIcon className="size-5" />
-                      LINE で相談する
+                      <span><Phrase>LINE で相談する</Phrase></span>
                     </a>
                   )}
                   {!form && phone && (
@@ -215,11 +221,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 <ul className="mt-3 space-y-1.5 text-[0.8125rem] leading-relaxed">
                   {p.sources.map((s) => (
                     <li key={s.url}>
-                      <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link inline-flex items-center gap-1 !font-normal">
+                      <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link mr-2 inline-flex items-center gap-1 !font-normal">
                         {s.title}
                         <Icon name="arrowUpRight" className="size-3" />
                       </a>
-                      <span className="ml-2 text-ink-mute">（{formatDateJa(s.checkedAt)}に確認）</span>
+                      <span className="ib text-ink-mute">（{formatDateJa(s.checkedAt)}に確認）</span>
                     </li>
                   ))}
                 </ul>
@@ -279,8 +285,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 </dd>
                 <dt className="font-bold text-ink-mute">運営会社</dt>
                 <dd>
-                  {siteConfig.name}（{siteConfig.offices.totsuka.label}：{officeAddress("totsuka")}）
-                  <Link href="/company" className="text-link ml-2">
+                  <Chunks parts={[siteConfig.name, `（${totsuka.label}：`, totsuka.prefecture, totsuka.city, `${totsuka.street}）`]} />
+                  <Link href="/company" className="text-link ml-2 inline-block">
                     会社案内
                   </Link>
                 </dd>
@@ -305,7 +311,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   <p className="mt-6 flex flex-wrap gap-x-9 gap-y-3">
                     {relatedAreas.map((a) => (
                       <Link key={a.slug} href={`/area/${a.slug}`} className="link-arrow !text-sm">
-                        {a.name}の住宅設備・リフォーム
+                        <span><Phrase>{a.name}の住宅設備・リフォーム</Phrase></span>
                         <Icon name="arrowRight" className="size-3.5" />
                       </Link>
                     ))}
@@ -329,7 +335,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
               <SectionHeading id="post-works" title={`${relatedServices[0].shortName}の施工事例`} />
               <Link href="/works" className="link-arrow shrink-0" {...reveal(80)}>
-                施工事例の一覧
+                <span><Phrase>施工事例の一覧</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </div>
@@ -359,7 +365,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               </ul>
               <p className="mt-7">
                 <Link href={`/blog/category/${p.category}`} className="link-arrow">
-                  「{p.cluster.name}」のコラム一覧
+                  <span><Phrase>「{p.cluster.name}」のコラム一覧</Phrase></span>
                   <Icon name="arrowRight" className="size-4" />
                 </Link>
               </p>

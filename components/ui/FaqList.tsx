@@ -15,8 +15,8 @@ export function FaqList({ faqs, openFirst = false }: { faqs: { q: string; a: str
   return (
     <div className="space-y-3">
       {faqs.map((f, i) => (
-        <details key={f.q} className="card card-line group px-4 sm:px-6" open={openFirst && i === 0}>
-          <summary className="flex items-start gap-3 py-4 sm:gap-4 sm:py-5">
+        <details key={f.q} className="card card-line group px-4 max-[359px]:px-3 sm:px-6" open={openFirst && i === 0}>
+          <summary className="flex items-start gap-3 py-4 max-[359px]:gap-2 sm:gap-4 sm:py-5">
             <span className="num grid size-7 shrink-0 place-items-center rounded-full bg-brand-600 text-sm font-semibold leading-none text-white" aria-hidden="true">
               Q
             </span>
@@ -29,7 +29,7 @@ export function FaqList({ faqs, openFirst = false }: { faqs: { q: string; a: str
               <span className="absolute h-2.5 w-0.5 rounded bg-current transition-transform duration-300 group-open:scale-y-0" />
             </span>
           </summary>
-          <div className="flex items-start gap-3 border-t-2 border-dotted border-silver-300 py-4 sm:gap-4 sm:py-5">
+          <div className="flex items-start gap-3 border-t-2 border-dotted border-silver-300 py-4 max-[359px]:gap-2 sm:gap-4 sm:py-5">
             <span className="num grid size-7 shrink-0 place-items-center rounded-full bg-navy-900 text-sm font-semibold leading-none text-white" aria-hidden="true">
               A
             </span>
@@ -60,7 +60,7 @@ function AnswerLink({ link }: { link?: FaqLink }) {
   return (
     <p className="mt-2.5">
       <Link href={href} className="link-arrow text-[0.9063rem]">
-        {label}
+        <span><Phrase>{label}</Phrase></span>
         <Icon name="arrowRight" className="size-4" />
       </Link>
     </p>

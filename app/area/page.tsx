@@ -10,7 +10,10 @@ import { creditOf } from "@/data/company";
 import { reveal } from "@/lib/reveal";
 import { keywordsFor } from "@/data/seo-keyword-map";
 import { buildMetadata } from "@/lib/seo";
-import { siteConfig, officeAddressWithPostal, officeMapUrl, type OfficeKey } from "@/lib/site";
+import { siteConfig, officeMapUrl, type OfficeKey } from "@/lib/site";
+import { Phrase } from "@/components/ui/Phrase";
+import { OfficeAddress } from "@/components/ui/OfficeAddress";
+import { NameList } from "@/components/ui/Chunks";
 
 /**
  * 対応エリア
@@ -40,7 +43,10 @@ export default function AreaIndexPage() {
         title={
           <>
             <span className="ib">戸塚区を中心に、</span>
-            <span className="ib">横浜市全域・神奈川・東京へ。</span>
+            {/* 1行に入りきらない幅では、「・」の後ろで折り返す */}
+            <span className="ib">
+              <Phrase>横浜市全域・神奈川・東京へ。</Phrase>
+            </span>
           </>
         }
         lead="横浜総合住設は、横浜市戸塚区にオフィスを置き、横浜を中心に神奈川・東京エリアで工事を行っています。お見積もりは無料で、現地調査にうかがいます。"
@@ -57,8 +63,8 @@ export default function AreaIndexPage() {
             {credit && (
               <figcaption className="mt-2 text-[0.6875rem] text-ink-mute">
                 戸塚駅周辺。写真：
-                <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">
-                  {credit.author}
+                <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline [&_.ib]:underline">
+                  <Phrase>{credit.author}</Phrase>
                 </a>
                 （
                 <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline">
@@ -79,17 +85,21 @@ export default function AreaIndexPage() {
                 <div key={f.label} className="rounded-2xl bg-mist px-4 py-3.5">
                   <dt className="text-xs font-bold text-ink-mute">{f.label}</dt>
                   <dd className="num mt-0.5 text-[1.5rem] font-medium text-navy-900">{f.value}</dd>
-                  {f.note && <dd className="mt-0.5 text-[0.6875rem] leading-snug text-ink-mute">{f.note}</dd>}
+                  {f.note && (
+                    <dd className="mt-0.5 text-[0.6875rem] leading-snug text-ink-mute">
+                      <Phrase>{f.note}</Phrase>
+                    </dd>
+                  )}
                 </div>
               ))}
             </dl>
             <p className="mt-5 text-[0.8125rem] leading-[2] text-ink-body" {...reveal(100)}>
               <span className="font-bold text-ink">区内の町：</span>
-              {totsuka.towns?.join("・")}
+              <NameList names={totsuka.towns ?? []} />
             </p>
             <p className="mt-7" {...reveal(140)}>
               <Link href="/area/totsuka" className="link-arrow">
-                戸塚区の住宅設備・リフォーム
+                <span><Phrase>戸塚区の住宅設備・リフォーム</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>
@@ -119,7 +129,7 @@ export default function AreaIndexPage() {
             </ul>
             <p className="mt-7" {...reveal(120)}>
               <Link href="/area/yokohama" className="link-arrow">
-                横浜市の対応エリアと支援制度
+                <span><Phrase>横浜市の対応エリアと支援制度</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>
@@ -147,7 +157,7 @@ export default function AreaIndexPage() {
                 <div key={key} className="sm:!grid-cols-[7.5rem_1fr]">
                   <dt>{siteConfig.offices[key].label}</dt>
                   <dd>
-                    {officeAddressWithPostal(key)}
+                    <OfficeAddress office={key} />
                     <a href={officeMapUrl(key)} target="_blank" rel="noopener noreferrer" className="text-link ml-3 inline-flex items-center gap-1 text-sm">
                       地図
                       <Icon name="arrowUpRight" className="size-3.5" />

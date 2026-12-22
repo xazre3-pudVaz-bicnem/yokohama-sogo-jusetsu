@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
+import { Phrase } from "@/components/ui/Phrase";
+import { OfficeAddress } from "@/components/ui/OfficeAddress";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { siteConfig, primaryPhone, officeAddressWithPostal } from "@/lib/site";
+import { siteConfig, primaryPhone } from "@/lib/site";
 
 /**
  * プライバシーポリシー
@@ -129,7 +131,9 @@ export default function PrivacyPage() {
           <p>個人情報の取り扱いについてのお問い合わせは、次の窓口までお願いします。</p>
           <dl className="not-prose mt-4 rounded-2xl bg-paper-2 p-5 text-[0.9375rem] leading-[1.9]">
             <dt className="font-bold text-ink">{siteConfig.name}</dt>
-            <dd>{officeAddressWithPostal("head")}</dd>
+            <dd>
+              <OfficeAddress office="head" />
+            </dd>
             {phone && <dd className="num">電話：{phone}</dd>}
             {email && <dd>メール：{email}</dd>}
             <dd>
@@ -151,15 +155,22 @@ export default function PrivacyPage() {
           <div className="prose-jp">
             {sections.map((s) => (
               <section key={s.title}>
-                <h2>{s.title}</h2>
+                <h2>
+                  <Phrase>{s.title}</Phrase>
+                </h2>
                 {s.body}
               </section>
             ))}
             <p className="!mt-12 text-sm text-ink-mute">
-              制定日：<time dateTime={ENACTED}>{formatDateJa(ENACTED)}</time>
+              <span className="ib">
+                制定日：<time dateTime={ENACTED}>{formatDateJa(ENACTED)}</time>
+              </span>
               {REVISED && (
                 <>
-                  ／最終改定日：<time dateTime={REVISED}>{formatDateJa(REVISED)}</time>
+                  ／
+                  <span className="ib">
+                    最終改定日：<time dateTime={REVISED}>{formatDateJa(REVISED)}</time>
+                  </span>
                 </>
               )}
             </p>

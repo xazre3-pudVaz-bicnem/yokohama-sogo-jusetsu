@@ -2,8 +2,10 @@ import Link from "next/link";
 import { Logo } from "@/components/layout/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { LineIcon } from "@/components/ui/LineIcon";
+import { Phrase } from "@/components/ui/Phrase";
+import { OfficeAddress } from "@/components/ui/OfficeAddress";
 import { footerNav, footerAreaNav, serviceNav } from "@/lib/nav";
-import { siteConfig, primaryPhone, telHref, lineUrl, receptionHours, officeAddressWithPostal, officeMapUrl, type OfficeKey } from "@/lib/site";
+import { siteConfig, primaryPhone, telHref, lineUrl, receptionHours, officeMapUrl, type OfficeKey } from "@/lib/site";
 
 /**
  * フッター。会社名・所在地・電話番号（NAP）は lib/site.ts から出す。表記を全ページでそろえるため、ここに直接書かない。
@@ -23,8 +25,10 @@ export function Footer() {
         <div>
           <Logo onDark size="lg" />
           <p className="mt-6 max-w-md text-sm leading-loose text-silver-300">
-            {siteConfig.primaryArea.city}
-            {siteConfig.primaryArea.ward}を中心に、住宅設備・リフォーム・外壁塗装・太陽光発電・造園の工事を行っています。
+            <Phrase>
+              {siteConfig.primaryArea.city}
+              {siteConfig.primaryArea.ward}を中心に、住宅設備・リフォーム・外壁塗装・太陽光発電・造園の工事を行っています。
+            </Phrase>
           </p>
 
           <dl className="mt-7 space-y-4 text-sm">
@@ -32,8 +36,8 @@ export function Footer() {
               <div key={key} className="flex gap-3">
                 <dt className="w-[5.5rem] shrink-0 font-bold text-white">{siteConfig.offices[key].label}</dt>
                 <dd>
-                  <a href={officeMapUrl(key)} target="_blank" rel="noopener noreferrer" className="leading-relaxed underline-offset-4 hover:text-white hover:underline">
-                    {officeAddressWithPostal(key)}
+                  <a href={officeMapUrl(key)} target="_blank" rel="noopener noreferrer" className="leading-relaxed underline-offset-4 hover:text-white hover:underline hover:[&_.ib]:underline">
+                    <OfficeAddress office={key} />
                   </a>
                 </dd>
               </div>
@@ -42,10 +46,10 @@ export function Footer() {
               <div className="flex gap-3">
                 <dt className="w-[5.5rem] shrink-0 font-bold text-white">電話</dt>
                 <dd>
-                  <a href={telHref(phone)} className="num text-lg font-semibold tracking-wider text-white hover:text-sky-300" data-cv="tel">
+                  <a href={telHref(phone)} className="num text-lg font-semibold tracking-wider text-white hover:text-sky-300 sm:mr-2" data-cv="tel">
                     {phone}
                   </a>
-                  {hours && <span className="block text-xs text-silver-400 sm:ml-2 sm:inline">受付 {hours}</span>}
+                  {hours && <span className="block text-xs text-silver-400 sm:inline-block">受付 {hours}</span>}
                 </dd>
               </div>
             )}
@@ -103,8 +107,10 @@ export function Footer() {
                   <ul className="mt-1">
                     {cat.links.map((s) => (
                       <li key={s.href}>
-                        <Link href={s.href} className="inline-flex min-h-10 items-center text-sm leading-snug text-silver-200 underline-offset-4 hover:text-white hover:underline">
-                          {s.label}
+                        <Link href={s.href} className="inline-flex min-h-10 items-center text-sm leading-snug text-silver-200 underline-offset-4 hover:text-white hover:underline hover:[&_.ib]:underline">
+                          <span>
+                            <Phrase>{s.label}</Phrase>
+                          </span>
                         </Link>
                       </li>
                     ))}
@@ -120,8 +126,10 @@ export function Footer() {
               <ul className="mt-3">
                 {footerAreaNav.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="inline-flex min-h-10 items-center text-sm leading-snug text-silver-200 underline-offset-4 hover:text-white hover:underline">
-                      {l.label}
+                    <Link href={l.href} className="inline-flex min-h-10 items-center text-sm leading-snug text-silver-200 underline-offset-4 hover:text-white hover:underline hover:[&_.ib]:underline">
+                      <span>
+                        <Phrase>{l.label}</Phrase>
+                      </span>
                     </Link>
                   </li>
                 ))}
@@ -132,8 +140,10 @@ export function Footer() {
               <ul className="mt-3">
                 {footerNav.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="inline-flex min-h-10 items-center text-sm leading-snug text-silver-200 underline-offset-4 hover:text-white hover:underline">
-                      {l.label}
+                    <Link href={l.href} className="inline-flex min-h-10 items-center text-sm leading-snug text-silver-200 underline-offset-4 hover:text-white hover:underline hover:[&_.ib]:underline">
+                      <span>
+                        <Phrase>{l.label}</Phrase>
+                      </span>
                     </Link>
                   </li>
                 ))}
@@ -145,11 +155,15 @@ export function Footer() {
               <ul className="mt-3 space-y-2">
                 {Object.values(siteConfig.specialtySites).map((site) => (
                   <li key={site.url}>
-                    <a href={site.url} target="_blank" rel="noopener" className="inline-flex min-h-10 items-center gap-1.5 text-sm leading-snug text-silver-200 underline-offset-4 hover:text-white hover:underline">
-                      {site.label}
+                    <a href={site.url} target="_blank" rel="noopener" className="inline-flex min-h-10 items-center gap-1.5 text-sm leading-snug text-silver-200 underline-offset-4 hover:text-white hover:underline hover:[&_.ib]:underline">
+                      <span>
+                        <Phrase>{site.label}</Phrase>
+                      </span>
                       <Icon name="arrowUpRight" className="size-3.5" />
                     </a>
-                    <p className="text-xs leading-relaxed text-silver-400">{site.about}</p>
+                    <p className="text-xs leading-relaxed text-silver-400">
+                      <Phrase>{site.about}</Phrase>
+                    </p>
                   </li>
                 ))}
               </ul>

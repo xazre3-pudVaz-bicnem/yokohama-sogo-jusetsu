@@ -70,7 +70,7 @@ export function PostGrid({ posts }: { posts: Post[] }) {
           <p className="mt-3 text-[0.9375rem] leading-[1.95]">{first.description}</p>
           <p className="mt-5">
             <Link href={`/blog/${first.slug}`} className="btn btn-navy btn-sm">
-              この記事を読む
+              <span><Phrase>この記事を読む</Phrase></span>
               <Icon name="arrowRight" className="btn-arrow size-4" />
             </Link>
           </p>

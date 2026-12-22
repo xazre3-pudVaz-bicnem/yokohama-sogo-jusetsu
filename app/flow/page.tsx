@@ -56,13 +56,13 @@ export default function FlowPage() {
         <div className="container-x">
           <ol className="relative mx-auto max-w-[56rem]">
             {flowSteps.map((s, i) => (
-              <li key={s.id} id={s.id} className="relative flex scroll-mt-28 gap-3.5 pb-6 last:pb-0 sm:gap-6" {...reveal()}>
+              <li key={s.id} id={s.id} className="relative flex scroll-mt-28 gap-3.5 pb-6 last:pb-0 max-[359px]:gap-2.5 sm:gap-6" {...reveal()}>
                 {i < flowSteps.length - 1 && <span className="absolute bottom-0 left-[1.3125rem] top-11 w-0.5 bg-brand-200 sm:left-[1.6875rem] sm:top-14" aria-hidden="true" />}
                 <span className="num relative grid size-11 shrink-0 place-items-center rounded-full bg-brand-600 text-lg font-semibold text-white shadow-card sm:size-14 sm:text-xl">{i + 1}</span>
-                <div className="card card-line grid flex-1 gap-x-6 px-5 py-5 sm:grid-cols-[1fr_7rem] sm:px-7 sm:py-6">
+                <div className="card card-line grid flex-1 gap-x-6 px-5 py-5 max-[359px]:px-4 sm:grid-cols-[1fr_7rem] sm:px-7 sm:py-6">
                   <div>
                     <div className="flex items-start justify-between gap-3">
-                      <h2 className="text-[1.25rem] font-black leading-snug sm:text-[1.375rem]">
+                      <h2 className="text-[1.25rem] font-black leading-snug max-[359px]:text-[1.125rem] sm:text-[1.375rem]">
                         <Phrase>{s.title}</Phrase>
                       </h2>
                       {/* 狭い画面では、工程のイラストを見出しの右に小さく出す */}
@@ -71,15 +71,23 @@ export default function FlowPage() {
                       </span>
                     </div>
                     <p className="mt-2">
-                      <span className="tag tag-blue">{s.lead}</span>
+                      <span className="tag tag-blue">
+                        <span>
+                          <Phrase>{s.lead}</Phrase>
+                        </span>
+                      </span>
                     </p>
                     <p className="mt-3 text-[0.9688rem] leading-[2.05]">{s.body}</p>
                     {s.prepare && (
                       <div className="mt-4 rounded-2xl bg-cream px-5 py-4">
-                        <p className="font-heading text-[0.8125rem] font-bold text-navy-900">ご用意いただくとよいもの</p>
+                        <p className="font-heading text-[0.8125rem] font-bold text-navy-900">
+                          <Phrase>ご用意いただくとよいもの</Phrase>
+                        </p>
                         <ul className="dash-list mt-1.5 space-y-1 text-[0.9375rem]">
                           {s.prepare.map((p) => (
-                            <li key={p}>{p}</li>
+                            <li key={p}>
+                              <Phrase>{p}</Phrase>
+                            </li>
                           ))}
                         </ul>
                       </div>
@@ -112,11 +120,11 @@ export default function FlowPage() {
             </ul>
             <p className="mt-7 flex flex-wrap gap-x-9 gap-y-3">
               <Link href="/faq" className="link-arrow">
-                よくある質問
+                <span><Phrase>よくある質問</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
               <Link href="/service" className="link-arrow">
-                サービス一覧
+                <span><Phrase>サービス一覧</Phrase></span>
                 <Icon name="arrowRight" className="size-4" />
               </Link>
             </p>

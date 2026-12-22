@@ -11,6 +11,8 @@ import { img } from "@/lib/images";
 import { keywordsFor } from "@/data/seo-keyword-map";
 import { buildMetadata } from "@/lib/seo";
 import { siteConfig, primaryPhone, mobilePhone, telHref, lineUrl, contactWays, receptionHours } from "@/lib/site";
+import { Chunks } from "@/components/ui/Chunks";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * お問い合わせ・無料見積もり
@@ -87,7 +89,7 @@ export default function ContactPage() {
                     公式アカウントを友だちに追加して、メッセージでご相談いただけます。機器の型番のシールや、設置場所の写真もお送りください。
                     <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm mt-3 w-full" data-cv="line">
                       <LineIcon className="size-5" />
-                      LINE で相談する
+                      <span><Phrase>LINE で相談する</Phrase></span>
                     </a>
                     {/* パソコンで見ている方は、ボタンを押しても LINE を開けないことが多いので、スマホで読み取る QR コードを出す */}
                     <span className="mt-4 hidden items-center gap-4 md:flex">
@@ -114,7 +116,10 @@ export default function ContactPage() {
                   <dd className="mt-1 text-[0.9375rem] leading-[1.9]">
                     メッセージでもご相談いただけます。
                     <a href={instagram} target="_blank" rel="noopener noreferrer" className="text-link mt-0.5 inline-flex items-center gap-1 break-all text-[0.875rem] tracking-normal">
-                      @{siteConfig.social.instagramHandle}
+                      {/* 1行に入りきらない幅では、単語の切れ目で折り返す（「…solution／s」のように、最後の1文字だけが次の行に落ちないように） */}
+                      <span>
+                        <Chunks parts={`@${siteConfig.social.instagramHandle}`.split(/(?=total|housing|solutions)/)} />
+                      </span>
                       <Icon name="arrowUpRight" className="size-3.5 shrink-0" />
                     </a>
                   </dd>
@@ -136,7 +141,7 @@ export default function ContactPage() {
                   </ol>
                   <p className="mt-4">
                     <Link href="/flow" className="link-arrow !text-sm">
-                      工事の流れ
+                      <span><Phrase>工事の流れ</Phrase></span>
                       <Icon name="arrowRight" className="size-3.5" />
                     </Link>
                   </p>
@@ -173,7 +178,7 @@ export default function ContactPage() {
                     <p className="mt-3">
                       <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm" data-cv="line">
                         <LineIcon className="size-5" />
-                        LINE で相談する
+                        <span><Phrase>LINE で相談する</Phrase></span>
                       </a>
                     </p>
                   )}
