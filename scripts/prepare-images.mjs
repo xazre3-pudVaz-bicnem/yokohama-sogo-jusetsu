@@ -397,6 +397,32 @@ for (const [file, key, region] of ALBUM_2026_12_18) {
   await emit(key, source.resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }));
 }
 
+// 2026-12-25 に受け取った写真（太陽光発電の工事20枚と、LINE アルバム「エアコン修理」16枚）。
+// 元の写真は assets/line/2026-12-25/<工事>/NN.jpg（元のファイル名との対応は同じフォルダの index.json）。
+// 屋根の写真はご近所の家と街並みを、室内の写真は家具・置いてある物を切り落とす。masks は、銘板の製造番号と二次元コード（元の写真の座標）
+const ALBUM_2026_12_25 = [
+  ["solar-power-conditioner/322.jpg", "works/solar-roof-panels", { left: 380, top: 330, width: 1097, height: 778 }],
+  ["solar-power-conditioner/321.jpg", "works/solar-roof-wiring", { left: 260, top: 350, width: 1140, height: 758 }],
+  ["solar-power-conditioner/317.jpg", "works/solar-power-conditioner", { left: 220, top: 240, width: 888, height: 666 }],
+  ["solar-power-conditioner/324.jpg", "works/solar-power-conditioner-label", { left: 350, top: 400, width: 720, height: 480 }, [{ left: 632, top: 800, width: 226, height: 54 }, { left: 862, top: 766, width: 84, height: 82 }]],
+  ["solar-power-conditioner/310.jpg", "works/solar-switchboard-wiring", { left: 160, top: 100, width: 1190, height: 893 }],
+  ["solar-power-conditioner/316.jpg", "works/solar-switchboard-after", { left: 340, top: 200, width: 1000, height: 750 }],
+  ["aircon-repair/15.jpg", "works/aircon-repair-flare", { left: 0, top: 700, width: 3024, height: 2268 }],
+  ["aircon-repair/02.jpg", "works/aircon-repair-frost", { left: 150, top: 600, width: 958, height: 718 }],
+  ["aircon-repair/16.jpg", "works/aircon-repair-old-valve", { left: 900, top: 1300, width: 3384, height: 2538 }],
+  ["aircon-repair/11.jpg", "works/aircon-repair-duct", { left: 1000, top: 1000, width: 2600, height: 3400 }],
+  ["aircon-repair/09.jpg", "works/aircon-repair-hose", { left: 0, top: 700, width: 3024, height: 2268 }],
+];
+for (const [file, key, region, masks = []] of ALBUM_2026_12_25) {
+  let buf = await sharp(path.join(lineDir, "2026-12-25", file)).rotate().png().toBuffer();
+  for (const m of masks) {
+    const small = await sharp(buf).extract(m).resize(Math.max(2, Math.round(m.width / 16)), Math.max(2, Math.round(m.height / 16)), { kernel: "cubic" }).toBuffer();
+    const patch = await sharp(small).resize(m.width, m.height, { kernel: "cubic" }).blur(2).png().toBuffer();
+    buf = await sharp(buf).composite([{ input: patch, left: m.left, top: m.top }]).png().toBuffer();
+  }
+  await emit(key, sharp(buf).extract(region).resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }));
+}
+
 /* ------------------------------------------------------------------ */
 /* 4. 会社の写真・出典の表示が必要な写真                                */
 /* ------------------------------------------------------------------ */

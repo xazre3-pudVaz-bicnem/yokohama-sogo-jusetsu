@@ -29,7 +29,7 @@ export const solar: Service = {
   },
   h1: "太陽光発電の設置工事",
   lead: "太陽光発電の発電量は、屋根の向き、勾配、まわりの建物や木の影によって変わります。現地で屋根の状態まで確認したうえで、載せるかどうか、どれだけ載せるかをご提案します。蓄電池との組み合わせや、使える補助金についてもご案内します。",
-  updatedAt: "2026-12-14",
+  updatedAt: "2026-12-25",
   worries: [
     "電気代が上がって、対策を考えている",
     "うちの屋根に載せられるのか分からない",
@@ -188,6 +188,7 @@ export const solar: Service = {
     { type: "guide", id: "use", variant: "columns" },
     { type: "guide", id: "timing", variant: "rows" },
     { type: "menu", heading: "太陽光発電の対応工事", variant: "photo" },
+    { type: "works" },
     { type: "note" },
     { type: "subsidy" },
     { type: "signs", heading: "太陽光発電の設置で迷うこと" },

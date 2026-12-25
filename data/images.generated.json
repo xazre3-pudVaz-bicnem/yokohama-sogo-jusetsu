@@ -609,6 +609,31 @@
     "width": 1211,
     "height": 1600
   },
+  "works/aircon-repair-duct": {
+    "src": "/images/works/aircon-repair-duct.webp",
+    "width": 1224,
+    "height": 1600
+  },
+  "works/aircon-repair-flare": {
+    "src": "/images/works/aircon-repair-flare.webp",
+    "width": 1600,
+    "height": 1200
+  },
+  "works/aircon-repair-frost": {
+    "src": "/images/works/aircon-repair-frost.webp",
+    "width": 958,
+    "height": 718
+  },
+  "works/aircon-repair-hose": {
+    "src": "/images/works/aircon-repair-hose.webp",
+    "width": 1600,
+    "height": 1200
+  },
+  "works/aircon-repair-old-valve": {
+    "src": "/images/works/aircon-repair-old-valve.webp",
+    "width": 1600,
+    "height": 1200
+  },
   "works/attic-wiring": {
     "src": "/images/works/attic-wiring.webp",
     "width": 1108,
@@ -848,6 +873,36 @@
     "src": "/images/works/painting-roof-mid.webp",
     "width": 368,
     "height": 276
+  },
+  "works/solar-power-conditioner": {
+    "src": "/images/works/solar-power-conditioner.webp",
+    "width": 888,
+    "height": 666
+  },
+  "works/solar-power-conditioner-label": {
+    "src": "/images/works/solar-power-conditioner-label.webp",
+    "width": 720,
+    "height": 480
+  },
+  "works/solar-roof-panels": {
+    "src": "/images/works/solar-roof-panels.webp",
+    "width": 1097,
+    "height": 778
+  },
+  "works/solar-roof-wiring": {
+    "src": "/images/works/solar-roof-wiring.webp",
+    "width": 1140,
+    "height": 758
+  },
+  "works/solar-switchboard-after": {
+    "src": "/images/works/solar-switchboard-after.webp",
+    "width": 1000,
+    "height": 750
+  },
+  "works/solar-switchboard-wiring": {
+    "src": "/images/works/solar-switchboard-wiring.webp",
+    "width": 1190,
+    "height": 893
   },
   "works/stove-gas-connection-cabinet": {
     "src": "/images/works/stove-gas-connection-cabinet.webp",
