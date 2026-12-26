@@ -37,8 +37,8 @@ const FIXED_UPDATED: Record<string, string> = {
   "/flow": "2026-10-09",
   "/faq": "2026-12-26",
   "/subsidy/2027": SUBSIDY_2027_UPDATED,
-  "/contact": "2026-10-09",
-  "/privacy": "2026-10-09",
+  "/contact": "2026-12-26",
+  "/privacy": "2026-12-26",
   "/blog": "2026-10-06",
 };
 

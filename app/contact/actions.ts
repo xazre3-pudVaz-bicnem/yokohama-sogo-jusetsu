@@ -1,7 +1,11 @@
 "use server";
 
-import { inquirySchema, isContactFormEnabled, type Inquiry } from "@/lib/contact";
-import { INQUIRY_FIELDS, inquiryLabels, type InquiryField, type InquiryState } from "@/lib/contact-fields";
+import { headers } from "next/headers";
+import { after } from "next/server";
+import { inquiryTopicKeys } from "@/data/services";
+import { checkPhotos, inquirySchema, isAutoReplyOn, isContactFormEnabled, type CheckedPhoto, type Inquiry } from "@/lib/contact";
+import { INQUIRY_FIELDS, PREF_EMAIL, type InquiryField, type InquiryState } from "@/lib/contact-fields";
+import { createSendLimiter, customerMail, staffMail } from "@/lib/contact-mail";
 import { siteConfig, primaryPhone, lineUrl } from "@/lib/site";
 
 /**
@@ -12,10 +16,14 @@ import { siteConfig, primaryPhone, lineUrl } from "@/lib/site";
  *     CONTACT_TO_EMAIL   … 受け取るメールアドレス。複数はカンマ区切り（必須）
  *     CONTACT_FROM_EMAIL … 差出人（任意）。未設定なら、本番ドメインの noreply@（下の defaultFrom）。
  *                           Resend で、そのドメインを認証しておくこと（yokohama-sogo-jusetsu.com は 2026-10-09 に認証済み）
- *     CONTACT_AUTOREPLY  … "1" にすると、メールアドレスを入力した方へ受付のお知らせを送る（差出人のドメイン認証が必要）
  * - 迷惑送信の対策：人には見えない入力欄（honeypot。当たったら成功の表示だけ）と、
  *   ページを開いてから送信までの時間（画面側で測る。早すぎたら、もう一度押してもらう）。
  * - 検査に落ちたときは、入力値をそのまま返す（React 19 のフォームは送信後に入力欄を空にするため）。
+ * - 写真（photos。4枚まで。2026-12-26 から）は、画面側で縮めたものが届く。中身が画像かを確かめ、メールの添付として送るだけで、
+ *   保存しない（lib/contact.ts の checkPhotos）。
+ * - 受付の確認のメール（2026-12-26 から）：メールアドレスを入れた方にだけ、会社へのお知らせが送れたあとで、画面を返してから送る（after）。
+ *   送れなくても、お問い合わせは届いている（失敗は記録に残すだけで、画面には出さない）。同じアドレスには1時間に2通まで、
+ *   同じ送信元（IP）からは1時間に5通まで（会社へのお知らせは、この上限で止めない）。入り切りは lib/contact.ts の isAutoReplyOn。
  */
 
 /** ページを開いてから、これより早い送信は、人の操作ではないとみなす（ミリ秒）。必須の3項目を、人はこの時間では埋めて送れない */
@@ -27,6 +35,10 @@ const MIN_FILL_MS = 3000;
  * 自動入力で埋まると、ふつうのお客様の送信が、成功の表示のまま捨てられる。
  */
 const TRAP_FIELD = "subject";
+
+const HOUR_MS = 60 * 60 * 1000;
+const allowByAddress = createSendLimiter(2, HOUR_MS);
+const allowByIp = createSendLimiter(5, HOUR_MS);
 
 export async function submitInquiry(prev: InquiryState, formData: FormData): Promise<InquiryState> {
   const attempt = prev.attempt + 1;
@@ -57,33 +69,35 @@ export async function submitInquiry(prev: InquiryState, formData: FormData): Pro
     return { status: "error", message: "入力内容をご確認ください。", errors, values: raw, attempt };
   }
 
+  const files = formData.getAll("photos").filter((f): f is File => typeof f === "object" && f !== null && "arrayBuffer" in f);
+  const photos = await checkPhotos(files);
+  if (!photos.ok) return { status: "error", message: "写真をご確認ください。", errors: { photos: photos.message }, values: raw, attempt };
+
+  const phone = primaryPhone();
+  const fallback = `${phone ? `お電話（${phone}）` : "お電話"}${lineUrl() ? "または LINE " : ""}でご連絡ください。`;
+
   if (!isContactFormEnabled()) {
-    const phone = primaryPhone();
-    return {
-      status: "unavailable",
-      message: `ただいまフォームからの送信を準備しています。お手数ですが、${phone ? `お電話（${phone}）` : "お電話"}${lineUrl() ? "または LINE " : ""}でご連絡ください。`,
-      values: raw,
-      attempt,
-    };
+    return { status: "unavailable", message: `ただいまフォームからの送信を準備しています。お手数ですが、${fallback}`, values: raw, attempt };
   }
 
+  const now = new Date();
   try {
-    await sendNotification(parsed.data);
-    if (process.env.CONTACT_AUTOREPLY === "1" && parsed.data.email) {
-      // 受付のお知らせは、失敗してもお問い合わせ自体は受け付ける
-      await sendAutoReply(parsed.data).catch((e) => console.error("[contact] 受付メールの送信に失敗しました", e));
-    }
-    return { status: "success", attempt };
+    await sendNotification(parsed.data, photos.photos, now);
   } catch (e) {
     console.error("[contact] 送信に失敗しました", e);
-    const phone = primaryPhone();
-    return {
-      status: "error",
-      message: `送信できませんでした。時間をおいてもう一度お試しいただくか、${phone ? `お電話（${phone}）` : "お電話"}${lineUrl() ? "または LINE " : ""}でご連絡ください。`,
-      values: raw,
-      attempt,
-    };
+    return { status: "error", message: `送信できませんでした。時間をおいてもう一度お試しいただくか、${fallback}`, values: raw, attempt };
   }
+
+  // ここから先は、お問い合わせが会社に届いたあと。失敗しても成功として返す（もう一度送らせない）
+  let autoReply = false;
+  try {
+    autoReply = await mayAutoReply(parsed.data.email);
+    if (autoReply) after(() => sendReceipt(parsed.data, photos.photos.length, now).catch((e) => console.error("[contact] 受付の確認のメールを送れませんでした（お問い合わせは会社に届いています）", e)));
+  } catch (e) {
+    autoReply = false;
+    console.error("[contact] 受付の確認のメールの準備に失敗しました（お問い合わせは会社に届いています）", e);
+  }
+  return { status: "success", receipt: { topicKey: inquiryTopicKeys[parsed.data.topic] ?? "other", autoReply, prefersEmail: parsed.data.contactPref === PREF_EMAIL }, attempt };
 }
 
 /**
@@ -96,45 +110,53 @@ function defaultFrom(): string {
   return host ? `${siteConfig.shortName} お問い合わせフォーム <noreply@${host}>` : "お問い合わせフォーム <onboarding@resend.dev>";
 }
 
-async function sendMail(payload: { to: string[]; subject: string; text: string; replyTo?: string }) {
-  const res = await fetch("https://api.resend.com/emails", {
+/** 受付の確認のメールを送ってよいか（アドレスがある・止めていない・続けて何通も送っていない） */
+async function mayAutoReply(email: string): Promise<boolean> {
+  if (!isAutoReplyOn() || !email) return false;
+  const h = await headers();
+  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "unknown";
+  // 両方を数える（片方で止まっても、もう片方の数は進める）
+  const byAddress = allowByAddress(email.toLowerCase());
+  const byIp = allowByIp(ip);
+  return byAddress && byIp;
+}
+
+function postToResend(body: Record<string, unknown>, timeoutMs: number): Promise<Response> {
+  return fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.CONTACT_FROM_EMAIL || defaultFrom(),
-      to: payload.to,
-      subject: payload.subject,
-      text: payload.text,
-      ...(payload.replyTo ? { reply_to: payload.replyTo } : {}),
-    }),
-    signal: AbortSignal.timeout(15000),
+    body: JSON.stringify({ from: process.env.CONTACT_FROM_EMAIL || defaultFrom(), ...body }),
+    signal: AbortSignal.timeout(timeoutMs),
   });
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }
 
-function inquiryText(d: Inquiry): string {
-  const rows = INQUIRY_FIELDS.map((k) => `■ ${inquiryLabels[k]}\n${d[k] || "（未入力）"}`).join("\n\n");
-  return rows;
-}
-
-async function sendNotification(d: Inquiry) {
+/** 会社へのお知らせ（返信すると、お客様に届く） */
+async function sendNotification(d: Inquiry, photos: CheckedPhoto[], now: Date) {
   const to = (process.env.CONTACT_TO_EMAIL ?? "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  await sendMail({
-    to,
-    subject: `【お問い合わせ】${d.topic}｜${d.name} 様`,
-    text: `${siteConfig.name}の公式サイトから、お問い合わせがありました。\n\n${inquiryText(d)}\n\n────────\n受付日時：${new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })}`,
-    replyTo: d.email || undefined,
-  });
+  const mail = staffMail(d, photos.length, now);
+  const send = (withReplyTo: boolean) =>
+    postToResend(
+      {
+        to,
+        subject: mail.subject,
+        text: mail.text,
+        ...(withReplyTo && d.email ? { reply_to: d.email } : {}),
+        ...(photos.length ? { attachments: photos.map((p) => ({ filename: p.filename, content: p.contentBase64 })) } : {}),
+      },
+      15000,
+    );
+  let res = await send(true);
+  // 返信先のアドレスを送信の仕組み（Resend）に断られたときは、返信先なしで送り直す（アドレスは本文に入っている）
+  if (!res.ok && d.email && res.status === 422) res = await send(false);
+  if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }
 
-async function sendAutoReply(d: Inquiry) {
-  const phone = primaryPhone();
-  await sendMail({
-    to: [d.email],
-    subject: `【${siteConfig.name}】お問い合わせを受け付けました`,
-    text: `${d.name} 様\n\nこのたびは、${siteConfig.name}にお問い合わせいただき、ありがとうございます。\n次の内容で受け付けました。担当者より、お電話またはメールでご連絡します。\n\n${inquiryText(d)}\n\n────────\n${siteConfig.name}${phone ? `\n電話：${phone}` : ""}\n※このメールは送信専用です。`,
-  });
+/** お客様への受付の確認（1回だけ。送り直さない） */
+async function sendReceipt(d: Inquiry, photoCount: number, now: Date) {
+  const mail = customerMail(d, photoCount, now);
+  const res = await postToResend({ to: [d.email], subject: mail.subject, text: mail.text }, 10000);
+  if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }

@@ -6,7 +6,8 @@ import { Icon } from "@/components/ui/Icon";
 import { LineIcon } from "@/components/ui/LineIcon";
 import { PageHero } from "@/components/ui/PageHero";
 import { inquiryTopics, inquiryTopicKeys } from "@/data/services";
-import { isContactFormEnabled, isContactFormShown } from "@/lib/contact";
+import { isAutoReplyOn, isContactFormEnabled, isContactFormShown } from "@/lib/contact";
+import { nextSteps } from "@/lib/contact-fields";
 import { img } from "@/lib/images";
 import { keywordsFor } from "@/data/seo-keyword-map";
 import { buildMetadata } from "@/lib/seo";
@@ -17,7 +18,9 @@ import { Phrase } from "@/components/ui/Phrase";
 /**
  * お問い合わせ・無料見積もり
  * 役割：電話・LINE・フォーム・Instagram の連絡方法を示し、迷わず連絡できるようにする。
- * LINE は、スマホではボタンから友だち追加の画面を開く。パソコンの方には QR コードと ID を出す。
+ * - スマホ：電話と LINE の2つのボタン → フォーム → Instagram・送信のあとの流れ の順（2026-12-26 から。それまでは、連絡方法の一覧のあとに
+ *   フォームがあり、フォームまで 1,500px ほど送る必要があった）。冒頭のイラストも、スマホでは出さない（PageHero の compact）。
+ * - パソコン：左にフォーム、右に連絡方法の一覧（LINE は QR コードと ID を出す）。
  * フォームは、メール送信の設定（RESEND_API_KEY・CONTACT_TO_EMAIL）が済んでいるときだけ出す。
  * 設定前の本番では、フォームの代わりに電話と LINE の案内を出す（送れないフォームを公開しないため）。
  * そのあいだは、説明文・冒頭の文・description からも「フォーム」の案内を外す（isContactFormShown）。
@@ -32,12 +35,6 @@ export const metadata: Metadata = buildMetadata({
   path: "/contact",
   keywords: keywordsFor("/contact"),
 });
-
-const AFTER = [
-  { title: "内容を確認", body: "ご入力の内容を確認します。" },
-  { title: "担当からご連絡", body: "お電話またはメールで、くわしい状況をうかがいます。" },
-  { title: "現地調査・お見積もり", body: "ご都合のよい日時に現地へうかがい、見積書をお出しします。" },
-];
 
 export default function ContactPage() {
   const phone = primaryPhone();
@@ -55,6 +52,7 @@ export default function ContactPage() {
     <>
       <PageHero
         illust="illust/people-couple-talk"
+        compact
         title="お問い合わせ・無料見積もり"
         lead={`ご相談とお見積もりは無料です。「交換したほうがよいのか知りたい」「おおよその費用を知りたい」という段階のご相談も、${contactWays({ instagram: false, form: shown }).join("・")}でお受けしています。`}
         crumbs={[{ name: "お問い合わせ", href: "/contact" }]}
@@ -62,11 +60,88 @@ export default function ContactPage() {
 
       <div className="section bg-white">
         <div className="container-x grid gap-x-12 gap-y-12 lg:grid-cols-12">
-          {/* 連絡方法 */}
+          {/* スマホ・タブレット：電話と LINE（フォームのすぐ上） */}
+          {(phone || line) && (
+            <div className="lg:hidden">
+              <ul className={`grid gap-3 ${phone && line ? "grid-cols-2" : ""}`}>
+                {phone && (
+                  <li className="grid">
+                    <a href={telHref(phone)} className="card card-line flex flex-col px-3.5 py-4 sm:px-5" data-cv="tel">
+                      <span className="flex items-center gap-2 text-[0.9375rem] font-bold text-ink">
+                        <Icon name="phone" className="size-5 shrink-0 text-brand-700" />
+                        <span><Phrase>電話で相談する</Phrase></span>
+                      </span>
+                      <span className="num mt-2 whitespace-nowrap text-[clamp(1rem,4.6vw,1.375rem)] font-medium leading-tight text-navy-900">{phone}</span>
+                      {hours && <span className="mt-1.5 text-xs leading-relaxed text-ink-mute"><Chunks parts={["受付", siteConfig.contact.hours, siteConfig.contact.hoursDays ? `（${siteConfig.contact.hoursDays}）` : ""].filter(Boolean)} /></span>}
+                    </a>
+                  </li>
+                )}
+                {line && (
+                  <li className="grid">
+                    <a href={line} target="_blank" rel="noopener noreferrer" className="card card-line flex flex-col px-3.5 py-4 sm:px-5" data-cv="line">
+                      <span className="flex items-center gap-2 text-[0.9375rem] font-bold text-ink">
+                        <LineIcon className="size-5" />
+                        <span><Phrase>LINE で相談する</Phrase></span>
+                      </span>
+                      <span className="mt-2 text-xs leading-relaxed text-ink-mute"><Phrase>友だちに追加して、メッセージや写真を送るだけです。</Phrase></span>
+                    </a>
+                  </li>
+                )}
+              </ul>
+              {phone && <p className="mt-3 text-xs leading-relaxed text-ink-mute">お電話が混み合っているときは、折り返しのご連絡までお時間をいただく場合があります。</p>}
+            </div>
+          )}
+
+          {/* フォーム */}
+          <div id="form" className="scroll-mt-28 lg:col-span-8">
+            <h2 className="h-section">お問い合わせフォーム</h2>
+            {/* フォームが使えないあいだは、「24時間お受けしています」と書かない（すぐ下の「準備中」と食い違う） */}
+            {shown && (
+              <p className="mt-3 text-[0.9375rem] leading-[1.95]">
+                24時間お受けしています。必須の項目は、相談したい工事・お名前・電話番号の3つだけです。気になる所や機器の写真も、ここから送れます。くわしい内容は、ご連絡の際にあらためてうかがいます。
+              </p>
+            )}
+
+            <div className="mt-8">
+              {shown ? (
+                <ContactForm
+                  topics={inquiryTopics}
+                  topicKeys={inquiryTopicKeys}
+                  note={siteConfig.contact.formNote}
+                  preview={preview}
+                  lineUrl={line}
+                  phone={phone ? { display: phone, href: telHref(phone), hours } : undefined}
+                  autoReply={isAutoReplyOn()}
+                />
+              ) : (
+                <div className="rounded-2xl bg-cream px-5 py-4">
+                  <p className="text-lg font-bold text-ink">フォームは、ただいま準備中です。</p>
+                  <p className="mt-2 text-[0.9375rem] leading-[1.95]">
+                    お手数ですが、{contactWays({ form: false }).join("・")}でご連絡ください。お見積もりは無料で、現地調査にもうかがいます。
+                  </p>
+                  {phone && (
+                    <a href={telHref(phone)} className="num mt-3 inline-block text-[1.75rem] font-medium tracking-wider text-navy-900" data-cv="tel">
+                      {phone}
+                    </a>
+                  )}
+                  {line && (
+                    <p className="mt-3">
+                      <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm" data-cv="line">
+                        <LineIcon className="size-5" />
+                        <span><Phrase>LINE で相談する</Phrase></span>
+                      </a>
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* 連絡方法（電話と LINE は、スマホ・タブレットでは上のボタンに出しているので、ここには出さない） */}
           <aside className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
             <dl className="card card-line px-5 sm:px-6">
               {phone && (
-                <div className="border-b-2 border-dotted border-silver-300 py-5 last:border-b-0">
+                <div className="border-b-2 border-dotted border-silver-300 py-5 last:border-b-0 max-lg:hidden">
                   <dt className="text-[0.8125rem] font-bold tracking-wider text-ink-mute">お電話</dt>
                   <dd className="mt-1">
                     <a href={telHref(phone)} className="num text-[1.9rem] font-medium leading-tight tracking-wider text-navy-900 transition-colors hover:text-brand-700" data-cv="tel">
@@ -83,7 +158,7 @@ export default function ContactPage() {
                 </div>
               )}
               {line && (
-                <div className="border-b-2 border-dotted border-silver-300 py-5 last:border-b-0">
+                <div className="border-b-2 border-dotted border-silver-300 py-5 last:border-b-0 max-lg:hidden">
                   <dt className="text-[0.8125rem] font-bold tracking-wider text-ink-mute">LINE</dt>
                   <dd className="mt-1 text-[0.9375rem] leading-[1.9]">
                     公式アカウントを友だちに追加して、メッセージでご相談いただけます。機器の型番のシールや、設置場所の写真もお送りください。
@@ -92,7 +167,7 @@ export default function ContactPage() {
                       <span><Phrase>LINE で相談する</Phrase></span>
                     </a>
                     {/* パソコンで見ている方は、ボタンを押しても LINE を開けないことが多いので、スマホで読み取る QR コードを出す */}
-                    <span className="mt-4 hidden items-center gap-4 md:flex">
+                    <span className="mt-4 flex items-center gap-4">
                       <Image
                         src={qr.src}
                         width={112}
@@ -129,7 +204,7 @@ export default function ContactPage() {
                 <dt className="text-[0.8125rem] font-bold tracking-wider text-ink-mute">送信のあとの流れ</dt>
                 <dd className="mt-2">
                   <ol className="space-y-3">
-                    {AFTER.map((a, i) => (
+                    {nextSteps().map((a, i) => (
                       <li key={a.title} className="flex gap-3.5">
                         <span className="num w-4 shrink-0 text-base font-medium leading-[1.7] text-silver-500">{i + 1}</span>
                         <div>
@@ -149,43 +224,6 @@ export default function ContactPage() {
               </div>
             </dl>
           </aside>
-
-          {/* フォーム */}
-          <div id="form" className="scroll-mt-28 lg:col-span-8">
-            <h2 className="h-section">お問い合わせフォーム</h2>
-            {/* フォームが使えないあいだは、「24時間お受けしています」と書かない（すぐ下の「準備中」と食い違う） */}
-            {shown && (
-              <p className="mt-3 text-[0.9375rem] leading-[1.95]">
-                24時間お受けしています。必須の項目は、相談したい工事・お名前・電話番号の3つだけです。ご相談の内容や機器の型番は、ご連絡の際にあらためてうかがいますので、分かる範囲でご記入ください。
-              </p>
-            )}
-
-            <div className="mt-8">
-              {shown ? (
-                <ContactForm topics={inquiryTopics} topicKeys={inquiryTopicKeys} note={siteConfig.contact.formNote} preview={preview} />
-              ) : (
-                <div className="rounded-2xl bg-cream px-5 py-4">
-                  <p className="text-lg font-bold text-ink">フォームは、ただいま準備中です。</p>
-                  <p className="mt-2 text-[0.9375rem] leading-[1.95]">
-                    お手数ですが、{contactWays({ form: false }).join("・")}でご連絡ください。お見積もりは無料で、現地調査にもうかがいます。
-                  </p>
-                  {phone && (
-                    <a href={telHref(phone)} className="num mt-3 inline-block text-[1.75rem] font-medium tracking-wider text-navy-900" data-cv="tel">
-                      {phone}
-                    </a>
-                  )}
-                  {line && (
-                    <p className="mt-3">
-                      <a href={line} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm" data-cv="line">
-                        <LineIcon className="size-5" />
-                        <span><Phrase>LINE で相談する</Phrase></span>
-                      </a>
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
         </div>
       </div>
     </>

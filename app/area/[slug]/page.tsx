@@ -18,7 +18,7 @@ import { getArea, publishedAreas, yokohamaWards } from "@/data/areas";
 import { creditOf } from "@/data/company";
 import { getService, servicePath } from "@/data/services";
 import { AIRCON_SERVICES, airconLinkForArea, BOILER_SERVICES, boilerLinkForArea } from "@/data/specialty";
-import { subsidies } from "@/data/subsidies";
+import { openFirst, subsidies } from "@/data/subsidies";
 import { worksByArea, worksSorted } from "@/data/works";
 import { getAllPosts, getPostsByArea, getPostsByCluster } from "@/lib/blog";
 import { img } from "@/lib/images";
@@ -71,7 +71,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   const isCity = a.kind === "city";
   const boilerArea = boilerLinkForArea(a.slug);
   const airconArea = airconLinkForArea(a.slug);
-  const localSubsidies = isCity ? subsidies.filter((s) => s.level === "横浜市") : [];
+  const localSubsidies = isCity ? openFirst(subsidies.filter((s) => s.level === "横浜市")) : [];
 
   return (
     <>
@@ -156,6 +156,16 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                       </li>
                     ))}
                   </ul>
+                )}
+                {sec.link && (
+                  <p className="mt-5" {...reveal(100)}>
+                    <Link href={sec.link.href} className="link-arrow">
+                      <span>
+                        <Phrase>{sec.link.label}</Phrase>
+                      </span>
+                      <Icon name="arrowRight" className="size-4" />
+                    </Link>
+                  </p>
                 )}
               </SectionSplit>
             </section>
@@ -287,7 +297,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
       {localSubsidies.length > 0 && (
         <section aria-labelledby="subsidy" className="cv section band band-cream deco-bl">
           <div className="container-x">
-            <SectionHeading id="subsidy" title="横浜市の支援制度" lead="横浜市が行っている、住宅の省エネに関する事業です。公式ページで確認できた内容を、確認日つきで掲載しています。" />
+            <SectionHeading id="subsidy" title="横浜市の支援制度" lead="横浜市の窓口で申請する、住まいの工事に関わる制度です。公式ページで確認できた内容を、確認日つきで掲載しています。" />
             <div className="mt-9 grid gap-x-12 gap-y-12 lg:grid-cols-2">
               {localSubsidies.map((sub, i) => (
                 <div key={sub.id} {...reveal(i * 80)}>
@@ -371,6 +381,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                   {s.label}
                   <Icon name="arrowUpRight" className="size-3" />
                 </a>
+                {s.checkedAt && s.checkedAt !== a.checkedAt && <span className="ib ml-1 text-xs text-ink-mute">（{formatDateJa(s.checkedAt)}に確認）</span>}
               </li>
             ))}
           </ul>

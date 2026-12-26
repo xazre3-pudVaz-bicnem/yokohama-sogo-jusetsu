@@ -13,7 +13,7 @@ import { Illust } from "@/components/ui/Photo";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
 import { categoryOf, childServices, getService, servicePath, type Service } from "@/data/services";
 import type { GuideMore } from "@/data/services/types";
-import { subsidiesByIds } from "@/data/subsidies";
+import { openFirst, subsidiesByIds } from "@/data/subsidies";
 import { worksByService } from "@/data/works";
 import { getAllPosts, getPostsByCluster, getPostsByClusters, getPostsByService } from "@/lib/blog";
 import { getCluster } from "@/lib/blog-clusters";
@@ -58,7 +58,7 @@ export async function ServicePageView({ service: s }: { service: Service }) {
   const parent = s.parent ? getService(s.parent) : undefined;
   const children = childServices(s.slug);
   const works = worksByService(s.slug);
-  const subsidies = subsidiesByIds(s.subsidyIds);
+  const subsidies = openFirst(subsidiesByIds(s.subsidyIds));
   const posts = [...getPostsByService(allPosts, s.slug, 5), ...getPostsByClusters(allPosts, s.blogClusters, 5)].filter((p, i, a) => a.findIndex((x) => x.slug === p.slug) === i).slice(0, 5);
   const related = s.related.map(getService).filter((x) => x !== undefined);
   const seeAlso = (s.seeAlso ?? []).map((x) => ({ text: x.text, service: getService(x.service) })).filter((x): x is { text: string; service: Service } => x.service !== undefined);

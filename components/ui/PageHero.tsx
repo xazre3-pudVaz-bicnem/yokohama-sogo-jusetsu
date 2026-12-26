@@ -56,6 +56,7 @@ export function PageHero({
   crumbs,
   children,
   illust,
+  compact = false,
 }: {
   eyebrow?: string;
   title: ReactNode;
@@ -65,18 +66,20 @@ export function PageHero({
   children?: ReactNode;
   /** 右に添える人物のイラスト */
   illust?: ImageKey;
+  /** スマホではイラストを出さず、下の余白も詰める（すぐ下の内容に早く届かせるページ：お問い合わせ） */
+  compact?: boolean;
 }) {
   return (
     <header className="relative overflow-hidden bg-cream" data-ga-location="hero">
       <Dots />
-      <div className="container-x relative pb-10 pt-4 sm:pb-14 lg:pt-5">
+      <div className={`container-x relative pt-4 sm:pb-14 lg:pt-5 ${compact ? "pb-3" : "pb-10"}`}>
         <Breadcrumbs items={crumbs} />
         <div className={`mt-5 sm:mt-8 ${illust ? "grid items-center gap-x-12 gap-y-6 lg:grid-cols-[1fr_15rem]" : ""}`}>
           <div className="max-w-3xl">
             <Heading eyebrow={eyebrow} title={title} lead={lead} />
           </div>
           {illust && (
-            <div className="mx-auto w-36 animate-float-slow sm:w-44 lg:mx-0 lg:w-full">
+            <div className={`mx-auto w-36 animate-float-slow sm:w-44 lg:mx-0 lg:w-full ${compact ? "max-lg:hidden" : ""}`}>
               <Illust image={illust} width={240} className="mx-auto h-auto w-full" />
             </div>
           )}

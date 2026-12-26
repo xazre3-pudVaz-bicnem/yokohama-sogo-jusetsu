@@ -2,9 +2,9 @@
 
 このファイルは `npm run seo:audit` が書き出します（手で直さない）。作成日：2026-12-26
 
-- 調べたページ：129（検索結果に出すページ：119）
+- 調べたページ：133（検索結果に出すページ：123）
 - ビルドの種類：本番 URL あり（https://www.yokohama-sogo-jusetsu.com）。canonical と index / noindex まで確認
-- 検索語の割り当て：125 ページ／これから書く題材 53 件／候補 195 件（ほかに、給湯器専門サイトに任せた題材 18 件・候補 94 件、練馬区の太陽光発電・蓄電池のサイトに任せた題材 4 件・候補 55 件、エアコン専門サイトに任せた題材 8 件・候補 27 件）
+- 検索語の割り当て：129 ページ／これから書く題材 53 件／候補 192 件（ほかに、給湯器専門サイトに任せた題材 18 件・候補 94 件、練馬区の太陽光発電・蓄電池のサイトに任せた題材 4 件・候補 55 件、エアコン専門サイトに任せた題材 8 件・候補 27 件）
 - **誤り：0 件**／注意：6 件
 
 ## 誤り（直すまで公開しない）
@@ -39,7 +39,7 @@
 | /flow | 案内 | 住宅設備 工事の流れ | 現地調査 見積もり 流れ、横浜総合住設 工事の流れ | 問い合わせてから工事が終わるまで、何がどの順に進むのかを知りたい | / | — | — | — |
 | /privacy | 案内 | 横浜総合住設 プライバシーポリシー |  | 個人情報の取り扱いを確かめたい | / | — | — | — |
 | /subsidy/2027 | 案内 | リフォーム 補助金 2027 横浜 | 先進的窓リノベ2027、住宅省エネ2027キャンペーン、みらいエコ・ストック2027、住みつぐエコリフォーム、窓 補助金 2027、内窓 補助金 2027、断熱リフォーム 補助金 2027、リフォーム 補助金 令和9年度 | 2027年度に、窓の断熱や水まわりのリフォームで使える国の補助の上限と条件、対象になる工事の時期、待つべきかを知りたい | / | — | — | — |
-| /area/totsuka | 地域 | 戸塚区 住宅設備 | 横浜市戸塚区 住宅設備、戸塚区 住宅設備工事、戸塚区 住宅設備 業者 | 戸塚区で、住宅設備の工事を頼める地元の会社と、この地域の住まいならではの注意点を知りたい | /area | water-heater、ecocute、air-conditioner、exterior-painting、roof-painting、solar、storage-battery、toilet、reform、garden | 1 | 3 |
+| /area/totsuka | 地域 | 戸塚区 住宅設備 | 横浜市戸塚区 住宅設備、戸塚区 住宅設備工事、戸塚区 住宅設備 業者 | 戸塚区で、住宅設備の工事を頼める地元の会社と、この地域の住まいならではの注意点を知りたい | /area | water-heater、ecocute、air-conditioner、exterior-painting、roof-painting、solar、storage-battery、toilet、reform、garden | 1 | 4 |
 | /area/yokohama | 地域 | 横浜市 住宅設備 | 横浜市 住宅設備工事、横浜市 住宅設備 補助制度、横浜市 省エネ設備 ポイント還元 | 横浜市で住宅設備の工事を頼める会社と、市の支援制度を知りたい | /area | ecocute、solar、reform、air-conditioner | — | 4 |
 | /service/air-conditioner | サービス | 横浜総合住設 エアコン | ヨコジュウ エアコン、エアコン 交換 外壁塗装 同時 | 横浜総合住設に、エアコンの取り付け・交換を、外壁塗装やリフォームなど、ほかの住まいの工事とあわせて頼めるかを知りたい | /service | other、water-heater、reform、solar | 7 | 5 |
 | /service/demolition | サービス | リフォーム 解体工事 | 内装解体 横浜、戸塚区 解体 リフォーム、キッチン 浴室 解体 撤去、戸塚区 解体工事 | リフォームに伴う解体（内装・設備の撤去）を、工事と合わせて頼みたい。※建物をまるごと壊す解体は対応していないことを、ページの冒頭で伝える | /service | reform、toilet、kitchen-equipment、garden | 1 | 5 |
@@ -95,8 +95,11 @@
 | /blog/ecojozu-drain-water-yokohama | コラム | エコジョーズ ドレン排水 | エコジョーズ 横浜市、エコジョーズ ドレン 雨水、エコジョーズ 交換 注意 | 横浜市でエコジョーズを設置するときのドレン排水の扱いを知りたい | /area/yokohama | water-heater | 1 | 3 |
 | /blog/ene-farm-replacement-checkpoints | コラム | エネファーム 交換 前 確認 | エネファーム 床暖房 交換後、エネファーム 20年 停止、エネファーム 搬出 | エネファームを別の給湯器に取り替える前に確認すべき点を知りたい | /service/ene-farm | ene-farm、water-heater、eco-one | — | 3 |
 | /blog/exterior-accessory-parts-what | コラム | 外壁塗装 付帯部 破風 雨どい | 付帯部 塗装、破風 塗装、軒天 塗装、雨どい 塗装 | 外壁塗装の付帯部とはどこのことかを知りたい | /service/exterior-painting | exterior-painting、roof-painting | 2 | 3 |
+| /blog/exterior-color-rules-yokohama | コラム | 横浜市 外壁塗装 色 決まり | 風致地区 外壁塗装 許可 横浜市、地区計画 外壁 色 届出、建築協定 外壁 色 戸塚区、外壁 色 変更 届出 | 横浜市で外壁や屋根の色を変える前に確かめる決まりと手続きを知りたい | /service/exterior-painting | exterior-painting、roof-painting | 2 | 3 |
 | /blog/exterior-paint-types-choice | コラム | 外壁塗装 塗料 種類 | 外壁塗装 塗料 選び方、シリコン フッ素 無機 違い、ラジカル制御型 塗料、外壁 色選び 注意 | 外壁塗装の塗料の種類と選び方を知りたい | /service/exterior-painting | exterior-painting | 2 | 3 |
+| /blog/exterior-painting-door-to-door-warning | コラム | 外壁塗装 訪問業者 指摘 | 外壁塗装 訪問販売 断り方、無料点検 屋根 外壁、外壁塗装 クーリングオフ、点検商法 横浜市 | 訪問業者に外壁の傷みを指摘されたときの対応を知りたい | /service/exterior-painting | exterior-painting、roof-painting | 2 | 3 |
 | /blog/exterior-painting-estimate-reading | コラム | 外壁塗装 見積書 見方 | 外壁塗装 見積もり 一式、外壁塗装 塗料 見積書、外壁塗装 見積もり 比較 | 外壁塗装の見積書の見方を知りたい | /service/exterior-painting | exterior-painting | 2 | 3 |
+| /blog/exterior-painting-subsidy-yokohama | コラム | 横浜市 外壁塗装 補助金 | 戸塚区 外壁塗装 補助金、横浜市 屋根塗装 補助金、遮熱塗料 補助金 横浜市、外壁塗装 助成金 横浜市 | 横浜市で外壁塗装や屋根塗装に使える補助金があるかを知りたい | /service/exterior-painting | exterior-painting、roof-painting | 2 | 3 |
 | /blog/exterior-painting-three-coats | コラム | 外壁塗装 3回塗り | 下塗り 中塗り 上塗り 違い、外壁塗装 工程、外壁塗装 手抜き 見分け方 | 外壁塗装の下塗り・中塗り・上塗りの役割と3回塗りの理由を知りたい | /service/exterior-painting | exterior-painting、roof-painting | 2 | 3 |
 | /blog/exterior-sealing-replace-or-add | コラム | 外壁 シーリング 打ち替え 増し打ち | 外壁 目地 シーリング、サイディング 目地 補修、シーリング 打ち替え | 外壁の目地のシーリングの打ち替えと増し打ちの違いを知りたい | /service/exterior-painting | exterior-painting | 2 | 3 |
 | /blog/exterior-wall-chalking-check | コラム | 外壁 チョーキング | 外壁 白い粉、外壁 劣化 サイン、外壁塗装 塗り替え 判断 | 外壁のチョーキングの確かめ方と意味を知りたい | /service/exterior-painting | exterior-painting | 2 | 3 |
@@ -124,6 +127,7 @@
 | /blog/roof-ridge-metal-nail-loose | コラム | 棟板金 釘 浮き | 棟板金 釘 打ち直し、棟板金 増し打ち、棟板金 サビ、棟 下地 木材 腐り | 屋根の棟の板金の釘の浮きを指摘されたときの判断を知りたい | /service/roof-painting | roof-painting | 1 | 3 |
 | /blog/stove-and-range-hood-together | コラム | コンロ レンジフード 同時交換 | コンロ 換気扇 連動、レンジフード 交換 注意、ビルトインコンロ 交換 タイミング | コンロとレンジフードを同時に交換する利点を知りたい | /service/kitchen-equipment | kitchen-equipment | 2 | 3 |
 | /blog/subsidy-who-applies-comparison | コラム | 住宅設備 補助金 誰が申請 | 給湯省エネ2026事業 登録事業者、先進的窓リノベ2026事業 申請、神奈川県 太陽光 蓄電池 補助金 本人申請、補助金 工事 着手 時期 | 住宅設備の補助金は誰が申請するのかを知りたい | /area/yokohama | ecocute、solar、storage-battery | — | 3 |
+| /blog/toilet-care-insurance-yokohama | コラム | トイレ 介護保険 住宅改修 | 横浜市 介護保険 住宅改修 トイレ、トイレ 手すり 介護保険、和式 洋式 介護保険、介護保険 住宅改修 横浜市 事前申請 | トイレの手すりや洋式化に介護保険が使えるかと、横浜市での手順を知りたい | /service/toilet | toilet、reform | 1 | 3 |
 | /blog/toilet-drain-position-check | コラム | トイレ 排水芯 | トイレ 交換 排水 位置、床排水 壁排水 見分け方、リフォーム用 便器 | トイレ交換の前に排水芯を確認する方法と合う便器の選び方を知りたい | /service/toilet | toilet、reform | 1 | 3 |
 | /blog/toilet-floor-renewal-timing | コラム | トイレ交換 床 張り替え 同時 | トイレ 床 張り替え、便器 跡 床、トイレ 床材 選び方、トイレ 壁紙 同時 | トイレ交換と床の張り替えを同時にするべきか知りたい | /service/toilet | toilet、reform | 1 | 3 |
 | /blog/toilet-tankless-water-pressure | コラム | タンクレストイレ 設置 条件 | タンクレストイレ 水圧、タンクレストイレ 手洗い器、タンクレストイレ 停電、トイレリフォーム | タンクレストイレが設置できる条件を知りたい | /service/toilet | toilet | 1 | 3 |
@@ -140,7 +144,7 @@
 | /blog/category/demolition（noindex） | コラムのカテゴリ | 解体 コラム |  | 解体についての記事を、まとめて読みたい | /blog | demolition | — | 2 |
 | /blog/category/ecocute（noindex） | コラムのカテゴリ | エコキュート コラム |  | エコキュートについての記事を、まとめて読みたい | /blog | ecocute | — | 2 |
 | /blog/category/ene-farm（noindex） | コラムのカテゴリ | エネファーム コラム |  | エネファームについての記事を、まとめて読みたい | /blog | ene-farm | — | 1 |
-| /blog/category/exterior-painting | コラムのカテゴリ | 外壁塗装 コラム |  | 外壁塗装についての記事を、まとめて読みたい | /blog | exterior-painting | — | 7 |
+| /blog/category/exterior-painting | コラムのカテゴリ | 外壁塗装 コラム |  | 外壁塗装についての記事を、まとめて読みたい | /blog | exterior-painting | — | 10 |
 | /blog/category/garden | コラムのカテゴリ | 造園 コラム |  | 造園についての記事を、まとめて読みたい | /blog | garden | — | 3 |
 | /blog/category/housing-equipment | コラムのカテゴリ | その他の設備 コラム |  | その他の設備についての記事を、まとめて読みたい | /blog | — | — | 3 |
 | /blog/category/kitchen | コラムのカテゴリ | キッチン コラム |  | キッチンについての記事を、まとめて読みたい | /blog | kitchen-equipment | — | 3 |
@@ -148,7 +152,7 @@
 | /blog/category/reform | コラムのカテゴリ | リフォーム コラム |  | リフォームについての記事を、まとめて読みたい | /blog | reform | — | 4 |
 | /blog/category/roof-painting | コラムのカテゴリ | 屋根塗装 コラム |  | 屋根塗装についての記事を、まとめて読みたい | /blog | roof-painting | — | 7 |
 | /blog/category/subsidy | コラムのカテゴリ | 補助金 コラム |  | 補助金についての記事を、まとめて読みたい | /blog | — | — | 4 |
-| /blog/category/toilet | コラムのカテゴリ | トイレ コラム |  | トイレについての記事を、まとめて読みたい | /blog | toilet | — | 4 |
+| /blog/category/toilet | コラムのカテゴリ | トイレ コラム |  | トイレについての記事を、まとめて読みたい | /blog | toilet | — | 5 |
 | /blog/category/totsuka（noindex） | コラムのカテゴリ | 戸塚区 コラム |  | 戸塚区についての記事を、まとめて読みたい | /blog | — | — | 1 |
 | /blog/category/water-heater（noindex） | コラムのカテゴリ | 給湯器 コラム |  | 給湯器についての記事を、まとめて読みたい | /blog | water-heater | — | 2 |
 | /blog/category/yokohama | コラムのカテゴリ | 横浜市 コラム |  | 横浜市についての記事を、まとめて読みたい | /blog | — | — | 3 |
@@ -176,6 +180,8 @@
 | /area/yokohama | 横浜市 給湯器交換 | https://www.yokoju-boiler.com/area/yokohama |
 | /area/yokohama | 横浜市 外壁塗装 | /service/exterior-painting |
 | /area/yokohama | 横浜市 エコキュート | https://www.yokoju-boiler.com/ecocute |
+| /area/yokohama | 横浜市 外壁塗装 補助金 | /blog/exterior-painting-subsidy-yokohama |
+| /area/yokohama | 横浜市 介護保険 住宅改修 トイレ | /blog/toilet-care-insurance-yokohama |
 | /service/air-conditioner | 戸塚区 エアコン工事 | https://www.yokoju-aircon.com/area/totsuka |
 | /service/air-conditioner | 戸塚区 エアコン取り付け | https://www.yokoju-aircon.com/area/totsuka |
 | /service/air-conditioner | 横浜市 エアコン工事 | https://www.yokoju-aircon.com |
@@ -196,6 +202,9 @@
 | /service/ene-farm | エネファーム 補助金 | https://www.yokoju-boiler.com/subsidy/ene-farm |
 | /service/exterior-painting | 戸塚区 屋根塗装 | /service/roof-painting |
 | /service/exterior-painting | 外壁塗装 3回塗り | /blog/exterior-painting-three-coats |
+| /service/exterior-painting | 横浜市 外壁塗装 補助金 | /blog/exterior-painting-subsidy-yokohama |
+| /service/exterior-painting | 横浜市 外壁塗装 色 決まり | /blog/exterior-color-rules-yokohama |
+| /service/exterior-painting | 外壁塗装 訪問業者 指摘 | /blog/exterior-painting-door-to-door-warning |
 | /service/other | 戸塚区 住宅設備工事 | /area/totsuka |
 | /service/other | 内窓 設置 戸塚区 | /service/window |
 | /service/reform | 戸塚区 トイレリフォーム | /service/toilet |
@@ -221,6 +230,7 @@
 | /service/storage-battery | 蓄電池 後付け 横浜 | https://www.yokoju-solar.com/battery-retrofit |
 | /service/storage-battery | 横浜 太陽光 蓄電池 | https://www.yokoju-solar.com/solar-battery |
 | /service/toilet | トイレ 排水芯 | /blog/toilet-drain-position-check |
+| /service/toilet | トイレ 介護保険 住宅改修 | /blog/toilet-care-insurance-yokohama |
 | /service/water-heater | 戸塚区 給湯器交換 | https://www.yokoju-boiler.com/area/totsuka |
 | /service/water-heater | 横浜市 給湯器交換 | https://www.yokoju-boiler.com/area/yokohama |
 | /service/water-heater | ガス給湯器 交換 | https://www.yokoju-boiler.com/gas-water-heater |
@@ -239,109 +249,113 @@
 
 | URL | index | title（全角換算の字数） | description の字数 | h1 | h2 | 構造化データ | 本文のリンク | 被リンク | 画像（alt なし） | 本文の字数 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| / | ○ | 横浜市のリフォーム・住宅設備工事なら横浜総合住設｜戸塚区（28） | 106.5 | 横浜市戸塚区の リフォーム・ 住宅設備工事 株式会社 横浜総合住設 | 11 | （共通のみ） | 41 | 128 | 59（0） | 6212 |
+| / | ○ | 横浜市のリフォーム・住宅設備工事なら横浜総合住設｜戸塚区（28） | 106.5 | 横浜市戸塚区の リフォーム・ 住宅設備工事 株式会社 横浜総合住設 | 11 | （共通のみ） | 41 | 132 | 59（0） | 6246 |
 | /area | ○ | 対応エリア｜横浜市戸塚区を中心に神奈川・東京｜横浜総合住設（29） | 87 | 戸塚区を中心に、 横浜市全域・ 神奈川・ 東京へ。 | 5 | BreadcrumbList | 4 | 19 | 5（0） | 1183 |
-| /area/totsuka | ○ | 横浜市戸塚区の住宅設備・リフォーム｜横浜総合住設（24） | 103 | 横浜市戸塚区の 住宅設備・ リフォーム | 10 | BreadcrumbList、FAQPage | 21 | 25 | 6（0） | 4045 |
-| /area/yokohama | ○ | 横浜市の住宅設備工事｜対応エリアと市の支援制度｜横浜総合住設（30） | 115 | 横浜市の 住宅設備工事 | 10 | BreadcrumbList、FAQPage | 20 | 14 | 9（0） | 4768 |
-| /blog | ○ | 住宅設備コラム｜交換時期・選び方・費用の考え方｜横浜総合住設（30） | 95 | 住宅設備コラム | 13 | BreadcrumbList、ItemList | 33 | 73 | 16（0） | 2044 |
+| /area/totsuka | ○ | 横浜市戸塚区の住宅設備・リフォーム｜横浜総合住設（24） | 103 | 横浜市戸塚区の 住宅設備・ リフォーム | 11 | BreadcrumbList、FAQPage | 23 | 28 | 6（0） | 4761 |
+| /area/yokohama | ○ | 横浜市の住宅設備工事｜対応エリアと市の支援制度｜横浜総合住設（30） | 115 | 横浜市の 住宅設備工事 | 10 | BreadcrumbList、FAQPage | 20 | 18 | 9（0） | 5734 |
+| /blog | ○ | 住宅設備コラム｜交換時期・選び方・費用の考え方｜横浜総合住設（30） | 95 | 住宅設備コラム | 13 | BreadcrumbList、ItemList | 33 | 77 | 16（0） | 2091 |
 | /blog/aircon-installation-pre-check | ○ | エアコン取り付けの事前確認。穴・コンセント・室外機・配管（28） | 93 | エアコン取り付けの 事前確認。 穴・ コンセント・ 室外機・ 配管 | 11 | BlogPosting、BreadcrumbList、FAQPage | 15 | 14 | 9（0） | 3657 |
 | /blog/aircon-pipe-lagging-cover | ○ | 空調配管のラッキングとは。屋外の配管を守る金属のカバー（27） | 90 | 空調配管の ラッキングとは。 屋外の 配管を 守る 金属の カバー | 11 | BlogPosting、BreadcrumbList、FAQPage | 16 | 13 | 9（0） | 3723 |
 | /blog/aircon-pipe-tape-or-cover | ○ | エアコンの配管、化粧テープと化粧カバーの違い｜横浜総合住設（29） | 86 | エアコンの 配管、 化粧テープと 化粧カバーの 違い | 11 | BlogPosting、BreadcrumbList、FAQPage | 14 | 7 | 9（0） | 2724 |
 | /blog/aircon-work-refused-high-place | ○ | エアコン取替を高所だから断られたら。相談前に確かめること（28） | 90 | エアコン取替を 高所だから 断られたら。 相談前に 確かめる こと | 13 | BlogPosting、BreadcrumbList、FAQPage | 16 | 14 | 9（0） | 3765 |
 | /blog/bathroom-heater-dryer-replacement | ○ | 浴室暖房乾燥機の交換目安、リンナイは10年。替える前の確認点（29） | 85 | 浴室暖房乾燥機の 交換目安、 リンナイは 10年。 替える 前の 確認点 | 13 | BlogPosting、BreadcrumbList、FAQPage | 17 | 9 | 9（0） | 3833 |
 | /blog/builtin-stove-width-60-or-75 | ○ | ビルトインコンロの60cmと75cmの違い、幅を変えて替えられる条件（30） | 96 | ビルトインコンロの 60cmと 75cmの 違い、 幅を 変えて 替えられる 条件 | 11 | BlogPosting、BreadcrumbList、FAQPage | 12 | 8 | 7（0） | 3380 |
-| /blog/category/air-conditioner | ○ | 「エアコン」のコラム一覧｜住宅設備コラム｜横浜総合住設（27） | 81.5 | 「エアコン」の コラム | 5 | BreadcrumbList、ItemList | 24 | 25 | 8（0） | 902 |
-| /blog/category/demolition | noindex | 「解体」のコラム一覧｜住宅設備コラム｜横浜総合住設（25） | 82.5 | 「解体」の コラム | 3 | BreadcrumbList、ItemList | 22 | 23 | 6（0） | 638 |
-| /blog/category/ecocute | noindex | 「エコキュート」のコラム一覧｜住宅設備コラム｜横浜総合住設（29） | 86.5 | 「エコキュート」の コラム | 3 | BreadcrumbList、ItemList | 22 | 23 | 6（0） | 675 |
-| /blog/category/ene-farm | noindex | 「エネファーム」のコラム一覧｜住宅設備コラム｜横浜総合住設（29） | 79.5 | 「エネファーム」の コラム | 2 | BreadcrumbList、ItemList | 21 | 22 | 5（0） | 503 |
-| /blog/category/exterior-painting | ○ | 「外壁塗装」のコラム一覧｜住宅設備コラム｜横浜総合住設（27） | 83.5 | 「外壁塗装」の コラム | 8 | BreadcrumbList、ItemList | 27 | 28 | 11（0） | 1307 |
-| /blog/category/garden | ○ | 「造園」のコラム一覧｜住宅設備コラム｜横浜総合住設（25） | 82.5 | 「造園」の コラム | 4 | BreadcrumbList、ItemList | 23 | 24 | 7（0） | 757 |
-| /blog/category/housing-equipment | ○ | 「その他の設備」のコラム一覧｜住宅設備コラム｜横浜総合住設（29） | 84.5 | 「その他の 設備」の コラム | 4 | BreadcrumbList、ItemList | 23 | 25 | 7（0） | 788 |
-| /blog/category/kitchen | ○ | 「キッチン」のコラム一覧｜住宅設備コラム｜横浜総合住設（27） | 84 | 「キッチン」の コラム | 4 | BreadcrumbList、ItemList | 23 | 24 | 7（0） | 807 |
-| /blog/category/range-hood | noindex | 「レンジフード」のコラム一覧｜住宅設備コラム｜横浜総合住設（29） | 86.5 | 「レンジフード」の コラム | 3 | BreadcrumbList、ItemList | 22 | 22 | 6（0） | 680 |
-| /blog/category/reform | ○ | 「リフォーム」のコラム一覧｜住宅設備コラム｜横浜総合住設（28） | 80.5 | 「リフォーム」の コラム | 5 | BreadcrumbList、ItemList | 24 | 26 | 8（0） | 940 |
-| /blog/category/roof-painting | ○ | 「屋根塗装」のコラム一覧｜住宅設備コラム｜横浜総合住設（27） | 84.5 | 「屋根塗装」の コラム | 8 | BreadcrumbList、ItemList | 27 | 28 | 11（0） | 1325 |
-| /blog/category/subsidy | ○ | 「補助金」のコラム一覧｜住宅設備コラム｜横浜総合住設（26） | 83.5 | 「補助金」の コラム | 5 | BreadcrumbList、ItemList | 24 | 26 | 8（0） | 929 |
-| /blog/category/toilet | ○ | 「トイレ」のコラム一覧｜住宅設備コラム｜横浜総合住設（26） | 83.5 | 「トイレ」の コラム | 5 | BreadcrumbList、ItemList | 24 | 25 | 8（0） | 918 |
-| /blog/category/totsuka | noindex | 「戸塚区」のコラム一覧｜住宅設備コラム｜横浜総合住設（26） | 74.5 | 「戸塚区」の コラム | 2 | BreadcrumbList、ItemList | 21 | 22 | 5（0） | 504 |
-| /blog/category/water-heater | noindex | 「給湯器」のコラム一覧｜住宅設備コラム｜横浜総合住設（26） | 83.5 | 「給湯器」の コラム | 3 | BreadcrumbList、ItemList | 22 | 24 | 6（0） | 632 |
-| /blog/category/yokohama | ○ | 「横浜市」のコラム一覧｜住宅設備コラム｜横浜総合住設（26） | 74.5 | 「横浜市」の コラム | 4 | BreadcrumbList、ItemList | 23 | 24 | 7（0） | 800 |
+| /blog/category/air-conditioner | ○ | 「エアコン」のコラム一覧｜住宅設備コラム｜横浜総合住設（27） | 81.5 | 「エアコン」の コラム | 5 | BreadcrumbList、ItemList | 24 | 25 | 8（0） | 903 |
+| /blog/category/demolition | noindex | 「解体」のコラム一覧｜住宅設備コラム｜横浜総合住設（25） | 82.5 | 「解体」の コラム | 3 | BreadcrumbList、ItemList | 22 | 23 | 6（0） | 639 |
+| /blog/category/ecocute | noindex | 「エコキュート」のコラム一覧｜住宅設備コラム｜横浜総合住設（29） | 86.5 | 「エコキュート」の コラム | 3 | BreadcrumbList、ItemList | 22 | 23 | 6（0） | 676 |
+| /blog/category/ene-farm | noindex | 「エネファーム」のコラム一覧｜住宅設備コラム｜横浜総合住設（29） | 79.5 | 「エネファーム」の コラム | 2 | BreadcrumbList、ItemList | 21 | 22 | 5（0） | 504 |
+| /blog/category/exterior-painting | ○ | 「外壁塗装」のコラム一覧｜住宅設備コラム｜横浜総合住設（27） | 84 | 「外壁塗装」の コラム | 11 | BreadcrumbList、ItemList | 30 | 31 | 14（0） | 1763 |
+| /blog/category/garden | ○ | 「造園」のコラム一覧｜住宅設備コラム｜横浜総合住設（25） | 82.5 | 「造園」の コラム | 4 | BreadcrumbList、ItemList | 23 | 24 | 7（0） | 758 |
+| /blog/category/housing-equipment | ○ | 「その他の設備」のコラム一覧｜住宅設備コラム｜横浜総合住設（29） | 84.5 | 「その他の 設備」の コラム | 4 | BreadcrumbList、ItemList | 23 | 25 | 7（0） | 789 |
+| /blog/category/kitchen | ○ | 「キッチン」のコラム一覧｜住宅設備コラム｜横浜総合住設（27） | 84 | 「キッチン」の コラム | 4 | BreadcrumbList、ItemList | 23 | 24 | 7（0） | 808 |
+| /blog/category/range-hood | noindex | 「レンジフード」のコラム一覧｜住宅設備コラム｜横浜総合住設（29） | 86.5 | 「レンジフード」の コラム | 3 | BreadcrumbList、ItemList | 22 | 22 | 6（0） | 681 |
+| /blog/category/reform | ○ | 「リフォーム」のコラム一覧｜住宅設備コラム｜横浜総合住設（28） | 80.5 | 「リフォーム」の コラム | 5 | BreadcrumbList、ItemList | 24 | 26 | 8（0） | 941 |
+| /blog/category/roof-painting | ○ | 「屋根塗装」のコラム一覧｜住宅設備コラム｜横浜総合住設（27） | 84.5 | 「屋根塗装」の コラム | 8 | BreadcrumbList、ItemList | 27 | 28 | 11（0） | 1326 |
+| /blog/category/subsidy | ○ | 「補助金」のコラム一覧｜住宅設備コラム｜横浜総合住設（26） | 83.5 | 「補助金」の コラム | 5 | BreadcrumbList、ItemList | 24 | 26 | 8（0） | 930 |
+| /blog/category/toilet | ○ | 「トイレ」のコラム一覧｜住宅設備コラム｜横浜総合住設（26） | 83.5 | 「トイレ」の コラム | 6 | BreadcrumbList、ItemList | 25 | 26 | 9（0） | 1070 |
+| /blog/category/totsuka | noindex | 「戸塚区」のコラム一覧｜住宅設備コラム｜横浜総合住設（26） | 74.5 | 「戸塚区」の コラム | 2 | BreadcrumbList、ItemList | 21 | 22 | 5（0） | 505 |
+| /blog/category/water-heater | noindex | 「給湯器」のコラム一覧｜住宅設備コラム｜横浜総合住設（26） | 83.5 | 「給湯器」の コラム | 3 | BreadcrumbList、ItemList | 22 | 24 | 6（0） | 633 |
+| /blog/category/yokohama | ○ | 「横浜市」のコラム一覧｜住宅設備コラム｜横浜総合住設（26） | 74.5 | 「横浜市」の コラム | 4 | BreadcrumbList、ItemList | 23 | 24 | 7（0） | 801 |
 | /blog/cupboard-installation-checkpoints | ○ | カップボード設置前の確認点。壁の下地・コンセント・天井と梁（29） | 88 | カップボード 設置前の 確認点。 壁の 下地・ コンセント・ 天井と 梁 | 11 | BlogPosting、BreadcrumbList、FAQPage | 15 | 7 | 9（0） | 3478 |
 | /blog/ecocute-tank-capacity-choice | ○ | エコキュートの容量の選び方。家族の人数とお湯の使い方で決める（30） | 97 | エコキュートの 容量の 選び方。 家族の 人数と お湯の 使い方で 決める | 12 | BlogPosting、BreadcrumbList、FAQPage | 11 | 4 | 6（0） | 3921 |
-| /blog/ecojozu-drain-water-yokohama | ○ | エコジョーズのドレン排水、横浜市ではどこへ流す？｜横浜総合住設（31） | 84 | エコジョーズの ドレン排水、 横浜市では どこへ 流す？ | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 7 | 7（0） | 2888 |
+| /blog/ecojozu-drain-water-yokohama | ○ | エコジョーズのドレン排水、横浜市ではどこへ流す？｜横浜総合住設（31） | 84 | エコジョーズの ドレン排水、 横浜市では どこへ 流す？ | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 6 | 7（0） | 2888 |
 | /blog/ene-farm-replacement-checkpoints | ○ | エネファームから給湯器に替える前に確認する4つのこと（25.5） | 81.5 | エネファームから 給湯器に 替える 前に 確認する 4つの こと | 10 | BlogPosting、BreadcrumbList、FAQPage | 11 | 6 | 8（0） | 2880 |
-| /blog/exterior-accessory-parts-what | ○ | 外壁塗装の付帯部とは。破風・軒天・雨どいを足場があるうちに塗る理由（33） | 97 | 外壁塗装の 付帯部とは。 破風・ 軒天・ 雨どいを 足場が あるうちに 塗る 理由 | 11 | BlogPosting、BreadcrumbList、FAQPage | 13 | 9 | 8（0） | 3321 |
-| /blog/exterior-paint-types-choice | ○ | 外壁塗装の塗料の種類と選び方、次の塗り替えをいつにしたいかで決める（33） | 86 | 外壁塗装の 塗料の 種類と 選び方、 次の 塗り替えを いつに したいかで 決める | 11 | BlogPosting、BreadcrumbList、FAQPage | 13 | 4 | 7（0） | 3258 |
-| /blog/exterior-painting-estimate-reading | ○ | 外壁塗装の見積書の見方、「一式」が多いと比べにくい理由（27） | 95 | 外壁塗装の 見積書の 見方、 「一式」が 多いと 比べにくい理由 | 10 | BlogPosting、BreadcrumbList、FAQPage | 14 | 7 | 7（0） | 3352 |
-| /blog/exterior-painting-three-coats | ○ | 外壁塗装の3回塗りとは？下塗り・中塗り・上塗りの役割（25.5） | 75.5 | 外壁塗装の 3回塗りとは？ 下塗り・ 中塗り・ 上塗りの 役割 | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 10 | 8（0） | 2548 |
-| /blog/exterior-sealing-replace-or-add | ○ | 外壁シーリングの打ち替えと増し打ちの違い、目地の傷みで選ぶ考え方（32） | 95 | 外壁シーリングの 打ち替えと 増し打ちの 違い、 目地の 傷みで 選ぶ 考え方 | 12 | BlogPosting、BreadcrumbList、FAQPage | 12 | 6 | 7（0） | 3338 |
+| /blog/exterior-accessory-parts-what | ○ | 外壁塗装の付帯部とは。破風・軒天・雨どいを足場があるうちに塗る理由（33） | 97 | 外壁塗装の 付帯部とは。 破風・ 軒天・ 雨どいを 足場が あるうちに 塗る 理由 | 11 | BlogPosting、BreadcrumbList、FAQPage | 13 | 6 | 8（0） | 3321 |
+| /blog/exterior-color-rules-yokohama | ○ | 外壁の色を変える前に。横浜市の建築協定・地区計画・風致地区の調べ方（33） | 103.5 | 外壁の 色を 変える 前に。 横浜市の 建築協定・ 地区計画・ 風致地区の 調べ方 | 12 | BlogPosting、BreadcrumbList、FAQPage | 15 | 13 | 8（0） | 3570 |
+| /blog/exterior-paint-types-choice | ○ | 外壁塗装の塗料の種類と選び方、次の塗り替えをいつにしたいかで決める（33） | 86 | 外壁塗装の 塗料の 種類と 選び方、 次の 塗り替えを いつに したいかで 決める | 11 | BlogPosting、BreadcrumbList、FAQPage | 13 | 3 | 7（0） | 3258 |
+| /blog/exterior-painting-door-to-door-warning | ○ | 訪問業者に外壁の傷みを指摘されたら。その場で決めずに確かめること（32） | 105 | 訪問業者に 外壁の 傷みを 指摘されたら。 その場で 決めずに 確かめる こと | 12 | BlogPosting、BreadcrumbList、FAQPage | 14 | 9 | 8（0） | 3494 |
+| /blog/exterior-painting-estimate-reading | ○ | 外壁塗装の見積書の見方、「一式」が多いと比べにくい理由（27） | 95 | 外壁塗装の 見積書の 見方、 「一式」が 多いと 比べにくい理由 | 10 | BlogPosting、BreadcrumbList、FAQPage | 14 | 9 | 7（0） | 3352 |
+| /blog/exterior-painting-subsidy-yokohama | ○ | 横浜市に外壁塗装の補助金はある？ 市・県・国の制度を確かめた結果（31.5） | 104 | 横浜市に 外壁塗装の 補助金は ある？ 市・ 県・ 国の 制度を 確かめた 結果 | 12 | BlogPosting、BreadcrumbList、FAQPage | 17 | 8 | 8（0） | 3423 |
+| /blog/exterior-painting-three-coats | ○ | 外壁塗装の3回塗りとは？下塗り・中塗り・上塗りの役割（25.5） | 75.5 | 外壁塗装の 3回塗りとは？ 下塗り・ 中塗り・ 上塗りの 役割 | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 10 | 8（0） | 2546 |
+| /blog/exterior-sealing-replace-or-add | ○ | 外壁シーリングの打ち替えと増し打ちの違い、目地の傷みで選ぶ考え方（32） | 95 | 外壁シーリングの 打ち替えと 増し打ちの 違い、 目地の 傷みで 選ぶ 考え方 | 12 | BlogPosting、BreadcrumbList、FAQPage | 12 | 4 | 7（0） | 3338 |
 | /blog/exterior-wall-chalking-check | ○ | 外壁を触ると白い粉、チョーキングの確かめ方と塗り替えの判断（29） | 89 | 外壁を 触ると 白い 粉、 チョーキングの 確かめ方と 塗り替えの 判断 | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 4 | 7（0） | 3522 |
 | /blog/exterior-wall-crack-repair-needed | ○ | 外壁のひび割れ補修は必要か。様子を見てよいひびと補修が要るひび（31） | 85 | 外壁の ひび割れ補修は 必要か。 様子を 見てよい ひびと 補修が 要る ひび | 11 | BlogPosting、BreadcrumbList、FAQPage | 14 | 4 | 7（0） | 3634 |
-| /blog/garden-tree-pruning-season | ○ | 庭木の剪定時期はいつ？落葉樹は冬、常緑樹は春から初夏か秋（28） | 93 | 庭木の 剪定時期は いつ？ 落葉樹は 冬、 常緑樹は 春から 初夏か 秋 | 11 | BlogPosting、BreadcrumbList、FAQPage | 14 | 7 | 7（0） | 3312 |
+| /blog/garden-tree-pruning-season | ○ | 庭木の剪定時期はいつ？落葉樹は冬、常緑樹は春から初夏か秋（28） | 93 | 庭木の 剪定時期は いつ？ 落葉樹は 冬、 常緑樹は 春から 初夏か 秋 | 11 | BlogPosting、BreadcrumbList、FAQPage | 14 | 7 | 7（0） | 3314 |
 | /blog/gas-stove-safety-sensor-check | ○ | ガスコンロの安全装置を確認する方法、2008年10月が境目（26） | 94 | ガスコンロの 安全装置を 確認する 方法、 2008年10月が 境目 | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 7 | 7（0） | 3736 |
 | /blog/gas-to-ecocute-switch-work | ○ | ガス給湯器からエコキュートへの切り替え工事で行う5つのこと（28.5） | 97 | ガス給湯器から エコキュートへの 切り替え工事で 行う 5つの こと | 13 | BlogPosting、BreadcrumbList、FAQPage | 11 | 5 | 7（0） | 3971 |
 | /blog/housing-equipment-ten-year-check | ○ | 住宅設備の10年点検。給湯器・エアコン・コンロの見直し目安（28） | 95 | 住宅設備の 10年点検。 給湯器・ エアコン・ コンロの 見直し目安 | 12 | BlogPosting、BreadcrumbList、FAQPage | 15 | 15 | 8（0） | 3900 |
-| /blog/inner-window-subsidy-2026 | ○ | 内窓の補助金2026、先進的窓リノベ2026事業の額と条件（25） | 82.5 | 内窓の 補助金2026、 先進的窓リノベ 2026事業の 額と 条件 | 12 | BlogPosting、BreadcrumbList、FAQPage | 12 | 10 | 6（0） | 4123 |
+| /blog/inner-window-subsidy-2026 | ○ | 内窓の補助金2026、先進的窓リノベ2026事業の額と条件（25） | 82.5 | 内窓の 補助金2026、 先進的窓リノベ 2026事業の 額と 条件 | 12 | BlogPosting、BreadcrumbList、FAQPage | 12 | 11 | 6（0） | 4123 |
 | /blog/inner-window-what-changes | ○ | 内窓の効果とは？結露・寒さ・音が変わる仕組みと付けられる窓（29） | 88 | 内窓の 効果とは？ 結露・ 寒さ・ 音が 変わる 仕組みと 付けられる 窓 | 12 | BlogPosting、BreadcrumbList、FAQPage | 12 | 8 | 6（0） | 3922 |
-| /blog/kyutou-shoene-2026-outline | ○ | 給湯省エネ2026事業の補助額と、申請の前に知っておくこと（27） | 91 | 給湯省エネ 2026事業の 補助額と、 申請の 前に 知って おく こと | 13 | BlogPosting、BreadcrumbList、FAQPage | 13 | 12 | 8（0） | 3715 |
+| /blog/kyutou-shoene-2026-outline | ○ | 給湯省エネ2026事業の補助額と、申請の前に知っておくこと（27） | 91 | 給湯省エネ 2026事業の 補助額と、 申請の 前に 知って おく こと | 13 | BlogPosting、BreadcrumbList、FAQPage | 13 | 11 | 8（0） | 3715 |
 | /blog/mansion-reform-rules-check | ○ | マンションのリフォーム、管理規約で最初に確認する3つのこと（28.5） | 96.5 | マンションの リフォーム、 管理規約で 最初に 確認する 3つの こと | 10 | BlogPosting、BreadcrumbList、FAQPage | 15 | 11 | 9（0） | 3731 |
-| /blog/mirai-eco-2026-reform-conditions | ○ | みらいエコ住宅2026のリフォーム条件、給湯器だけでは使えない理由（31） | 88 | みらいエコ住宅2026の リフォーム条件、 給湯器だけでは 使えない 理由 | 13 | BlogPosting、BreadcrumbList、FAQPage | 17 | 11 | 9（0） | 4580 |
-| /blog/page/2 | noindex | 住宅設備コラム（2ページ目）｜横浜総合住設（20.5） | 65.5 | 住宅設備コラム 2 ページ目 | 13 | BreadcrumbList、ItemList | 33 | 2 | 16（0） | 2066 |
-| /blog/page/3 | noindex | 住宅設備コラム（3ページ目）｜横浜総合住設（20.5） | 65.5 | 住宅設備コラム 3 ページ目 | 13 | BreadcrumbList、ItemList | 34 | 2 | 16（0） | 2038 |
-| /blog/page/4 | noindex | 住宅設備コラム（4ページ目）｜横浜総合住設（20.5） | 65.5 | 住宅設備コラム 4 ページ目 | 13 | BreadcrumbList、ItemList | 33 | 2 | 16（0） | 1940 |
-| /blog/page/5 | noindex | 住宅設備コラム（5ページ目）｜横浜総合住設（20.5） | 65.5 | 住宅設備コラム 5 ページ目 | 5 | BreadcrumbList、ItemList | 24 | 4 | 8（0） | 878 |
+| /blog/mirai-eco-2026-reform-conditions | ○ | みらいエコ住宅2026のリフォーム条件、給湯器だけでは使えない理由（31） | 88 | みらいエコ住宅2026の リフォーム条件、 給湯器だけでは 使えない 理由 | 13 | BlogPosting、BreadcrumbList、FAQPage | 17 | 10 | 9（0） | 4580 |
+| /blog/page/2 | noindex | 住宅設備コラム（2ページ目）｜横浜総合住設（20.5） | 65.5 | 住宅設備コラム 2 ページ目 | 13 | BreadcrumbList、ItemList | 33 | 2 | 16（0） | 2057 |
+| /blog/page/3 | noindex | 住宅設備コラム（3ページ目）｜横浜総合住設（20.5） | 65.5 | 住宅設備コラム 3 ページ目 | 13 | BreadcrumbList、ItemList | 34 | 2 | 16（0） | 2070 |
+| /blog/page/4 | noindex | 住宅設備コラム（4ページ目）｜横浜総合住設（20.5） | 65.5 | 住宅設備コラム 4 ページ目 | 13 | BreadcrumbList、ItemList | 33 | 2 | 16（0） | 1981 |
+| /blog/page/5 | noindex | 住宅設備コラム（5ページ目）｜横浜総合住設（20.5） | 65.5 | 住宅設備コラム 5 ページ目 | 9 | BreadcrumbList、ItemList | 28 | 4 | 12（0） | 1369 |
 | /blog/range-hood-deep-or-slim | ○ | レンジフードの深型と薄型の違い、替えるときに要る幕板と確認点（30） | 96 | レンジフードの 深型と 薄型の 違い、 替える ときに 要る 幕板と 確認点 | 10 | BlogPosting、BreadcrumbList、FAQPage | 13 | 5 | 7（0） | 3396 |
 | /blog/reform-asbestos-pre-survey | ○ | リフォームでも石綿の事前調査は必要。報告が要る工事と調査する人（31） | 90 | リフォームでも 石綿の 事前調査は 必要。 報告が 要る 工事と 調査する 人 | 12 | BlogPosting、BreadcrumbList、FAQPage | 14 | 7 | 7（0） | 3299 |
-| /blog/reform-demolition-how-far | ○ | リフォームの解体範囲はどこまでか。取れる壁と取れない壁の考え方（31） | 100 | リフォームの 解体範囲は どこまでか。 取れる 壁と 取れない 壁の 考え方 | 11 | BlogPosting、BreadcrumbList、FAQPage | 13 | 10 | 7（0） | 3265 |
+| /blog/reform-demolition-how-far | ○ | リフォームの解体範囲はどこまでか。取れる壁と取れない壁の考え方（31） | 100 | リフォームの 解体範囲は どこまでか。 取れる 壁と 取れない 壁の 考え方 | 11 | BlogPosting、BreadcrumbList、FAQPage | 13 | 9 | 7（0） | 3265 |
 | /blog/reform-priority-order | ○ | リフォームの優先順位はどう決める？急ぐ工事とあとでよい工事（29） | 103 | リフォームの 優先順位は どう 決める？ 急ぐ 工事と あとで よい 工事 | 11 | BlogPosting、BreadcrumbList、FAQPage | 15 | 13 | 8（0） | 4009 |
-| /blog/reform-site-survey-preparation | ○ | リフォームの現地調査の準備、前に用意する希望のメモと家の書類（30） | 93 | リフォームの 現地調査の 準備、 前に 用意する 希望の メモと 家の 書類 | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 12 | 8（0） | 3570 |
-| /blog/roof-and-wall-painting-together | ○ | 屋根と外壁の塗装を同時にする利点と、足場を一度で済ませる考え方（31） | 87 | 屋根と 外壁の 塗装を 同時に する 利点と、 足場を 一度で 済ませる 考え方 | 11 | BlogPosting、BreadcrumbList、FAQPage | 12 | 14 | 7（0） | 3271 |
+| /blog/reform-site-survey-preparation | ○ | リフォームの現地調査の準備、前に用意する希望のメモと家の書類（30） | 93 | リフォームの 現地調査の 準備、 前に 用意する 希望の メモと 家の 書類 | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 11 | 8（0） | 3570 |
+| /blog/roof-and-wall-painting-together | ○ | 屋根と外壁の塗装を同時にする利点と、足場を一度で済ませる考え方（31） | 87 | 屋根と 外壁の 塗装を 同時に する 利点と、 足場を 一度で 済ませる 考え方 | 11 | BlogPosting、BreadcrumbList、FAQPage | 12 | 15 | 7（0） | 3271 |
 | /blog/roof-check-without-climbing | ○ | 屋根の点検を自分でするなら上らない。地上と窓から確かめる方法（30） | 92 | 屋根の 点検を 自分でするなら 上らない。 地上と 窓から 確かめる 方法 | 12 | BlogPosting、BreadcrumbList、FAQPage | 11 | 7 | 6（0） | 3659 |
-| /blog/roof-color-fading-urgent-or-not | ○ | 屋根の色あせに塗装は必要か。メーカーの説明と急ぐべき傷み（28） | 102 | 屋根の 色あせに 塗装は 必要か。 メーカーの 説明と 急ぐべき傷み | 13 | BlogPosting、BreadcrumbList、FAQPage | 11 | 6 | 6（0） | 3977 |
+| /blog/roof-color-fading-urgent-or-not | ○ | 屋根の色あせに塗装は必要か。メーカーの説明と急ぐべき傷み（28） | 102 | 屋根の 色あせに 塗装は 必要か。 メーカーの 説明と 急ぐべき傷み | 13 | BlogPosting、BreadcrumbList、FAQPage | 11 | 5 | 6（0） | 3977 |
 | /blog/roof-leak-not-fixed-by-painting | ○ | 雨漏りは屋根塗装では直らない。塗る前に入り口を確かめる理由（29） | 92 | 雨漏りは 屋根塗装では 直らない。 塗る 前に 入り口を 確かめる 理由 | 13 | BlogPosting、BreadcrumbList、FAQPage | 12 | 5 | 6（0） | 3959 |
-| /blog/roof-painting-before-solar-panels | ○ | 太陽光パネルと屋根塗装の順番、載せる前に塗るべきかの考え方（29） | 87 | 太陽光パネルと 屋根塗装の 順番、 載せる 前に 塗るべきかの 考え方 | 11 | BlogPosting、BreadcrumbList、FAQPage | 13 | 4 | 7（0） | 3260 |
+| /blog/roof-painting-before-solar-panels | ○ | 太陽光パネルと屋根塗装の順番、載せる前に塗るべきかの考え方（29） | 87 | 太陽光パネルと 屋根塗装の 順番、 載せる 前に 塗るべきかの 考え方 | 11 | BlogPosting、BreadcrumbList、FAQPage | 13 | 3 | 7（0） | 3260 |
 | /blog/roof-painting-engiri-taspacer | ○ | 屋根塗装の縁切りとタスペーサー、スレートの重なり目をふさがない理由（33） | 93 | 屋根塗装の 縁切りと タスペーサー、 スレートの 重なり目を ふさがない 理由 | 12 | BlogPosting、BreadcrumbList、FAQPage | 12 | 5 | 6（0） | 3357 |
-| /blog/roof-ridge-metal-nail-loose | ○ | 棟板金の釘の浮きを指摘されたら。打ち直しで済むかの見分け方（29） | 90 | 棟板金の 釘の 浮きを 指摘されたら。 打ち直しで 済むかの 見分け方 | 13 | BlogPosting、BreadcrumbList、FAQPage | 12 | 5 | 6（0） | 3739 |
+| /blog/roof-ridge-metal-nail-loose | ○ | 棟板金の釘の浮きを指摘されたら。打ち直しで済むかの見分け方（29） | 90 | 棟板金の 釘の 浮きを 指摘されたら。 打ち直しで 済むかの 見分け方 | 13 | BlogPosting、BreadcrumbList、FAQPage | 12 | 4 | 6（0） | 3739 |
 | /blog/stove-and-range-hood-together | ○ | コンロとレンジフードの同時交換、連動機能と工事が一度で済む利点（31） | 101 | コンロと レンジフードの 同時交換、 連動機能と 工事が 一度で 済む利点 | 11 | BlogPosting、BreadcrumbList、FAQPage | 13 | 8 | 7（0） | 3404 |
-| /blog/subsidy-who-applies-comparison | ○ | 住宅設備の補助金は誰が申請する？国・神奈川県・横浜市で違う決まり（32） | 102 | 住宅設備の 補助金は 誰が 申請する？ 国・ 神奈川県・ 横浜市で 違う 決まり | 11 | BlogPosting、BreadcrumbList、FAQPage | 13 | 10 | 7（0） | 4460 |
-| /blog/toilet-drain-position-check | ○ | トイレ交換の前に確かめる排水芯とは？合う便器の見分け方（27） | 78 | トイレ交換の 前に 確かめる 排水芯とは？ 合う 便器の 見分け方 | 12 | BlogPosting、BreadcrumbList、FAQPage | 12 | 7 | 7（0） | 2603 |
-| /blog/toilet-floor-renewal-timing | ○ | トイレ交換と床の張り替えは同時に。便器の下は外したときだけ張れる（32） | 86 | トイレ交換と 床の 張り替えは 同時に。 便器の 下は 外した ときだけ 張れる | 11 | BlogPosting、BreadcrumbList、FAQPage | 12 | 7 | 7（0） | 3211 |
-| /blog/toilet-tankless-water-pressure | ○ | タンクレストイレの設置条件、水圧と手洗い器と停電時の確認（28） | 98 | タンクレストイレの 設置条件、 水圧と 手洗い器と 停電時の 確認 | 12 | BlogPosting、BreadcrumbList、FAQPage | 14 | 7 | 6（0） | 3306 |
-| /blog/toilet-types-three-kinds | ○ | 便器の種類の違い。組み合わせ・一体型・タンクレスの選び方（28） | 106 | 便器の 種類の 違い。 組み合わせ・ 一体型・ タンクレスの 選び方 | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 7 | 6（0） | 3591 |
-| /blog/totsuka-ecocute-carry-in-route | ○ | エコキュートの搬入経路。戸塚区の高低差のある家で確かめること（30） | 83 | エコキュートの 搬入経路。 戸塚区の 高低差の ある 家で 確かめる こと | 11 | BlogPosting、BreadcrumbList、FAQPage | 11 | 10 | 7（0） | 2870 |
-| /blog/water-area-reform-together | ○ | 水まわりリフォームをまとめて行う利点と、分けたほうがよい場合（30） | 94 | 水まわりリフォームを まとめて 行う 利点と、 分けた ほうが よい 場合 | 11 | BlogPosting、BreadcrumbList、FAQPage | 14 | 19 | 9（0） | 3684 |
+| /blog/subsidy-who-applies-comparison | ○ | 住宅設備の補助金は誰が申請する？国・神奈川県・横浜市で違う決まり（32） | 102 | 住宅設備の 補助金は 誰が 申請する？ 国・ 神奈川県・ 横浜市で 違う 決まり | 11 | BlogPosting、BreadcrumbList、FAQPage | 13 | 9 | 7（0） | 4460 |
+| /blog/toilet-care-insurance-yokohama | ○ | トイレの手すりや洋式化に介護保険は使える？ 横浜市での手順と戻る額（32.5） | 103.5 | トイレの 手すりや 洋式化に 介護保険は 使える？ 横浜市での 手順と 戻る 額 | 12 | BlogPosting、BreadcrumbList、FAQPage | 14 | 13 | 7（0） | 3581 |
+| /blog/toilet-drain-position-check | ○ | トイレ交換の前に確かめる排水芯とは？合う便器の見分け方（27） | 78 | トイレ交換の 前に 確かめる 排水芯とは？ 合う 便器の 見分け方 | 12 | BlogPosting、BreadcrumbList、FAQPage | 12 | 7 | 7（0） | 2607 |
+| /blog/toilet-floor-renewal-timing | ○ | トイレ交換と床の張り替えは同時に。便器の下は外したときだけ張れる（32） | 86 | トイレ交換と 床の 張り替えは 同時に。 便器の 下は 外した ときだけ 張れる | 11 | BlogPosting、BreadcrumbList、FAQPage | 12 | 8 | 7（0） | 3211 |
+| /blog/toilet-tankless-water-pressure | ○ | タンクレストイレの設置条件、水圧と手洗い器と停電時の確認（28） | 98 | タンクレストイレの 設置条件、 水圧と 手洗い器と 停電時の 確認 | 12 | BlogPosting、BreadcrumbList、FAQPage | 14 | 6 | 6（0） | 3306 |
+| /blog/toilet-types-three-kinds | ○ | 便器の種類の違い。組み合わせ・一体型・タンクレスの選び方（28） | 106 | 便器の 種類の 違い。 組み合わせ・ 一体型・ タンクレスの 選び方 | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 6 | 6（0） | 3595 |
+| /blog/totsuka-ecocute-carry-in-route | ○ | エコキュートの搬入経路。戸塚区の高低差のある家で確かめること（30） | 83 | エコキュートの 搬入経路。 戸塚区の 高低差の ある 家で 確かめる こと | 11 | BlogPosting、BreadcrumbList、FAQPage | 11 | 9 | 7（0） | 2870 |
+| /blog/water-area-reform-together | ○ | 水まわりリフォームをまとめて行う利点と、分けたほうがよい場合（30） | 94 | 水まわりリフォームを まとめて 行う 利点と、 分けた ほうが よい 場合 | 11 | BlogPosting、BreadcrumbList、FAQPage | 14 | 14 | 9（0） | 3684 |
 | /blog/water-heater-capacity-guide | ○ | 給湯器の号数とは？16号・20号・24号の違いと選び方｜横浜総合住設（31） | 79 | 給湯器の 号数とは？ 16号・ 20号・ 24号の 違いと 選び方 | 11 | BlogPosting、BreadcrumbList、FAQPage | 11 | 8 | 7（0） | 2627 |
 | /blog/water-heater-replacement-signs | ○ | 給湯器の交換時期はいつ？故障の前に出る5つのサイン（24.5） | 85.5 | 給湯器の 交換時期は いつ？ 故障の 前に 出る 5つの サイン | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 12 | 8（0） | 2770 |
-| /blog/weed-control-sheet-and-gravel | ○ | 庭の雑草対策は光をさえぎること。防草シートと砂利の敷き方（28） | 93 | 庭の 雑草対策は 光を さえぎる こと。 防草シートと 砂利の 敷き方 | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 7 | 7（0） | 3544 |
-| /blog/wood-deck-foundation-steps | ○ | ウッドデッキは下地で決まる。整地・防草シート・束石の役割（28） | 76.5 | ウッドデッキは 下地で 決まる。 整地・ 防草シート・ 束石の 役割 | 10 | BlogPosting、BreadcrumbList、FAQPage | 12 | 7 | 7（0） | 2449 |
-| /blog/yokohama-energy-point-program-2026 | ○ | 横浜グリーンエネルギーパートナーシップのポイント還元額と条件（30） | 107 | 横浜グリーンエネルギー パートナーシップの ポイント還元額と 条件 | 14 | BlogPosting、BreadcrumbList、FAQPage | 16 | 9 | 8（0） | 4604 |
-| /blog/yokohama-insulation-renovation-support | ○ | 横浜市の断熱改修の補助、対象になる工事とならない工事（26） | 108 | 横浜市の 断熱改修の 補助、 対象に なる 工事とならない 工事 | 12 | BlogPosting、BreadcrumbList、FAQPage | 16 | 7 | 8（0） | 4594 |
+| /blog/weed-control-sheet-and-gravel | ○ | 庭の雑草対策は光をさえぎること。防草シートと砂利の敷き方（28） | 93 | 庭の 雑草対策は 光を さえぎる こと。 防草シートと 砂利の 敷き方 | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 7 | 7（0） | 3546 |
+| /blog/wood-deck-foundation-steps | ○ | ウッドデッキは下地で決まる。整地・防草シート・束石の役割（28） | 76.5 | ウッドデッキは 下地で 決まる。 整地・ 防草シート・ 束石の 役割 | 10 | BlogPosting、BreadcrumbList、FAQPage | 12 | 7 | 7（0） | 2451 |
+| /blog/yokohama-energy-point-program-2026 | ○ | 横浜グリーンエネルギーパートナーシップのポイント還元額と条件（30） | 107 | 横浜グリーンエネルギー パートナーシップの ポイント還元額と 条件 | 14 | BlogPosting、BreadcrumbList、FAQPage | 16 | 8 | 8（0） | 4604 |
+| /blog/yokohama-insulation-renovation-support | ○ | 横浜市の断熱改修の補助、対象になる工事とならない工事（26） | 108 | 横浜市の 断熱改修の 補助、 対象に なる 工事とならない 工事 | 12 | BlogPosting、BreadcrumbList、FAQPage | 16 | 6 | 8（0） | 4594 |
 | /business | ○ | 法人・工務店・ハウスメーカーの方へ｜設備工事の協力先（26） | 111 | 法人・ 工務店・ ハウスメーカーの 方へ | 6 | BreadcrumbList、FAQPage | 4 | 5 | 8（0） | 1961 |
-| /company | ○ | 会社案内｜株式会社 横浜総合住設（15.5） | 98.5 | 会社案内 | 7 | BreadcrumbList | 23 | 53 | 9（0） | 2763 |
-| /contact | ○ | お問い合わせ・無料見積もり｜横浜総合住設（20） | 112 | お問い合わせ・ 無料見積もり | 1 | BreadcrumbList | 3 | 128 | 4（0） | 1083 |
+| /company | ○ | 会社案内｜株式会社 横浜総合住設（15.5） | 98.5 | 会社案内 | 7 | BreadcrumbList | 23 | 57 | 9（0） | 2763 |
+| /contact | ○ | お問い合わせ・無料見積もり｜横浜総合住設（20） | 112 | お問い合わせ・ 無料見積もり | 1 | BreadcrumbList | 3 | 132 | 4（0） | 1455 |
 | /faq | ○ | よくある質問｜見積もり・対応エリア・補助金｜横浜総合住設（28） | 92 | よくある 質問 | 7 | BreadcrumbList、FAQPage | 21 | 19 | 4（0） | 2480 |
 | /flow | ○ | 工事の流れ｜お問い合わせから完了まで｜横浜総合住設（25） | 96 | 工事の 流れ | 10 | BreadcrumbList | 4 | 15 | 20（0） | 1427 |
-| /privacy | ○ | プライバシーポリシー｜横浜総合住設（17） | 88.5 | プライバシーポリシー | 11 | BreadcrumbList | 2 | 1 | 2（0） | 1637 |
+| /privacy | ○ | プライバシーポリシー｜横浜総合住設（17） | 88.5 | プライバシーポリシー | 11 | BreadcrumbList | 2 | 1 | 2（0） | 1957 |
 | /service | ○ | 事業内容・サービス一覧｜住宅設備からリフォームまで（25） | 105.5 | 事業内容・ サービス一覧 | 6 | BreadcrumbList、ItemList | 19 | 24 | 22（0） | 2020 |
 | /service/air-conditioner | ○ | エアコン取り付け・交換・修理｜横浜総合住設（21） | 103 | エアコン取り付け・ 交換・ 修理 | 13 | BreadcrumbList、FAQPage、Service | 23 | 25 | 19（0） | 6125 |
 | /service/demolition | ○ | リフォームに伴う解体工事｜横浜市戸塚区｜横浜総合住設（26） | 101 | リフォームに 伴う解体工事 | 12 | BreadcrumbList、FAQPage、Service | 18 | 10 | 13（0） | 3312 |
 | /service/eco-one | ○ | ECO ONE（エコワン）の設置・交換｜横浜総合住設（22.5） | 99 | ECO ONE （エコワン）・ ハイブリッド 給湯暖房の 設置 | 11 | BreadcrumbList、FAQPage、Service | 16 | 14 | 13（0） | 4586 |
 | /service/ecocute | ○ | エコキュート交換・設置｜横浜総合住設（18） | 109 | エコキュート交換・ 設置 | 12 | BreadcrumbList、FAQPage、Service | 17 | 14 | 13（0） | 7969 |
 | /service/ene-farm | ○ | エネファームから給湯器への交換・撤去｜横浜総合住設（25） | 109 | エネファームから 給湯器への 交換・ 撤去 | 12 | BreadcrumbList、FAQPage、Service | 16 | 10 | 14（0） | 5031 |
-| /service/exterior-painting | ○ | 戸塚区の外壁塗装｜屋根塗装にも対応｜横浜総合住設（24） | 110 | 横浜市戸塚区の 外壁塗装 | 13 | BreadcrumbList、FAQPage、Service | 20 | 25 | 16（0） | 4358 |
+| /service/exterior-painting | ○ | 戸塚区の外壁塗装｜屋根塗装にも対応｜横浜総合住設（24） | 110 | 横浜市戸塚区の 外壁塗装 | 13 | BreadcrumbList、FAQPage、Service | 20 | 28 | 16（0） | 4805 |
 | /service/garden | ○ | 戸塚区の造園・外構工事｜剪定・伐採・ウッドデッキ｜横浜総合住設（31） | 91 | 横浜市戸塚区の 造園・ 外構工事 | 12 | BreadcrumbList、FAQPage、Service | 18 | 13 | 17（0） | 3158 |
 | /service/kitchen-equipment | ○ | 戸塚区のビルトインコンロ・レンジフード交換｜横浜総合住設（28） | 98 | 横浜市戸塚区の ビルトインコンロ・ レンジフード交換 | 11 | BreadcrumbList、FAQPage、Service | 19 | 18 | 15（0） | 3438 |
 | /service/other | ○ | 浴室暖房乾燥機の交換・カップボード・水栓の工事｜横浜市戸塚区（30） | 117 | 横浜市戸塚区の 浴室暖房乾燥機の 交換・ カップボード・ 水栓の 工事 | 11 | BreadcrumbList、FAQPage、Service | 23 | 20 | 19（0） | 3553 |
-| /service/reform | ○ | 戸塚区の住宅リフォーム｜キッチン・浴室・洗面・内装（25） | 92 | 横浜市戸塚区の 住宅リフォーム | 13 | BreadcrumbList、FAQPage、Service | 24 | 43 | 19（0） | 5949 |
-| /service/roof-painting | ○ | 戸塚区の屋根塗装・屋根の塗り替え｜横浜総合住設（23） | 103 | 横浜市戸塚区の 屋根塗装 | 14 | BreadcrumbList、FAQPage、Service | 19 | 23 | 17（0） | 5381 |
+| /service/reform | ○ | 戸塚区の住宅リフォーム｜キッチン・浴室・洗面・内装（25） | 92 | 横浜市戸塚区の 住宅リフォーム | 13 | BreadcrumbList、FAQPage、Service | 24 | 44 | 19（0） | 6117 |
+| /service/roof-painting | ○ | 戸塚区の屋根塗装・屋根の塗り替え｜横浜総合住設（23） | 103 | 横浜市戸塚区の 屋根塗装 | 14 | BreadcrumbList、FAQPage、Service | 19 | 26 | 17（0） | 5709 |
 | /service/solar | ○ | 太陽光発電の設置工事｜横浜総合住設（17） | 95 | 太陽光発電の 設置工事 | 14 | BreadcrumbList、FAQPage、Service | 19 | 17 | 15（0） | 5941 |
 | /service/storage-battery | ○ | 家庭用蓄電池の設置工事｜横浜総合住設（18） | 100 | 家庭用蓄電池の 設置工事 | 11 | BreadcrumbList、FAQPage、Service | 16 | 12 | 13（0） | 5371 |
 | /service/tatami | ○ | 畳・襖の張り替え｜横浜市戸塚区・琉球畳への張り替えも（26） | 98 | 横浜市戸塚区の 畳・ 襖の 張り替え | 10 | BreadcrumbList、FAQPage、Service | 17 | 7 | 13（0） | 2639 |
-| /service/toilet | ○ | 戸塚区のトイレ交換・トイレリフォーム｜横浜総合住設（25） | 84 | 横浜市戸塚区の トイレ交換・ トイレリフォーム | 12 | BreadcrumbList、FAQPage、Service | 19 | 16 | 14（0） | 4168 |
+| /service/toilet | ○ | 戸塚区のトイレ交換・トイレリフォーム｜横浜総合住設（25） | 84 | 横浜市戸塚区の トイレ交換・ トイレリフォーム | 13 | BreadcrumbList、FAQPage、Service | 19 | 17 | 14（0） | 5371 |
 | /service/water-heater | ○ | 給湯器交換（ガス給湯器・エコジョーズ）｜横浜総合住設（26） | 108 | 給湯器交換 （ガス給湯器・ エコジョーズ） | 11 | BreadcrumbList、FAQPage、Service | 20 | 25 | 14（0） | 5662 |
 | /service/window | ○ | 内窓の設置・窓の交換｜横浜市戸塚区の窓リフォーム｜横浜総合住設（31） | 93 | 横浜市戸塚区の 内窓の 設置・ 窓の 交換 | 11 | BreadcrumbList、FAQPage、Service | 17 | 13 | 12（0） | 3948 |
-| /subsidy/2027 | ○ | 2027年度のリフォーム補助金｜先進的窓リノベ2027など国の予算案【横浜市】（35） | 106 | 横浜市の 住まいで 使う、 2027年度の リフォーム補助金 （国の 予算案） | 12 | Article、BreadcrumbList、FAQPage | 13 | 18 | 13（0） | 7356 |
-| /works | ○ | 施工事例｜エアコン・浴室・畳・外壁塗装・ウッドデッキ（26） | 113 | 施工事例 | 5 | BreadcrumbList、ItemList | 31 | 84 | 27（0） | 2654 |
+| /subsidy/2027 | ○ | 2027年度のリフォーム補助金｜先進的窓リノベ2027など国の予算案【横浜市】（35） | 106 | 横浜市の 住まいで 使う、 2027年度の リフォーム補助金 （国の 予算案） | 12 | Article、BreadcrumbList、FAQPage | 13 | 19 | 13（0） | 7855 |
+| /works | ○ | 施工事例｜エアコン・浴室・畳・外壁塗装・ウッドデッキ（26） | 113 | 施工事例 | 5 | BreadcrumbList、ItemList | 31 | 88 | 27（0） | 2654 |
 | /works/air-conditioning-pipe-lagging | ○ | 空調配管のラッキングカバー施工｜施工事例｜横浜総合住設（27） | 75 | 空調配管の ラッキングカバー施工 | 9 | Article、BreadcrumbList | 11 | 4 | 13（0） | 1284 |
 | /works/aircon-ceiling-unit-replacement | ○ | 特殊な形のエアコンからの取り替え｜天井に付いた室内機を、壁掛けに｜施工事例（37） | 54 | 特殊な 形の エアコンからの 取り替え ── 天井に 付いた 室内機を、 壁掛けに | 7 | Article、BreadcrumbList | 11 | 13 | 9（0） | 1068 |
 | /works/aircon-high-place-replacement | ○ | 他社で断られた、高所でのエアコン取替｜施工事例｜横浜総合住設（30） | 64 | 他社で 断られた、 高所での エアコン取替 | 8 | Article、BreadcrumbList | 11 | 7 | 8（0） | 1286 |
@@ -349,21 +363,21 @@
 | /works/aircon-replace-decorative-cover | ○ | エアコン取替工事｜配管を化粧テープ仕上げから化粧カバー仕上げへ｜施工事例（36） | 62 | エアコン取替工事 ── 配管を 化粧テープ仕上げから 化粧カバー仕上げへ | 8 | Article、BreadcrumbList | 11 | 6 | 12（0） | 1286 |
 | /works/aircon-replace-two-units | ○ | エアコン取替工事（2台）── 室内機・室外機の入れ替え｜施工事例（31） | 66.5 | エアコン取替工事 （2台）── 室内機・ 室外機の 入れ替え | 8 | Article、BreadcrumbList | 11 | 3 | 16（0） | 1322 |
 | /works/attic-wiring | ○ | 屋根裏に配線を通す工事｜施工事例｜横浜総合住設（23） | 83 | 屋根裏に 配線を 通す工事 | 6 | Article、BreadcrumbList | 9 | 7 | 7（0） | 1002 |
-| /works/balcony-high-pressure-washing | ○ | マンションのベランダの高圧洗浄｜施工事例｜横浜総合住設（27） | 63 | マンションの ベランダの 高圧洗浄 | 7 | Article、BreadcrumbList | 10 | 11 | 9（0） | 1158 |
+| /works/balcony-high-pressure-washing | ○ | マンションのベランダの高圧洗浄｜施工事例｜横浜総合住設（27） | 63 | マンションの ベランダの 高圧洗浄 | 7 | Article、BreadcrumbList | 10 | 14 | 9（0） | 1158 |
 | /works/bathroom-heater-dryer-mitsubishi | ○ | 三菱電機の浴室暖房乾燥機への交換｜施工事例｜横浜総合住設（28） | 84 | 三菱電機の 浴室暖房乾燥機への 交換 | 8 | Article、BreadcrumbList | 12 | 12 | 12（0） | 1645 |
 | /works/bathroom-heater-dryer-rinnai | ○ | リンナイの浴室暖房乾燥機の施工｜施工事例｜横浜総合住設（27） | 64 | リンナイの 浴室暖房乾燥機の 施工 | 9 | Article、BreadcrumbList | 12 | 8 | 14（0） | 1376 |
 | /works/builtin-stove-gas-connection | ○ | ノーリツのビルトインコンロのガス接続｜施工事例｜横浜総合住設（30） | 84 | ノーリツの ビルトインコンロの ガス接続 | 7 | Article、BreadcrumbList | 10 | 6 | 11（0） | 1661 |
 | /works/cupboard-installation | ○ | キッチンのカップボード設置｜施工前から完成まで｜施工事例（28） | 74 | キッチンの カップボード 設置 ── 施工前から 完成まで | 9 | Article、BreadcrumbList | 12 | 17 | 13（0） | 1433 |
-| /works/exterior-roof-painting-process | ○ | 外壁塗装・屋根塗装｜施工の工程をご紹介｜施工事例｜横浜総合住設（31） | 74 | 外壁塗装・ 屋根塗装 ── 施工の 工程を ご紹介 | 8 | Article、BreadcrumbList | 11 | 18 | 9（0） | 1331 |
+| /works/exterior-roof-painting-process | ○ | 外壁塗装・屋根塗装｜施工の工程をご紹介｜施工事例｜横浜総合住設（31） | 74 | 外壁塗装・ 屋根塗装 ── 施工の 工程を ご紹介 | 8 | Article、BreadcrumbList | 11 | 21 | 9（0） | 1331 |
 | /works/gas-aircon-replacement | ○ | ガスエアコンからの取り替え｜施工事例｜横浜総合住設（25） | 77 | ガスエアコンからの 取り替え | 8 | Article、BreadcrumbList | 11 | 13 | 10（0） | 1179 |
 | /works/outdoor-standpipe-faucet | ○ | 屋外に立水栓を新しく取り付け｜施工事例｜横浜総合住設（26） | 72 | 屋外に 立水栓を 新しく 取り付け | 7 | Article、BreadcrumbList | 12 | 12 | 9（0） | 1305 |
 | /works/reform-interior-demolition | ○ | リフォームに伴う内装の解体｜床と天井を外した室内｜施工事例（29） | 75 | リフォームに 伴う 内装の 解体 ── 床と 天井を 外した 室内 | 7 | Article、BreadcrumbList | 11 | 4 | 11（0） | 1540 |
 | /works/service/air-conditioner | ○ | エアコンの施工事例（7件）｜横浜総合住設（19.5） | 126 | エアコンの 施工事例 | 10 | BreadcrumbList、ItemList | 15 | 11 | 10（0） | 1276 |
 | /works/service/other | ○ | その他の設備工事の施工事例（4件）｜横浜総合住設（23.5） | 119 | その他の 設備工事の 施工事例 | 7 | BreadcrumbList、ItemList | 11 | 6 | 7（0） | 999 |
-| /works/service/reform | ○ | 住宅リフォームの施工事例（3件）｜横浜総合住設（22.5） | 110 | 住宅リフォームの 施工事例 | 6 | BreadcrumbList、ItemList | 11 | 5 | 6（0） | 958 |
+| /works/service/reform | ○ | 住宅リフォームの施工事例（3件）｜横浜総合住設（22.5） | 110 | 住宅リフォームの 施工事例 | 6 | BreadcrumbList、ItemList | 11 | 5 | 6（0） | 957 |
 | /works/solar-power-conditioner-switchboard | ○ | 太陽光発電のパワーコンディショナと切り替えの盤の取り付け｜施工事例（33） | 84 | 太陽光発電の パワーコンディショナと 切り替えの 盤の 取り付け | 7 | Article、BreadcrumbList | 8 | 16 | 12（0） | 1622 |
 | /works/tatami-ryukyu-replacement | ○ | 縁のある畳から、琉球畳への張り替え｜施工事例｜横浜総合住設（29） | 63 | 縁の ある 畳から、 琉球畳への 張り替え | 7 | Article、BreadcrumbList | 11 | 4 | 9（0） | 1121 |
-| /works/toilet-flush-valve-replacement | ○ | 横浜市戸塚区｜トイレのタンクの排水弁の交換｜施工事例（26） | 62 | 横浜市戸塚区 トイレの タンクの 排水弁の 交換 | 7 | Article、BreadcrumbList | 11 | 15 | 11（0） | 1473 |
+| /works/toilet-flush-valve-replacement | ○ | 横浜市戸塚区｜トイレのタンクの排水弁の交換｜施工事例（26） | 62 | 横浜市戸塚区 トイレの タンクの 排水弁の 交換 | 7 | Article、BreadcrumbList | 11 | 16 | 11（0） | 1477 |
 | /works/unit-bath-reform | ○ | ユニットバスリフォーム｜壁と天井を外し、新しい浴槽を据えるまで｜施工事例（36） | 82 | ユニットバス リフォーム ── 壁と 天井を 外し、 新しい 浴槽を 据えるまで | 7 | Article、BreadcrumbList | 11 | 14 | 8（0） | 1243 |
 | /works/washroom-creation | ○ | 洗面所をつくる工事｜木のカウンターと角形の洗面ボウル｜施工事例（31） | 72 | 洗面所を つくる 工事 ── 木の カウンターと 角形の 洗面ボウル | 7 | Article、BreadcrumbList | 11 | 14 | 8（0） | 1227 |
 | /works/water-heater-flue-replacement | ○ | 煙突（排気筒）付きの給湯器の交換｜施工事例｜横浜総合住設（28） | 83 | 煙突 （排気筒） 付きの 給湯器の 交換 | 6 | Article、BreadcrumbList | 10 | 7 | 7（0） | 1048 |
@@ -383,14 +397,14 @@
 | エネファーム | /service/ene-farm | 1 | 0 | 0 | 1 |
 | ECO ONE | /service/eco-one | 0 | 0 | 0 | 0 |
 | エアコン | /service/air-conditioner | 4 | 0 | 0 | 4 |
-| トイレ | /service/toilet | 4 | 2 | 25 | 31 |
+| トイレ | /service/toilet | 5 | 2 | 24 | 31 |
 | キッチン | /service/kitchen-equipment | 3 | 1 | 14 | 18 |
 | レンジフード | /service/kitchen-equipment | 2 | 0 | 11 | 13 |
-| 外壁塗装 | /service/exterior-painting | 7 | 4 | 22 | 33 |
+| 外壁塗装 | /service/exterior-painting | 10 | 3 | 21 | 34 |
 | 屋根塗装 | /service/roof-painting | 7 | 4 | 20 | 31 |
 | 太陽光 | /service/solar | 0 | 0 | 0 | 0 |
 | 蓄電池 | /service/storage-battery | 0 | 0 | 0 | 0 |
-| リフォーム | /service/reform | 4 | 1 | 24 | 29 |
+| リフォーム | /service/reform | 4 | 1 | 23 | 28 |
 | 解体 | /service/demolition | 2 | 0 | 13 | 15 |
 | 造園 | /service/garden | 3 | 3 | 24 | 30 |
 | その他の設備 | /service | 3 | 1 | 21 | 25 |
@@ -407,18 +421,17 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | P0 | 造園 | 庭 手入れ まとめて 依頼 | 庭の手入れをまとめて頼むとき。剪定・伐採・雑草の対策を一度に伝えるコツ | /service/garden |
 | 2 | P0 | トイレ | トイレ 交換 見積もり 準備 | トイレ交換の見積もりの前に確かめること。型番・排水・コンセント・床 | /service/toilet |
-| 3 | P0 | 外壁塗装 | 外壁塗装 現地調査 見るところ | 外壁塗装の現地調査で見るところ。当日までに用意しておくと話が早いもの | /service/exterior-painting |
-| 4 | P0 | 屋根塗装 | 屋根材 割れ 補修 方法 | スレート屋根の割れの直し方。差し替え・接着と、塗り替えの前に直す理由 | /service/roof-painting |
+| 3 | P0 | 屋根塗装 | 屋根材 割れ 補修 方法 | スレート屋根の割れの直し方。差し替え・接着と、塗り替えの前に直す理由 | /service/roof-painting |
+| 4 | P0 | 外壁塗装 | 外壁塗装 現地調査 見るところ | 外壁塗装の現地調査で見るところ。当日までに用意しておくと話が早いもの | /service/exterior-painting |
 | 5 | P0 | 外壁塗装 | 外壁塗装 工事中 生活 | 外壁塗装の工事中の暮らし。窓・洗濯物・車・ご近所で気をつけること | /service/exterior-painting |
 | 6 | P0 | 外壁塗装 | 外壁 コケ 北側 原因 | 外壁の北側にコケが出る理由。洗って落とす前と、塗り替えの前に確かめること | /service/exterior-painting |
-| 7 | P0 | 外壁塗装 | 外壁塗装 訪問業者 指摘 | 訪問業者に外壁の傷みを指摘されたら。その場で決めずに確かめること | /service/exterior-painting |
-| 8 | P1 | キッチン | ガスコンロ IH 変更 工事 | ガスコンロからIHへの変更。必要な電気の工事と、替える前に確かめること | /service/kitchen-equipment |
-| 9 | P1 | その他の設備 | 内窓 マンション 設置 | マンションに内窓は付けられる？ 管理規約と、窓のまわりで確かめること | /service |
-| 10 | P1 | 造園 | 庭木 剪定 伐採 違い | 庭木の剪定と伐採の違い。どちらを頼むかの考え方 | /service/garden |
-| 11 | P1 | リフォーム | 浴室 寒い 対策 | 浴室が寒いときの対策。窓・暖房・浴室の入れ替えで変わること | /service/reform |
-| 12 | P1 | 造園 | 庭木 高木 剪定 自分で 危険 | 高い庭木の剪定は自分でやってよいか。脚立の作業で気をつけることと頼む目安 | /service/garden |
-| 13 | P1 | トイレ | トイレ 壁排水 交換 | 壁排水のトイレを交換するとき。床排水との見分け方と、便器の選び方 | /service/toilet |
-| 14 | P1 | 屋根塗装 | 金属屋根 サビ 塗装 | 金属屋根のサビと塗り替え。サビを落としてから塗る理由 | /service/roof-painting |
-| 15 | P1 | 屋根塗装 | 陶器瓦 塗装 不要 理由 | 陶器瓦に塗装がいらない理由と、塗り替えが必要なセメント瓦 | /service/roof-painting |
-| 16 | P1 | 屋根塗装 | 屋根塗装 工程 順番 | 屋根塗装の工程の順番。足場から上塗りまで、それぞれの役割 | /service/roof-painting |
+| 7 | P1 | キッチン | ガスコンロ IH 変更 工事 | ガスコンロからIHへの変更。必要な電気の工事と、替える前に確かめること | /service/kitchen-equipment |
+| 8 | P1 | その他の設備 | 内窓 マンション 設置 | マンションに内窓は付けられる？ 管理規約と、窓のまわりで確かめること | /service |
+| 9 | P1 | 造園 | 庭木 剪定 伐採 違い | 庭木の剪定と伐採の違い。どちらを頼むかの考え方 | /service/garden |
+| 10 | P1 | リフォーム | 浴室 寒い 対策 | 浴室が寒いときの対策。窓・暖房・浴室の入れ替えで変わること | /service/reform |
+| 11 | P1 | 造園 | 庭木 高木 剪定 自分で 危険 | 高い庭木の剪定は自分でやってよいか。脚立の作業で気をつけることと頼む目安 | /service/garden |
+| 12 | P1 | トイレ | トイレ 壁排水 交換 | 壁排水のトイレを交換するとき。床排水との見分け方と、便器の選び方 | /service/toilet |
+| 13 | P1 | 屋根塗装 | 金属屋根 サビ 塗装 | 金属屋根のサビと塗り替え。サビを落としてから塗る理由 | /service/roof-painting |
+| 14 | P1 | 屋根塗装 | 陶器瓦 塗装 不要 理由 | 陶器瓦に塗装がいらない理由と、塗り替えが必要なセメント瓦 | /service/roof-painting |
+| 15 | P1 | 屋根塗装 | 屋根塗装 工程 順番 | 屋根塗装の工程の順番。足場から上塗りまで、それぞれの役割 | /service/roof-painting |
 

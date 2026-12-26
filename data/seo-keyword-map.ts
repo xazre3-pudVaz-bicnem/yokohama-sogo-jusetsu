@@ -199,6 +199,8 @@ export const seoPages: SeoPageEntry[] = [
       { keyword: "横浜市 給湯器交換", to: BOILER_PAGES.yokohama.url },
       { keyword: "横浜市 外壁塗装", to: "/service/exterior-painting" },
       { keyword: "横浜市 エコキュート", to: BOILER_PAGES.ecocute.url },
+      { keyword: "横浜市 外壁塗装 補助金", to: "/blog/exterior-painting-subsidy-yokohama" },
+      { keyword: "横浜市 介護保険 住宅改修 トイレ", to: "/blog/toilet-care-insurance-yokohama" },
     ],
   },
 
@@ -270,7 +272,10 @@ export const seoPages: SeoPageEntry[] = [
     searchIntent: "戸塚区・横浜市で、便器の交換やトイレのリフォームを頼める会社を探している",
     contentType: "service",
     parentTopic: "/service",
-    cedes: [{ keyword: "トイレ 排水芯", to: "/blog/toilet-drain-position-check" }],
+    cedes: [
+      { keyword: "トイレ 排水芯", to: "/blog/toilet-drain-position-check" },
+      { keyword: "トイレ 介護保険 住宅改修", to: "/blog/toilet-care-insurance-yokohama" },
+    ],
   },
   {
     url: "/service/air-conditioner",
@@ -299,6 +304,9 @@ export const seoPages: SeoPageEntry[] = [
     cedes: [
       { keyword: "戸塚区 屋根塗装", to: "/service/roof-painting" },
       { keyword: "外壁塗装 3回塗り", to: "/blog/exterior-painting-three-coats" },
+      { keyword: "横浜市 外壁塗装 補助金", to: "/blog/exterior-painting-subsidy-yokohama" },
+      { keyword: "横浜市 外壁塗装 色 決まり", to: "/blog/exterior-color-rules-yokohama" },
+      { keyword: "外壁塗装 訪問業者 指摘", to: "/blog/exterior-painting-door-to-door-warning" },
     ],
   },
   {

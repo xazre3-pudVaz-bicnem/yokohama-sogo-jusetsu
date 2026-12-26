@@ -34,6 +34,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // 親ディレクトリに別の lockfile があるため、ワークスペースのルートを明示する
   turbopack: { root: process.cwd() },
+  // お問い合わせフォームの写真（4枚まで・合計 3.5MB まで。lib/contact-fields.ts の PHOTO_RULES）を受け取れるようにする。
+  // 既定は 1MB。Vercel の関数が受け取れる上限（4.5MB）より小さくしておく
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   // 記事（content/blog）を読むページを、本番で描き直す（ISR）ときに読めるよう、記事のファイルを関数に同梱する（lib/blog.ts）。
   // キーはルートの名前に「含まれる」かで照らし合わされる（Next.js の collect-build-traces の picomatch の contains）ので、"/" は全ルートに効く。
   // 毎日の自動投稿（Vercel Cron）は、実行時に事実シートも読む（lib/blog-generator/facts.ts）

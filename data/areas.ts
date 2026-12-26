@@ -35,7 +35,14 @@ export type Area = {
   /** 基礎データ（出典つき） */
   facts: AreaFact[];
   /** この地域にしか当てはまらない内容 */
-  sections: { id: string; heading: string; body: string[]; items?: { title: string; body: string }[] }[];
+  sections: {
+    id: string;
+    heading: string;
+    body: string[];
+    items?: { title: string; body: string }[];
+    /** この区画の話を、くわしく扱っているページ（コラムなど）。リンク先の題名が分かる言葉で書く */
+    link?: { href: string; label: string };
+  }[];
   /** サービス × 地域（この地域でその工事を頼むときの話。サービスページの内容と重ねない） */
   serviceNotes: { service: string; title: string; body: string }[];
   /** 町名（公式の町名一覧より） */
@@ -44,7 +51,8 @@ export type Area = {
   /** 隣り合う区・市 */
   neighbors?: string[];
   faqs: { q: string; a: string; link?: FaqLink }[];
-  sources: { label: string; url: string }[];
+  /** checkedAt … ほかの出典と違う日に確かめたものだけ */
+  sources: { label: string; url: string; checkedAt?: string }[];
   /** 出典のページで事実を確かめた日 */
   checkedAt: string;
   /** ページの内容を最後に直した日（YYYY-MM-DD）。sitemap.xml の lastmod に使う */
@@ -97,6 +105,19 @@ export const areas: Area[] = [
         ],
       },
       {
+        id: "color",
+        heading: "外壁や屋根の色に決まりのある地区",
+        body: [
+          "戸塚区には、地区計画が5地区、住民どうしの約束を市が認可した建築協定が13地区あります。地区によっては、外壁や屋根の色について決まりがあり、塗り替えで色を変えるときに届出や確認が要ります。",
+          "名瀬町・品濃町・川上町には、大池・今井・名瀬風致地区の区域があります。ここでは、屋根や外壁の色を変えるときに市の許可を受けます。塗り替えを考えたら、色を決める前に、横浜市の地図情報「iマッピー」で家の場所を確かめてください。",
+        ],
+        items: [
+          { title: "地区計画で、色に触れている地区", body: "東戸塚上品濃地区は、屋根と外壁に原色を用いない（部分的なアクセントは除く）。戸塚駅前中央地区は、刺激的な色彩を用いない。東戸塚西地区と戸塚駅西口地区は、周囲との調和に配慮する、という内容です。" },
+          { title: "建築協定で、色に触れている地区", body: "市のページの抜粋では、戸塚神明台とヒルズ南戸塚の2地区です。抜粋に無い地区でも、協定書の本文に決まりがあることがあるため、地区の運営委員会に確かめます。" },
+        ],
+        link: { href: "/blog/exterior-color-rules-yokohama", label: "色を変える前の調べ方と、届出にかかる日数" },
+      },
+      {
         id: "office",
         heading: "戸塚区深谷町のオフィスから",
         body: [
@@ -139,12 +160,12 @@ export const areas: Area[] = [
       {
         service: "storage-battery",
         title: "戸塚区の蓄電池",
-        body: "横浜市には、太陽光発電や蓄電池を導入した市民にポイントを還元する事業があります。設置の前にご本人が申請する決まりのため、検討の早い段階でのご相談をおすすめしています。",
+        body: "横浜市のポイント還元事業（2026年度）は、蓄電池も対象でしたが、申請の期限の2026年12月25日が過ぎました。設置したあとの申請はできない制度なので、2027年度の発表を待つ場合は、設置の前に確かめます。",
       },
       {
         service: "toilet",
         title: "戸塚区のトイレ交換",
-        body: "建てられた年代によって、排水の位置が今の標準と違うことがあります。年数を重ねた戸建てや団地では、排水の位置を調整できるリフォーム用の便器から選ぶことになります。現地で寸法を測ってからご提案します。",
+        body: "建てられた年代によって、排水の位置が今の標準と違うことがあります。年数を重ねた戸建てや団地では、排水の位置を調整できるリフォーム用の便器から選ぶことになります。手すりの取り付けや和式から洋式への変更に介護保険を使うときは、工事の前に戸塚区役所へ申請します。",
       },
       {
         service: "reform",
@@ -211,7 +232,7 @@ export const areas: Area[] = [
       },
       {
         q: "戸塚区で使える補助金はありますか？",
-        a: "国の補助事業のほか、横浜市の断熱改修の補助などがあります。横浜市のポイント還元事業（2026年度）は、申請の期限の2026年12月25日が過ぎました。国の2027年度の補助は、予算案が決まった段階です。お見積もりの時点で使える制度をお調べします。",
+        a: "国の補助事業のほか、横浜市の断熱改修の補助や、手すり・トイレの改修に使える介護保険の住宅改修費などがあります。外壁塗装に使える横浜市の補助はありません。横浜市のポイント還元事業（2026年度）は、申請の期限の2026年12月25日が過ぎました。国の2027年度の補助は、予算案が決まった段階です。お見積もりの時点で使える制度をお調べします。",
         link: { href: "/subsidy/2027", label: "2027年度のリフォーム補助金（国の予算案）" },
       },
     ],
@@ -222,6 +243,9 @@ export const areas: Area[] = [
       { label: "横浜市：推計人口・世帯数", url: "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/jinko/maitsuki/saishin-news.html" },
       { label: "横浜市：都市計画マスタープラン戸塚区プラン", url: "https://www.city.yokohama.lg.jp/totsuka/kurashi/machizukuri_kankyo/machizukuri/totsuka_machi/tosimasu.html" },
       { label: "横浜市：横浜市の町名一覧", url: "https://www.city.yokohama.lg.jp/kurashi/koseki-zei-hoken/todokede/jukyo/jisshi/chomeiichiran.html" },
+      { label: "横浜市：戸塚区の地区計画", url: "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/toshiseibi/plan-rule/chikukeikaku/kubetsu/totsuka/index.html", checkedAt: "2026-12-26" },
+      { label: "横浜市：戸塚区の建築協定", url: "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/toshiseibi/plan-rule/kyotei/kubetsu/totsuka/totsuka.html", checkedAt: "2026-12-26" },
+      { label: "横浜市：風致地区", url: "https://www.city.yokohama.lg.jp/business/bunyabetsu/kenchiku/kankyo-shoene/huuti/huuti.html", checkedAt: "2026-12-26" },
       { label: "国土地理院：全国都道府県市区町村別面積調", url: "https://www.gsi.go.jp/KOKUJYOHO/MENCHO-title.htm" },
     ],
     checkedAt: "2026-10-06",
@@ -267,7 +291,12 @@ export const areas: Area[] = [
             title: "リフォームと石綿の事前調査",
             body: "建物の解体や改修を行うときは、工事の規模にかかわらず、石綿を含む建材の有無を事前に調査することが法令で定められています。設備の設置や撤去を伴う工事も、改修工事に含まれます。",
           },
+          {
+            title: "外壁や屋根の色を変えるとき",
+            body: "風致地区・地区計画・建築協定の区域では、塗り替えで色を変えるだけでも、許可や届出、地区の運営委員会への確認が要ることがあります。色を決める前に、家のある場所を調べます。",
+          },
         ],
+        link: { href: "/blog/exterior-color-rules-yokohama", label: "横浜市で外壁の色を変える前の調べ方" },
       },
       {
         id: "base",
@@ -311,6 +340,11 @@ export const areas: Area[] = [
         link: { href: "/subsidy/2027", label: "2027年度のリフォーム補助金（国の予算案）" },
       },
       {
+        q: "横浜市に、外壁塗装や屋根の工事の補助はありますか？",
+        a: "ありません。横浜市は公式サイトで、外壁塗装（遮熱・断熱の塗料を含む）と、屋根の補修・葺き替えに対する補助制度は無いと答えています。戸建ての外壁や屋根に断熱材を入れる改修には、市の既存住宅断熱改修補助制度があります。",
+        link: { href: "/blog/exterior-painting-subsidy-yokohama", label: "外壁塗装と補助金（横浜市・神奈川県・国の制度）" },
+      },
+      {
         q: "横浜市のポイント還元事業は、工事のあとに申請できますか？",
         a: "できません。設置の前に、設備を導入するご本人が申請する決まりです。2026年度の申請の期限（2026年12月25日）は過ぎました。期限までに申請した方は、2027年1月22日までに設置完了の申請が必要です。2027年度に実施するかどうかは、まだ発表されていません。",
       },
@@ -324,6 +358,8 @@ export const areas: Area[] = [
       { label: "横浜市：区の変遷", url: "https://www.city.yokohama.lg.jp/city-info/yokohamashi/ku-shokai/division.html" },
       { label: "横浜市：横浜グリーンエネルギーパートナーシップ事業", url: "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/ondanka/hojo-sien/YGrEP.html" },
       { label: "横浜市：既存住宅断熱改修補助制度", url: "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/jutaku/sien/shoene/event/r8kizondannetuhojo.html" },
+      { label: "横浜市：介護保険の住宅改修費について", url: "https://www.city.yokohama.lg.jp/kenko-iryo-fukushi/fukushi-kaigo/koreisha-kaigo/kaigo-hoken/kaishuhi/juukai.html", checkedAt: "2026-12-26" },
+      { label: "横浜市：よくある質問（外壁塗装の補助制度）", url: "https://www.city.yokohama.lg.jp/faq/kukyoku/kenchiku/jutaku-seisaku/20211014091924676.html", checkedAt: "2026-12-26" },
       { label: "横浜市：排水設備要覧", url: "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kasen-gesuido/gesuido/setsuzoku/haisui/youran.html" },
       { label: "横浜市：エアコン等の出し方", url: "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/gomi-recycle/gomi/shushufuka/kadenseihin/das9.html" },
       { label: "厚生労働省：石綿総合情報ポータルサイト", url: "https://www.ishiwata.mhlw.go.jp/business/reform-contractor/" },

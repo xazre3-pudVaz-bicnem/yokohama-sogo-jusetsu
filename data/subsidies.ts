@@ -259,6 +259,36 @@ export const subsidies: Subsidy[] = [
   /* ── 2027年度（令和9年度）の国の補助。2026-12-25 に閣議決定された予算案で、国会で予算が成立することが前提 ──
      くわしい説明は /subsidy/2027（data/subsidy-2027.ts）。給湯器は給湯器専門サイト、太陽光・蓄電池は太陽光の専門サイトが受け持つ */
   {
+    // 受付の締め切りが無い制度（年度の予算の話は、市のページに書かれていない）。金額・対象の工事が変わったら、
+    // docs/VERIFIED_FACTS.md の「介護保険の住宅改修の制度」と、コラム toilet-care-insurance-yokohama も直す
+    id: "kaigo-jutaku",
+    name: "介護保険の住宅改修費（横浜市）",
+    officialName: "居宅介護住宅改修費・介護予防住宅改修費",
+    level: "横浜市",
+    operator: "横浜市（健康福祉局 介護保険課。申請は各区の区役所 保険年金課）",
+    summary: "要支援・要介護の認定を受けている方の家で、手すりの取り付けや、和式から洋式へのトイレの取り替えなどをしたときに、工事費の一部が介護保険から戻る制度です。",
+    status: "open",
+    statusText: "申請の締め切りについての記載は、市のページにありません。工事を始める前の申請が条件です",
+    amounts: [
+      { label: "1割負担の方", value: "最大18万円", note: "対象になる工事費は20万円まで" },
+      { label: "2割負担の方", value: "最大16万円" },
+      { label: "3割負担の方", value: "最大14万円" },
+    ],
+    applicant: "介護保険の要支援・要介護の認定を受けているご本人です。ケアマネジャーなどが作る「住宅改修が必要な理由書」が要ります。",
+    period: "工事を始める前に区役所の保険年金課へ申請し、「住宅改修に関するお知らせ」を受け取ってから工事を始めます。工事のあとに書類を出し、払い戻しを受けます",
+    conditions: [
+      "対象は、手すりの取り付け、段差の解消、滑り止めなどのための床材の変更、引き戸などへの扉の取り替え、和式から洋式などへの便器の取り替えと、それに伴う工事",
+      "いまの洋式便器に、暖房便座や洗浄機能を付けるだけの工事は対象外",
+      "工事代金は、いったん全額を支払い、あとから戻る形が基本（市の名簿に載っている事業者に頼むと、自己負担分だけの支払いにできる）",
+    ],
+    sources: [
+      { label: "横浜市：介護保険の住宅改修費について", url: "https://www.city.yokohama.lg.jp/kenko-iryo-fukushi/fukushi-kaigo/koreisha-kaigo/kaigo-hoken/kaishuhi/juukai.html" },
+      { label: "厚生労働省：住宅改修の取扱いについての通知（PDF）", url: "https://www.mhlw.go.jp/content/001762862.pdf" },
+    ],
+    checkedAt: "2026-12-26",
+    services: ["toilet", "reform"],
+  },
+  {
     id: "mado-reno-2027",
     name: "先進的窓リノベ2027",
     officialName: "断熱窓への改修促進等による住宅の省エネ・省CO2加速化支援事業（先進的窓リノベ2027事業。2027年度予算案）",
@@ -394,6 +424,12 @@ export function subsidyState(s: Subsidy, today: string = todayJst()): { status: 
   }
   const label = { open: "受付中", expired: "期限が過ぎました", closed: "受付終了", planned: "予算案" }[s.status];
   return { status: s.status, label, text: s.statusText };
+}
+
+/** 受付中の制度を先に、期限が過ぎた制度・終わった制度をあとに並べる（同じ状況どうしは、元の順のまま） */
+export function openFirst(list: Subsidy[]): Subsidy[] {
+  const order: Record<SubsidyStatus, number> = { open: 0, planned: 1, expired: 2, closed: 2 };
+  return [...list].sort((a, b) => order[subsidyState(a).status] - order[subsidyState(b).status]);
 }
 
 /** 補助金の情報をまとめて見直した日（一番新しい確認日） */

@@ -94,6 +94,26 @@ export const toilet: Service = {
         },
       ],
     },
+    {
+      id: "care",
+      heading: "手すりの取り付け・洋式化と介護保険",
+      intro: "要支援・要介護の認定を受けている方の家では、手すりの取り付けや、和式から洋式への取り替えに、介護保険の住宅改修費が使えます。工事を始めてからでは申請できないため、見積もりのご相談のときに「介護保険を使いたい」とお伝えください。",
+      items: [
+        {
+          title: "対象になる工事",
+          body: "手すりの取り付け、和式から洋式への便器の取り替え、入口の段差の解消、開き戸から引き戸への取り替えなどです。壁の下地の補強や、便器の取り替えに伴う床の張り替えも入ります。",
+        },
+        {
+          title: "対象にならない工事",
+          body: "いまの洋式便器に、暖房便座や洗浄機能を付けるだけの工事です。同じ日にまとめて行うときは、見積書の中で対象の工事と分けます。",
+        },
+        {
+          title: "工事の前にすること",
+          body: "ケアマネジャーに「住宅改修が必要な理由書」を作ってもらい、お住まいの区の区役所に申請します。お知らせを受け取ってから、工事を始めます。",
+        },
+      ],
+      more: [{ post: "toilet-care-insurance-yokohama", text: "横浜市で戻る額、申請の書類と順番、支払いの方法" }],
+    },
   ],
   cost: {
     intro:
@@ -137,11 +157,17 @@ export const toilet: Service = {
       q: "トイレと一緒に洗面台も替えられますか？",
       a: "まとめてお引き受けできます。水まわりの工事を同じ日程にそろえると、養生や片付けが一度で済みます。",
     },
+    {
+      q: "トイレの手すりや、和式から洋式への変更に、介護保険は使えますか？",
+      a: "要支援・要介護の認定を受けている方の家なら使えます。横浜市では、対象になる工事費は20万円までで、1割負担の方は18万円が戻ります。工事を始める前の申請が条件です。",
+      link: { href: "/blog/toilet-care-insurance-yokohama", label: "トイレの工事に介護保険を使う手順（横浜市）" },
+    },
   ],
   layout: [
     { type: "guide", id: "type", variant: "columns" },
     { type: "guide", id: "check", variant: "photo" },
     { type: "menu", heading: "トイレ交換・リフォームの対応工事", variant: "rows" },
+    { type: "guide", id: "care", variant: "rows" },
     { type: "note" },
     { type: "signs", heading: "トイレの交換を考える症状" },
     { type: "works" },
@@ -151,7 +177,7 @@ export const toilet: Service = {
   ],
   related: ["reform", "kitchen-equipment", "other", "water-heater"],
   blogClusters: ["toilet", "housing-equipment", "reform"],
-  subsidyIds: ["mirai-eco"],
+  subsidyIds: ["kaigo-jutaku", "mirai-eco"],
   nextSubsidy: {
     title: "節水型トイレは、ほかの工事とあわせて行うときに対象になる予定です",
     body: "国の「住みつぐエコリフォーム」で、対象になる工事の例に節水型トイレが挙がっています。トイレだけの交換では使えない見込みで、窓などの断熱改修か、高断熱浴槽・節湯水栓・高効率給湯器の改修と、同じ計画で行うことが条件です。",
