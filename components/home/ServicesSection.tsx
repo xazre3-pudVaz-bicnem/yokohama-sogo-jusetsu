@@ -7,7 +7,7 @@ import { Phrase } from "@/components/ui/Phrase";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getService, mainServices, servicePath, type ServiceCategoryId } from "@/data/services";
 import { AIRCON_PAGES, BOILER_PAGES, SOLAR_PAGES } from "@/data/specialty";
-import { getSubsidy } from "@/data/subsidies";
+import { homeDigest, SUBSIDY_2027_PATH, SUBSIDY_2027_UPDATED } from "@/data/subsidy-2027";
 import { reveal } from "@/lib/reveal";
 import { formatDateJa } from "@/lib/seo";
 
@@ -17,8 +17,9 @@ import { formatDateJa } from "@/lib/seo";
  * 最初に、家の断面のイラストで「家の中から外まわりまで頼める」ことを1枚で見せ、
  * そのあと、サービスを3つのまとまりに分けて「短い説明＋サービスへのリンク（工事のイラストつき）」で並べる。
  * くわしい内容は各サービスページに任せる。当社の現場の写真は、すぐ下の「施工事例」で見せる（この区画では使わない）。
- * 写真の無い「省エネ・創エネ設備」には、制度の情報を添える。住宅設備のまとまりには給湯器専門サイトとエアコン専門サイト、
+ * 住宅設備のまとまりには給湯器専門サイトとエアコン専門サイト、
  * 省エネ・創エネ設備のまとまりには太陽光発電・蓄電池の専門サイトの案内を添える（どれも同じ会社。data/specialty.ts）。
+ * 最後に、2027年度の国の補助（予算案）の抜粋を1つ出す（data/subsidy-2027.ts。それまでは「省エネ・創エネ設備」に給湯省エネ2026事業を出していた）。
  * 同じサービスの一覧を、ページの中で繰り返さないこと。
  */
 type Block = {
@@ -74,8 +75,6 @@ const PINS: { slug: string; label: string; x: number; y: number }[] = [
 ];
 
 export function ServicesSection() {
-  const subsidy = getSubsidy("kyutou-shoene");
-
   return (
     <section aria-labelledby="home-services" className="section bg-white">
       <div className="container-x">
@@ -137,40 +136,6 @@ export function ServicesSection() {
                   ))}
                 </ul>
 
-                {/* 写真の無いまとまりには、確認済みの制度の情報を添える */}
-                {b.id === "energy" && subsidy && (
-                  <div className="card-pop mt-5 grid gap-x-8 gap-y-4 border-2 border-brand-200 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center" {...reveal(120)}>
-                    <div>
-                      <p className="flex flex-wrap items-center gap-2.5 text-xs font-bold text-ink-mute">
-                        <span className="tag">{subsidy.status === "open" ? "受付中" : "受付終了"}</span>
-                        使える制度の例（{subsidy.level}）
-                      </p>
-                      <p className="mt-2 font-heading text-lg font-black text-navy-900">
-                        <Phrase>{subsidy.name}</Phrase>
-                      </p>
-                      <p className="mt-3 text-[0.8125rem] leading-[1.9] text-ink-body">
-                        性能の要件を満たす機種には加算があります。登録された事業者が申請する制度で、予算の上限に達すると期限の前でも終了します。
-                        <span className="ib">（{formatDateJa(subsidy.checkedAt)}に公式サイトで確認）</span>
-                      </p>
-                      <Link href="/service/eco-one#subsidy" className="link-arrow mt-2 !text-sm">
-                        <span><Phrase>補助金の条件</Phrase></span>
-                        <Icon name="arrowRight" className="size-3.5" />
-                      </Link>
-                    </div>
-                    {/* 幅 380px 未満では、3列に並べると金額が箱からはみ出すので、1行ずつ（項目名｜金額）に並べる */}
-                    <dl className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-3 sm:gap-3">
-                      {subsidy.amounts.slice(0, 3).map((a) => (
-                        <div key={a.label} className="flex items-center justify-between gap-3 rounded-2xl bg-mist px-4 py-2.5 min-[380px]:block min-[380px]:px-2 min-[380px]:py-3 min-[380px]:text-center">
-                          <dt className="text-xs font-bold leading-snug text-navy-900">
-                            <Phrase>{a.label}</Phrase>
-                          </dt>
-                          <dd className="num whitespace-nowrap text-[1rem] font-semibold leading-tight text-brand-700 min-[380px]:mt-1 sm:text-[1.25rem]">{a.value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                )}
-
                 {/* 給湯器は、機種・補助金をくわしく扱う専門サイトがある（data/specialty.ts） */}
                 {b.id === "equipment" && (
                   <SpecialtySiteBanner
@@ -212,6 +177,40 @@ export function ServicesSection() {
               </div>
             );
           })}
+        </div>
+
+        {/* 2027年度の国の補助（予算案）。どの工事にも関わるので、3つのまとまりのあとに1つだけ出す（くわしくは /subsidy/2027） */}
+        <div className="card-pop mt-14 grid gap-x-8 gap-y-5 border-2 border-sun-300 p-5 sm:p-7 lg:mt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center" {...reveal(80)}>
+          <div>
+            <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-bold text-ink-mute">
+              <span className="tag !bg-sun-400 !text-navy-900">予算案</span>
+              2027年度（令和9年度）の国の補助
+            </p>
+            <h3 className="mt-2.5 font-heading text-lg font-black leading-[1.6] text-navy-900 sm:text-[1.25rem]">
+              <Phrase>窓・水まわり・給湯器の工事に、国の補助が予定されています</Phrase>
+            </h3>
+            <p className="mt-2 text-[0.875rem] leading-[1.95] text-ink-body">
+              対象は、2026年12月25日以降に着手し、2027年4月1日以降に完了する工事の予定です。急いで3月中に終えると、対象から外れることがあります。国会で予算が成立することが前提です。
+              <span className="ib">（{formatDateJa(SUBSIDY_2027_UPDATED)}に公式の資料で確認）</span>
+            </p>
+            <Link href={SUBSIDY_2027_PATH} className="link-arrow mt-3 !text-sm">
+              <span>
+                <Phrase>2027年度のリフォーム補助金</Phrase>
+              </span>
+              <Icon name="arrowRight" className="size-3.5" />
+            </Link>
+          </div>
+          {/* 狭い画面では、金額が箱からはみ出すので、1行ずつ（項目名｜金額）に並べる */}
+          <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
+            {homeDigest.map((d) => (
+              <div key={d.label} className="flex items-center justify-between gap-3 rounded-2xl bg-mist px-4 py-3 sm:flex-col sm:justify-center sm:gap-1.5 sm:px-2 sm:py-4 sm:text-center">
+                <dt className="text-xs font-bold leading-snug text-navy-900">
+                  <Phrase>{d.label}</Phrase>
+                </dt>
+                <dd className="num whitespace-nowrap text-[1rem] font-semibold leading-tight text-brand-700 xl:text-[1.125rem]">{d.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
         <p className="mt-12 text-center lg:mt-16" {...reveal()}>

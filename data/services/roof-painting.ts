@@ -25,7 +25,7 @@ export const roofPainting: Service = {
   },
   h1: "横浜市戸塚区の屋根塗装",
   lead: "屋根の塗り替えは、色あせやコケが目立ってきた屋根の表面を整え、美観を保つための工事です。雨漏りは塗装では直らないため、塗る前に、屋根材の割れやずれ、板金の傷みを確かめることが欠かせません。横浜総合住設は、屋根の塗装を、外壁の塗装と合わせてお引き受けしています。",
-  updatedAt: "2026-10-07",
+  updatedAt: "2026-12-26",
   seeAlso: [
     { service: "exterior-painting", text: "外壁の塗り替え、破風や雨どいなど付帯部の塗装、目地の打ち替え" },
     { service: "solar", text: "屋根への太陽光パネルの設置" },
@@ -188,6 +188,11 @@ export const roofPainting: Service = {
       a: "先に屋根を点検し、必要なら補修と塗装を済ませておくことをおすすめします。パネルを載せたあとは、その下の屋根を塗れなくなるためです。屋根材メーカーも、屋根に機器を取り付ける前の点検と補修を案内しています。",
     },
   ],
+  nextSubsidy: {
+    title: "屋根の塗り替えと、2027年度の国の補助",
+    body: "国の2027年度の補助で例に挙がっているのは、屋根や天井の断熱改修で、塗り替えだけの工事は挙がっていません。傷みが進んでいる屋根は、補助を待たずに、状態に合う時期に手を入れることをおすすめします。",
+    link: { href: "/subsidy/2027#wait", label: "補助を待つ工事・待たずに直す工事" },
+  },
   layout: [
     { type: "guide", id: "material", variant: "columns", table: true },
     { type: "guide", id: "sign", variant: "rows", signs: true },

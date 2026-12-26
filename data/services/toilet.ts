@@ -24,7 +24,7 @@ export const toilet: Service = {
   },
   h1: "横浜市戸塚区のトイレ交換・トイレリフォーム",
   lead: "便器だけを替える工事から、床や壁紙まで新しくするトイレリフォームまでお引き受けします。水が止まらない、床が濡れるといった症状のご相談も、交換が必要かどうかの確認から対応します。",
-  updatedAt: "2026-12-18",
+  updatedAt: "2026-12-26",
   worries: [
     "タンクの中で水が流れ続けている音がする",
     "便器と床のすき間が濡れている",
@@ -152,5 +152,10 @@ export const toilet: Service = {
   related: ["reform", "kitchen-equipment", "other", "water-heater"],
   blogClusters: ["toilet", "housing-equipment", "reform"],
   subsidyIds: ["mirai-eco"],
+  nextSubsidy: {
+    title: "節水型トイレは、ほかの工事とあわせて行うときに対象になる予定です",
+    body: "国の「住みつぐエコリフォーム」で、対象になる工事の例に節水型トイレが挙がっています。トイレだけの交換では使えない見込みで、窓などの断熱改修か、高断熱浴槽・節湯水栓・高効率給湯器の改修と、同じ計画で行うことが条件です。",
+    link: { href: "/subsidy/2027#eco-reform", label: "あわせて対象になる工事の条件" },
+  },
   specialtySite: null,
 };

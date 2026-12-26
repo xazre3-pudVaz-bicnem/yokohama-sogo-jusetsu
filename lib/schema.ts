@@ -211,6 +211,28 @@ export function blogPostingSchema(p: {
   });
 }
 
+/** 制度の案内など、日付と出典のある固定ページ（コラム・施工事例ではないページを Article で表す） */
+export function pageArticleSchema(p: { path: string; headline: string; description: string; publishedAt: string; updatedAt: string; section: string; keywords: string[]; about: string[]; citations: string[] }): Json {
+  return clean({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": url(`${p.path}#article`),
+    mainEntityOfPage: url(p.path),
+    headline: p.headline,
+    description: p.description,
+    datePublished: p.publishedAt,
+    dateModified: p.updatedAt,
+    inLanguage: "ja",
+    articleSection: p.section,
+    keywords: p.keywords.join(", "),
+    about: p.about.map((name) => ({ "@type": "Thing", name })),
+    citation: p.citations,
+    image: url(DEFAULT_OG_IMAGE),
+    author: { "@type": "Organization", "@id": ORG_ID, name: siteConfig.name, url: url("/company") },
+    publisher: { "@id": ORG_ID },
+  });
+}
+
 /** 施工事例の詳細ページ（会社が書いた施工の記録として Article で表す） */
 export function workArticleSchema(w: {
   slug: string;

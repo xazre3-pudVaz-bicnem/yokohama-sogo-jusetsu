@@ -10,9 +10,20 @@
  * - 国の3事業（給湯省エネ・窓リノベ・みらいエコ住宅）… 毎年、年度の切り替わり（11〜12月に翌年分の発表、3月末ごろ受付開始）
  * - 受付状況（statusText）… 予算の消化で早く終わることがある。月に1回は公式サイトを見る
  * - 神奈川県・横浜市 … 4〜6月に当年度の募集開始
+ * - 2027年度の国の補助（status: "planned"）… 2026-12-25 に閣議決定された予算案。国会で予算が成立したとき、受付の開始日が発表されたときに、
+ *   公式ページを開き直して書き直す（docs/TODO.md の G-1）
+ *
+ * 申請の期限（closesOn）を過ぎた制度は、画面では自動で「申請の期限が過ぎました」に替わる（subsidyState）。
+ * ページは1時間ごとに描き直されるので、期限の翌日に「受付中」のまま残らない。文の中（statusText など）に「受付中」と書かず、札に任せる。
  */
 
-export type SubsidyStatus = "open" | "closed";
+/**
+ * open    … 受付中（closesOn を過ぎると、画面では expired と同じ表示になる）
+ * expired … 申請の期限が過ぎた（公式ページに「終了しました」と書かれていないときは、「受付終了」と書かずにこちらを使う）
+ * closed  … 受付終了と、公式ページに書かれている
+ * planned … 予算案・発表の段階で、まだ受付が始まっていない
+ */
+export type SubsidyStatus = "open" | "expired" | "closed" | "planned";
 
 export type Subsidy = {
   id: string;
@@ -25,8 +36,12 @@ export type Subsidy = {
   /** 何に使える制度か（1〜2文） */
   summary: string;
   status: SubsidyStatus;
-  /** 確認日時点の受付状況 */
+  /** 確認日時点の受付状況（「受付中」「受付終了」は札で出すので、ここには書かない） */
   statusText: string;
+  /** 申請の最終日（YYYY-MM-DD）。この日を過ぎると、札と受付状況が「申請の期限が過ぎました」に替わる */
+  closesOn?: string;
+  /** 受付状況（statusText）だけを、あとから公式ページで確かめ直した日（checkedAt と違うときだけ） */
+  statusCheckedAt?: string;
   amounts: { label: string; value: string; note?: string }[];
   /** だれが申請するか */
   applicant: string;
@@ -41,6 +56,11 @@ export type Subsidy = {
   services: string[];
 };
 
+/** 2027年度の国の補助（予算案）に共通する、受付状況・申請する人・期間の文 */
+const PLANNED_STATUS = "まだ始まっていません。2026年12月25日に閣議決定された予算案の段階で、国会で2027年度の予算が成立することが前提です。内容は変わることがあります";
+const PLANNED_APPLICANT = "申請の手続き（事務局・登録事業者・受付の開始日）は、まだ発表されていません。2026年度の事業は、登録された事業者が申請する仕組みです。";
+const PLANNED_PERIOD = "2026年12月25日以降に工事に着手し、2027年4月1日以降に工事が完了するもの（予定。国の資料には、調整中の印が付いています）";
+
 export const subsidies: Subsidy[] = [
   {
     id: "kyutou-shoene",
@@ -50,7 +70,9 @@ export const subsidies: Subsidy[] = [
     operator: "経済産業省（資源エネルギー庁）",
     summary: "エコキュート・ハイブリッド給湯機・エネファームなど、高効率給湯器の導入に対する国の補助です。",
     status: "open",
-    statusText: "受付中。予算に対する申請額の割合は48％（2026年10月6日午前0時時点の事務局の表示）",
+    statusText: "予算に対する申請額の割合は74％（2026年12月26日時点の事務局の表示）",
+    closesOn: "2026-12-31",
+    statusCheckedAt: "2026-12-26",
     amounts: [
       { label: "エコキュート", value: "7万円／台", note: "性能の要件を満たす機種は3万円／台を加算（合計10万円／台）" },
       { label: "ハイブリッド給湯機", value: "10万円／台", note: "性能の要件を満たす機種は2万円／台を加算（合計12万円／台）" },
@@ -82,7 +104,9 @@ export const subsidies: Subsidy[] = [
     operator: "環境省",
     summary: "内窓の設置、ガラスの交換、外窓の交換など、窓の断熱改修に対する国の補助です。",
     status: "open",
-    statusText: "受付中。予算に対する申請額の割合は27％（2026年10月6日午前0時時点の事務局の表示）",
+    statusText: "予算に対する申請額の割合は54％（2026年12月26日時点の事務局の表示）",
+    closesOn: "2026-12-31",
+    statusCheckedAt: "2026-12-26",
     amounts: [
       { label: "上限", value: "1戸あたり100万円" },
       { label: "内窓の設置（戸建住宅・性能区分S）", value: "1か所あたり22,000円〜76,000円", note: "窓の大きさ（小〜特大）で決まる定額" },
@@ -111,7 +135,9 @@ export const subsidies: Subsidy[] = [
     operator: "国土交通省",
     summary: "窓や壁の断熱改修と、高効率給湯器・高効率エアコンなどの設置を組み合わせた省エネリフォームに対する国の補助です。",
     status: "open",
-    statusText: "受付中（リフォーム）。予算に対する申請額の割合は8％（2026年10月6日午前0時時点の事務局の表示）",
+    statusText: "リフォームの予算に対する申請額の割合は29％（2026年12月26日時点の事務局の表示）。事務局は、リフォームの交付申請の追加の受付は行わないと案内しています",
+    closesOn: "2026-12-31",
+    statusCheckedAt: "2026-12-26",
     amounts: [
       { label: "上限（1戸あたり）", value: "40万円〜100万円", note: "住宅の新築時期と、工事の内容によって決まります" },
       { label: "エコキュート・ハイブリッド給湯機", value: "45,000円／戸" },
@@ -142,8 +168,9 @@ export const subsidies: Subsidy[] = [
     level: "横浜市",
     operator: "横浜市（脱炭素・GREEN×EXPO推進局）",
     summary: "太陽光発電・蓄電池・エコキュート・エネファームなどを導入した横浜市民に、キャッシュレスポイント等を還元する事業です（補助金ではありません）。",
-    status: "open",
-    statusText: "受付中（先着順）。申請の進み具合は85〜90％（2026年12月9日更新の特設サイトの表示）。特設サイトに「まもなく受付終了」のお知らせが出ています",
+    status: "expired",
+    statusText: "参加・導入支援の申請の期限（2026年12月25日）が過ぎました。期限までに申請した方は、2027年1月22日までに設置完了の申請が必要です。2027年度（令和9年度）に実施するかどうかは、まだ発表されていません",
+    closesOn: "2026-12-25",
     amounts: [
       {
         label: "太陽光発電設備",
@@ -155,7 +182,7 @@ export const subsidies: Subsidy[] = [
       { label: "燃料電池（エネファーム）", value: "30,000円分／件", note: "エネファームからの買い替えは対象外" },
     ],
     applicant: "設備を導入する市民の方ご自身が申請します。",
-    period: "参加・導入支援申請の期限は2026年12月25日（予算額に達した時点で終了）。設置完了の申請の期限は2027年1月22日。令和9年度の事業についての記載は、市のページ・特設サイトのどちらにもありません",
+    period: "参加・導入支援の申請の受付期間は、2026年6月15日から12月25日まで（先着順）。設置完了の申請の期限は2027年1月22日。令和9年度の事業についての記載は、市のページ・特設サイトのどちらにもありません",
     conditions: [
       "設置の前に申請が必要です（設置後の申請はできません。設置できるのは、申請した日の翌日以降）",
       "設置完了の申請の受付期間が終わった後に設置した設備は対象外",
@@ -168,7 +195,7 @@ export const subsidies: Subsidy[] = [
       { label: "横浜市：横浜グリーンエネルギーパートナーシップ事業", url: "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/ondanka/hojo-sien/YGrEP.html" },
       { label: "申請の特設サイト", url: "https://ygrep2026.city.yokohama.lg.jp/" },
     ],
-    checkedAt: "2026-12-14",
+    checkedAt: "2026-12-26",
     services: ["solar", "storage-battery", "ecocute"],
   },
   {
@@ -179,7 +206,7 @@ export const subsidies: Subsidy[] = [
     operator: "神奈川県（環境農政局 脱炭素戦略本部室）",
     summary: "県内の住宅に、太陽光発電設備と蓄電システムを同時に導入する場合の補助です。",
     status: "closed",
-    statusText: "令和8年度は受付終了（第1期は5月12日に、申請額が予算額に達する見込みのため締め切り。第2期は9月7日に、申請額が予算額に達して締め切り）",
+    statusText: "令和8年度の募集は終わりました（第1期は5月12日に、申請額が予算額に達する見込みのため締め切り。第2期は9月7日に、申請額が予算額に達して締め切り）",
     amounts: [
       { label: "太陽光発電設備", value: "1kWあたり7万円", note: "発電出力が1kW以上10kW未満。補助対象経費が上限" },
       { label: "蓄電システム", value: "1台あたり15万円", note: "補助対象経費が上限" },
@@ -195,7 +222,7 @@ export const subsidies: Subsidy[] = [
       { label: "神奈川県：住宅用太陽光発電・蓄電池導入費補助金", url: "https://www.pref.kanagawa.jp/docs/ap4/solar_home/taiyoukouchikudenchi.html" },
       { label: "かながわ脱炭素ポータルサイト（補助金一覧）", url: "https://www.pref.kanagawa.jp/osirase/0502/kanagawa-datsutanso-portal/supports/" },
     ],
-    checkedAt: "2026-12-14",
+    checkedAt: "2026-12-26",
     services: ["solar", "storage-battery"],
   },
   {
@@ -206,7 +233,8 @@ export const subsidies: Subsidy[] = [
     operator: "横浜市（建築局 住宅部 住宅政策課）",
     summary: "戸建ての既存住宅を、断熱性能の高い省エネ住宅へ改修する工事に対する横浜市の補助です。",
     status: "open",
-    statusText: "受付中（2026年12月8日に申請の受付を再開。本申請の最終締切は2027年1月31日）。予算の残りは、市のページには書かれていません",
+    statusText: "2026年12月8日に申請の受付を再開し、本申請の最終締切は2027年1月31日です。予算の残りは、市のページには書かれていません",
+    closesOn: "2027-01-31",
     amounts: [
       { label: "子育て世代の住替え", value: "最大150万円" },
       { label: "定住世帯", value: "最大120万円", note: "住宅の一部を改修する場合は最大100万円" },
@@ -224,8 +252,116 @@ export const subsidies: Subsidy[] = [
         url: "https://www.city.yokohama.lg.jp/kurashi/sumai-kurashi/jutaku/sien/shoene/event/r8kizondannetuhojo.files/0095_20260325.pdf",
       },
     ],
-    checkedAt: "2026-12-14",
+    checkedAt: "2026-12-26",
     services: ["reform"],
+  },
+
+  /* ── 2027年度（令和9年度）の国の補助。2026-12-25 に閣議決定された予算案で、国会で予算が成立することが前提 ──
+     くわしい説明は /subsidy/2027（data/subsidy-2027.ts）。給湯器は給湯器専門サイト、太陽光・蓄電池は太陽光の専門サイトが受け持つ */
+  {
+    id: "mado-reno-2027",
+    name: "先進的窓リノベ2027",
+    officialName: "断熱窓への改修促進等による住宅の省エネ・省CO2加速化支援事業（先進的窓リノベ2027事業。2027年度予算案）",
+    level: "国",
+    operator: "環境省",
+    summary: "いまある住宅の窓を、断熱性能の高い窓に改修する工事への国の補助です。2026年度の「先進的窓リノベ2026事業」に続く予定の事業です。",
+    status: "planned",
+    statusText: PLANNED_STATUS,
+    amounts: [
+      { label: "上限", value: "1戸あたり100万円", note: "工事の内容に応じた定額。工事ごとの単価は、まだ公表されていません" },
+      { label: "予算案の額", value: "780億円" },
+    ],
+    applicant: PLANNED_APPLICANT,
+    period: PLANNED_PERIOD,
+    conditions: ["熱の通しにくさを示す値（Uw値）が1.9以下などの、性能の高い窓に改修すること", "改修する前の住宅が、断熱等性能等級6以上のときは対象外"],
+    sources: [
+      { label: "環境省：2027年度の住宅の省エネ化の支援（2026年12月25日）", url: "https://www.env.go.jp/press/press_06026.html" },
+      { label: "環境省：先進的窓リノベ2027", url: "https://www.env.go.jp/earth/earth/ondanka/building_insulation/window_00005.html" },
+      { label: "窓の支援の資料（PDF）", url: "https://www.mlit.go.jp/report/press/content/002052432.pdf" },
+    ],
+    checkedAt: "2026-12-26",
+    services: ["window", "reform"],
+  },
+  {
+    id: "mirai-eco-stock-2027",
+    name: "みらいエコ・ストック2027（住みつぐエコリフォーム）",
+    officialName: "みらいエコ・ストック2027事業（住みつぐエコリフォーム。2027年度予算案）",
+    level: "国",
+    operator: "国土交通省・環境省",
+    summary: "いまある住宅の窓などの断熱改修や、省エネ設備への改修を行うリフォームへの国の補助です。必須の工事をすると、あわせて行う工事も対象になる予定です。",
+    status: "planned",
+    statusText: PLANNED_STATUS,
+    amounts: [
+      { label: "断熱の改修だけ", value: "上限50万円／戸" },
+      { label: "省エネ設備の改修だけ", value: "上限50万円／戸" },
+      { label: "断熱と省エネ設備の両方", value: "上限100万円／戸" },
+      { label: "上限への加算", value: "30万円・10万円", note: "長寿命化の工事をするときは30万円、インスペクション（建物の状況の調査）などをするときは10万円" },
+      { label: "予算案の額", value: "1,801億円", note: "新築の住宅への補助などの分を含む、事業全体の額" },
+    ],
+    applicant: PLANNED_APPLICANT,
+    period: PLANNED_PERIOD,
+    conditions: [
+      "必須の工事は、①断熱等級4相当の開口部（窓など）の断熱改修、②一次エネルギー消費量等級4相当の省エネ設備の改修、のどちらか",
+      "②は、高断熱浴槽・節湯水栓（台所・洗面・風呂）・高効率給湯器の、すべての改修が必要",
+      "工事を発注する方の合計所得金額が、2,000万円以下であること",
+    ],
+    sources: [
+      { label: "国土交通省：2027年度の住宅の省エネ化の支援（2026年12月25日）", url: "https://www.mlit.go.jp/report/press/house04_hh_001386.html" },
+      { label: "みらいエコ・ストック2027の資料（PDF）", url: "https://www.mlit.go.jp/report/press/content/002052428.pdf" },
+      { label: "3省の連携（リフォーム）の資料（PDF）", url: "https://www.mlit.go.jp/report/press/content/002052431.pdf" },
+    ],
+    checkedAt: "2026-12-26",
+    services: ["reform", "window", "toilet", "other"],
+  },
+  {
+    id: "kyutou-shoene-2027",
+    name: "給湯省エネ2027",
+    officialName: "高効率給湯器導入促進による家庭部門の省エネルギー推進事業費補助金（2027年度予算案）",
+    level: "国",
+    operator: "経済産業省（資源エネルギー庁）",
+    summary: "エコキュート・ハイブリッド給湯機・エネファームへの取り替えに対する国の補助です。従来型の給湯器からの取り替えと、より性能の高い機種への取り替えに重点が置かれる予定です。",
+    status: "planned",
+    statusText: PLANNED_STATUS,
+    amounts: [
+      { label: "エコキュート", value: "7万〜13万円／台", note: "従来型の給湯器から取り替えるときは10万円か13万円" },
+      { label: "ハイブリッド給湯機", value: "9万〜15万円／台", note: "従来型の給湯器から取り替えるときは13万円か15万円" },
+      { label: "エネファーム", value: "14万・20万円／台", note: "従来型の給湯器から取り替えるときは20万円" },
+      { label: "予算案の額", value: "398億円" },
+    ],
+    applicant: PLANNED_APPLICANT,
+    period: PLANNED_PERIOD,
+    conditions: ["金額は、いまの給湯器の種類と、取り替える機種の性能の要件で決まります", "同じくらいの性能の高効率給湯器どうしの取り替えは、支援がしぼられる予定です"],
+    sources: [
+      { label: "給湯器の支援の資料（資源エネルギー庁・PDF）", url: "https://www.mlit.go.jp/report/press/content/002052611.pdf" },
+      { label: "3省の連携（リフォーム）の資料（PDF）", url: "https://www.mlit.go.jp/report/press/content/002052431.pdf" },
+    ],
+    checkedAt: "2026-12-26",
+    services: ["water-heater", "ecocute", "eco-one", "ene-farm"],
+  },
+  {
+    id: "chintai-ecojozu-2027",
+    name: "賃貸集合住宅のエコジョーズへの取り替えの補助",
+    officialName: "既存賃貸集合住宅の省エネ化支援事業（2027年度予算案）",
+    level: "国",
+    operator: "経済産業省（資源エネルギー庁）",
+    summary: "いまある賃貸の集合住宅で、従来型の給湯器をエコジョーズ・エコフィールに取り替える工事への国の補助です。アパート・マンションのオーナーの方に関係する制度です。",
+    status: "planned",
+    statusText: PLANNED_STATUS,
+    amounts: [
+      { label: "追いだきの機能なし", value: "3万円／台" },
+      { label: "追いだきの機能あり", value: "5万円／台" },
+      { label: "工事の内容による加算", value: "3万円／台", note: "ドレン（結露水）の排水の工事など" },
+      { label: "予算案の額", value: "30億円" },
+    ],
+    applicant: PLANNED_APPLICANT,
+    period: PLANNED_PERIOD,
+    conditions: ["賃貸の集合住宅に設置する場合だけが対象", "従来型の給湯器からの取り替えだけが対象", "戸建てと、分譲マンションのご自宅のエコジョーズへの取り替えは対象外"],
+    sources: [
+      { label: "賃貸集合住宅の給湯器の支援の資料（資源エネルギー庁・PDF）", url: "https://www.mlit.go.jp/report/press/content/002052612.pdf" },
+      { label: "3省の連携（リフォーム）の資料（PDF）", url: "https://www.mlit.go.jp/report/press/content/002052431.pdf" },
+    ],
+    checkedAt: "2026-12-26",
+    services: ["water-heater"],
   },
 ];
 
@@ -236,6 +372,28 @@ export function getSubsidy(id: string): Subsidy | undefined {
 export function subsidiesByIds(ids: string[] | undefined): Subsidy[] {
   if (!ids) return [];
   return ids.map(getSubsidy).filter((s): s is Subsidy => Boolean(s));
+}
+
+/** 日本時間のきょうの日付（YYYY-MM-DD） */
+export function todayJst(now: Date = new Date()): string {
+  return new Date(now.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+const dateJa = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${y}年${m}月${d}日`;
+};
+
+/**
+ * 画面に出す、いまの受付状況（札の言葉・受付状況の文）。申請の最終日（closesOn）を過ぎた制度は、自動で「申請の期限が過ぎました」にする。
+ * 確認日のあとに日付が変わっても「受付中」と出さないため、画面では status を直接見ずに、これを使う。
+ */
+export function subsidyState(s: Subsidy, today: string = todayJst()): { status: SubsidyStatus; label: string; text: string } {
+  if (s.status === "open" && s.closesOn && today > s.closesOn) {
+    return { status: "expired", label: "期限が過ぎました", text: `申請の期限（${dateJa(s.closesOn)}）が過ぎました` };
+  }
+  const label = { open: "受付中", expired: "期限が過ぎました", closed: "受付終了", planned: "予算案" }[s.status];
+  return { status: s.status, label, text: s.statusText };
 }
 
 /** 補助金の情報をまとめて見直した日（一番新しい確認日） */

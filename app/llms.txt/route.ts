@@ -1,6 +1,7 @@
 import { publishedAreas } from "@/data/areas";
 import { mainServices, servicePath } from "@/data/services";
 import { AIRCON_SERVICES, BOILER_SERVICES, SOLAR_SERVICES } from "@/data/specialty";
+import { SUBSIDY_2027_PATH } from "@/data/subsidy-2027";
 import { works } from "@/data/works";
 import { getAllPosts } from "@/lib/blog";
 import { isContactFormShown } from "@/lib/contact";
@@ -68,6 +69,11 @@ export async function GET(): Promise<Response> {
     link("会社案内", "/company"),
     link("工事の流れ", "/flow"),
     link("よくある質問", "/faq"),
+    link(
+      "2027年度のリフォーム補助金（国の予算案）",
+      SUBSIDY_2027_PATH,
+      "2026年12月25日に閣議決定された予算案の内容（国会で予算が成立することが前提）。先進的窓リノベ2027と、住みつぐエコリフォームの上限額・条件、対象になる工事の時期。給湯器の分は給湯器専門サイト、太陽光・蓄電池の分は太陽光・蓄電池専門サイト",
+    ),
     link("お問い合わせ", "/contact"),
     link("法人・工務店の方へ", "/business"),
     "",

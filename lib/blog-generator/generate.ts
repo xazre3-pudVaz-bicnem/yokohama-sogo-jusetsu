@@ -390,6 +390,7 @@ function linkCatalog(): string {
     ["/contact", "お問い合わせ・無料見積もり"],
     ["/business", "法人・工務店の方へ"],
     ["/company", "会社案内"],
+    ["/subsidy/2027", "2027年度のリフォーム・窓の補助金（国の予算案）"],
   ];
   return [
     "### 固定ページ",

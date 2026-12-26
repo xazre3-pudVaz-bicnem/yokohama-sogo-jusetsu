@@ -73,6 +73,7 @@ export function knownPaths(existingSlugs: string[]): Set<string> {
     "/faq",
     "/contact",
     "/blog",
+    "/subsidy/2027",
     ...services.map((s) => servicePath(s)),
     ...publishedAreas.map((a) => `/area/${a.slug}`),
     ...works.map((w) => `/works/${w.slug}`),

@@ -53,6 +53,9 @@ export type ServiceGuide = {
   more?: GuideMore[];
 };
 
+/** 2027年度の国の補助（予算案）の短い案内。link は /subsidy/2027 か、専門サイトの /subsidy/2027（data/specialty.ts） */
+export type NextSubsidyNote = { title: string; body: string; link: { href: string; label: string } };
+
 export type GuideMore = { service: string; text: string } | { post: string; text: string };
 
 export type ServiceTable = {
@@ -185,6 +188,11 @@ export type Service = {
   blogClusters: BlogClusterId[];
   /** 関連する補助金（data/subsidies.ts の id） */
   subsidyIds?: string[];
+  /**
+   * 2027年度の国の補助（予算案）の短い案内（components/sections/NextSubsidy.tsx）。この工事に関係することだけを書く。
+   * 数値は docs/VERIFIED_FACTS.md の「住宅省エネ2027キャンペーン（予算案）」にあるものだけ。「予定」「見込み」と分かる言い方にする
+   */
+  nextSubsidy?: NextSubsidyNote;
   /**
    * この工事をくわしく扱う専門サイト（同じ会社が運営）。入れると、専門サイトの案内が出る
    * （出す位置は layout の specialty。置かなければ、ページの上の方）。

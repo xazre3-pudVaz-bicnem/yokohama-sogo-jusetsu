@@ -147,6 +147,7 @@ const BREAK_BEFORE_IF_LONG: [string | RegExp, number][] = [
  * 見出しを足したら npx tsx scripts/phrase-check.ts --show で区切りを確かめ、おかしな区切りがあれば足す。
  */
 const KEEP = [
+  "窓の断熱",
   "かながわ",
   "におい",
   "はしご",

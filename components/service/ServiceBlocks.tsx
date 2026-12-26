@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { WorkCard, WorkFeature } from "@/components/cards/WorkCard";
+import { NextSubsidy } from "@/components/sections/NextSubsidy";
 import { SpecialtySiteBanner } from "@/components/sections/SpecialtySiteBanner";
 import { SubsidyCaution, SubsidyNote } from "@/components/sections/SubsidyNote";
 import { FieldNote } from "@/components/ui/FieldNote";
@@ -577,6 +578,8 @@ export function ServiceBlockView({
                 </>
               )}
             </p>
+            {/* 「補助金・支援制度」の区画が無いページ（外壁・屋根・給湯器など）では、2027年度の補助の案内をここに出す */}
+            {service.nextSubsidy && !service.layout.some((b) => b.type === "subsidy") && <NextSubsidy note={service.nextSubsidy} className="mt-6" />}
           </SectionSplit>
         </Shell>
       );
@@ -589,6 +592,7 @@ export function ServiceBlockView({
         return (
           <Shell id="subsidy" tone={tone} lazy={lazy}>
             <SectionSplit heading={<SectionHeading id="subsidy" eyebrow="使える制度" title="補助金・支援制度" lead={lead} />}>
+              {service.nextSubsidy && <NextSubsidy note={service.nextSubsidy} className="mb-6" />}
               <div {...reveal(60)}>
                 <SubsidyNote subsidy={subsidies[0]} wide />
               </div>
@@ -600,7 +604,8 @@ export function ServiceBlockView({
       return (
         <Shell id="subsidy" tone={tone} lazy={lazy}>
           <SectionHeading id="subsidy" eyebrow="使える制度" title="補助金・支援制度" lead={lead} align="center" />
-          <div className="mt-10 grid gap-6 lg:grid-cols-2">
+          {service.nextSubsidy && <NextSubsidy note={service.nextSubsidy} className="mt-10" />}
+          <div className={`${service.nextSubsidy ? "mt-6" : "mt-10"} grid gap-6 lg:grid-cols-2`}>
             {subsidies.map((sub, i) => (
               <div key={sub.id} {...reveal(i * 80)}>
                 <SubsidyNote subsidy={sub} />

@@ -262,6 +262,21 @@ async function main() {
   await store8.record(TODAY, "092300", "main", "failed", undefined, { status: "failed" });
   const rejected = await store8.rejectedToday(TODAY);
   check("その日に不合格だった題材（failed-<題材>・12/7 までの draft-<題材>）だけを避ける", rejected.has(TOPIC) && rejected.has("legacy-draft-topic") && !rejected.has("other-topic") && rejected.size === 2, [...rejected].join(" / "));
+  // 前の日までに落ちた題材を休ませる（1日だけなら7日・30日のうちに2日落ちたら30日）
+  const ops8b = memoryBlobOps();
+  const store8b = new BlobPostStore(ops8b, tmp);
+  const before = (n: number) => new Date(Date.parse(`${TODAY}T00:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);
+  const rec = (daysAgo: number, slug: string, status: "failed" | "published" = "failed") => store8b.record(before(daysAgo), "092000", "main", status, slug, { status });
+  await rec(3, "failed-once-recently");
+  await rec(12, "failed-once-long-ago");
+  await rec(18, "failed-twice");
+  await rec(23, "failed-twice");
+  await rec(41, "failed-twice-before-window");
+  await rec(42, "failed-twice-before-window");
+  await rec(1, "was-published", "published");
+  await rec(0, "failed-today");
+  const resting = [...(await store8b.avoidedTopics(TODAY))].sort();
+  check("前の日までに落ちた題材を休ませる（1日なら7日・2日なら30日。過ぎたらまた選べる）", resting.join(",") === "failed-once-recently,failed-today,failed-twice", resting.join(" / "));
   const auto = pickTopic(local);
   const avoided = auto ? pickTopic(local, undefined, new Set([auto.slug])) : null;
   check("避ける題材を渡すと、次の題材を選ぶ", !auto || avoided?.slug !== auto.slug, `${auto?.slug} → ${avoided?.slug}`);

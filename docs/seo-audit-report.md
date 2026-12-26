@@ -1,10 +1,10 @@
 # SEO 監査の結果
 
-このファイルは `npm run seo:audit` が書き出します（手で直さない）。作成日：2026-12-25
+このファイルは `npm run seo:audit` が書き出します（手で直さない）。作成日：2026-12-26
 
-- 調べたページ：128（検索結果に出すページ：118）
+- 調べたページ：129（検索結果に出すページ：119）
 - ビルドの種類：本番 URL あり（https://www.yokohama-sogo-jusetsu.com）。canonical と index / noindex まで確認
-- 検索語の割り当て：124 ページ／これから書く題材 53 件／候補 196 件（ほかに、給湯器専門サイトに任せた題材 18 件・候補 94 件、練馬区の太陽光発電・蓄電池のサイトに任せた題材 4 件・候補 55 件、エアコン専門サイトに任せた題材 8 件・候補 27 件）
+- 検索語の割り当て：125 ページ／これから書く題材 53 件／候補 195 件（ほかに、給湯器専門サイトに任せた題材 18 件・候補 94 件、練馬区の太陽光発電・蓄電池のサイトに任せた題材 4 件・候補 55 件、エアコン専門サイトに任せた題材 8 件・候補 27 件）
 - **誤り：0 件**／注意：6 件
 
 ## 誤り（直すまで公開しない）
@@ -38,6 +38,7 @@
 | /faq | 案内 | 横浜総合住設 よくある質問 | 住宅設備工事 見積もり 無料 質問 | 見積もり・対応エリア・補助金など、頼む前の疑問を確かめたい | / | — | — | — |
 | /flow | 案内 | 住宅設備 工事の流れ | 現地調査 見積もり 流れ、横浜総合住設 工事の流れ | 問い合わせてから工事が終わるまで、何がどの順に進むのかを知りたい | / | — | — | — |
 | /privacy | 案内 | 横浜総合住設 プライバシーポリシー |  | 個人情報の取り扱いを確かめたい | / | — | — | — |
+| /subsidy/2027 | 案内 | リフォーム 補助金 2027 横浜 | 先進的窓リノベ2027、住宅省エネ2027キャンペーン、みらいエコ・ストック2027、住みつぐエコリフォーム、窓 補助金 2027、内窓 補助金 2027、断熱リフォーム 補助金 2027、リフォーム 補助金 令和9年度 | 2027年度に、窓の断熱や水まわりのリフォームで使える国の補助の上限と条件、対象になる工事の時期、待つべきかを知りたい | / | — | — | — |
 | /area/totsuka | 地域 | 戸塚区 住宅設備 | 横浜市戸塚区 住宅設備、戸塚区 住宅設備工事、戸塚区 住宅設備 業者 | 戸塚区で、住宅設備の工事を頼める地元の会社と、この地域の住まいならではの注意点を知りたい | /area | water-heater、ecocute、air-conditioner、exterior-painting、roof-painting、solar、storage-battery、toilet、reform、garden | 1 | 3 |
 | /area/yokohama | 地域 | 横浜市 住宅設備 | 横浜市 住宅設備工事、横浜市 住宅設備 補助制度、横浜市 省エネ設備 ポイント還元 | 横浜市で住宅設備の工事を頼める会社と、市の支援制度を知りたい | /area | ecocute、solar、reform、air-conditioner | — | 4 |
 | /service/air-conditioner | サービス | 横浜総合住設 エアコン | ヨコジュウ エアコン、エアコン 交換 外壁塗装 同時 | 横浜総合住設に、エアコンの取り付け・交換を、外壁塗装やリフォームなど、ほかの住まいの工事とあわせて頼めるかを知りたい | /service | other、water-heater、reform、solar | 7 | 5 |
@@ -160,6 +161,13 @@
 | / | 戸塚区 リフォーム | /service/reform |
 | / | 戸塚区 給湯器交換 | https://www.yokoju-boiler.com/area/totsuka |
 | / | 戸塚区 エアコン工事 | https://www.yokoju-aircon.com/area/totsuka |
+| /subsidy/2027 | 給湯器 補助金 2027 | https://www.yokoju-boiler.com/subsidy/2027 |
+| /subsidy/2027 | 給湯省エネ2027 | https://www.yokoju-boiler.com/subsidy/2027 |
+| /subsidy/2027 | エコキュート 補助金 2027 | https://www.yokoju-boiler.com/subsidy/2027 |
+| /subsidy/2027 | 太陽光 補助金 2027 横浜 | https://www.yokoju-solar.com/subsidy/2027 |
+| /subsidy/2027 | 蓄電池 補助金 2027 横浜 | https://www.yokoju-solar.com/subsidy/2027 |
+| /subsidy/2027 | 内窓 補助金 2026 | /blog/inner-window-subsidy-2026 |
+| /subsidy/2027 | 横浜市 住宅設備 補助制度 | /area/yokohama |
 | /area/totsuka | 戸塚区 リフォーム | /service/reform |
 | /area/totsuka | 戸塚区 給湯器交換 | https://www.yokoju-boiler.com/area/totsuka |
 | /area/totsuka | 戸塚区 エコキュート | https://www.yokoju-boiler.com/area/totsuka |
@@ -192,6 +200,7 @@
 | /service/other | 内窓 設置 戸塚区 | /service/window |
 | /service/reform | 戸塚区 トイレリフォーム | /service/toilet |
 | /service/reform | リフォーム 解体工事 | /service/demolition |
+| /service/reform | リフォーム 補助金 2027 横浜 | /subsidy/2027 |
 | /service/roof-painting | 戸塚区 外壁塗装 | /service/exterior-painting |
 | /service/solar | 戸塚区 太陽光発電 | https://www.yokoju-solar.com |
 | /service/solar | 横浜 太陽光発電 | https://www.yokoju-solar.com |
@@ -221,6 +230,8 @@
 | /service/water-heater | 横浜総合住設 エネファーム | /service/ene-farm |
 | /service/water-heater | 給湯器 交換時期 | /blog/water-heater-replacement-signs |
 | /service/water-heater | 給湯器 号数 | /blog/water-heater-capacity-guide |
+| /service/window | 窓 補助金 2027 | /subsidy/2027 |
+| /service/window | 内窓 補助金 2026 | /blog/inner-window-subsidy-2026 |
 
 ## ページごとの一覧
 
@@ -228,10 +239,10 @@
 
 | URL | index | title（全角換算の字数） | description の字数 | h1 | h2 | 構造化データ | 本文のリンク | 被リンク | 画像（alt なし） | 本文の字数 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| / | ○ | 横浜市のリフォーム・住宅設備工事なら横浜総合住設｜戸塚区（28） | 106.5 | 横浜市戸塚区の リフォーム・ 住宅設備工事 株式会社 横浜総合住設 | 11 | （共通のみ） | 40 | 127 | 59（0） | 6110 |
+| / | ○ | 横浜市のリフォーム・住宅設備工事なら横浜総合住設｜戸塚区（28） | 106.5 | 横浜市戸塚区の リフォーム・ 住宅設備工事 株式会社 横浜総合住設 | 11 | （共通のみ） | 41 | 128 | 59（0） | 6212 |
 | /area | ○ | 対応エリア｜横浜市戸塚区を中心に神奈川・東京｜横浜総合住設（29） | 87 | 戸塚区を中心に、 横浜市全域・ 神奈川・ 東京へ。 | 5 | BreadcrumbList | 4 | 19 | 5（0） | 1183 |
-| /area/totsuka | ○ | 横浜市戸塚区の住宅設備・リフォーム｜横浜総合住設（24） | 103 | 横浜市戸塚区の 住宅設備・ リフォーム | 10 | BreadcrumbList、FAQPage | 20 | 25 | 6（0） | 3984 |
-| /area/yokohama | ○ | 横浜市の住宅設備工事｜対応エリアと市の支援制度｜横浜総合住設（30） | 111 | 横浜市の 住宅設備工事 | 10 | BreadcrumbList、FAQPage | 19 | 13 | 9（0） | 4531 |
+| /area/totsuka | ○ | 横浜市戸塚区の住宅設備・リフォーム｜横浜総合住設（24） | 103 | 横浜市戸塚区の 住宅設備・ リフォーム | 10 | BreadcrumbList、FAQPage | 21 | 25 | 6（0） | 4045 |
+| /area/yokohama | ○ | 横浜市の住宅設備工事｜対応エリアと市の支援制度｜横浜総合住設（30） | 115 | 横浜市の 住宅設備工事 | 10 | BreadcrumbList、FAQPage | 20 | 14 | 9（0） | 4768 |
 | /blog | ○ | 住宅設備コラム｜交換時期・選び方・費用の考え方｜横浜総合住設（30） | 95 | 住宅設備コラム | 13 | BreadcrumbList、ItemList | 33 | 73 | 16（0） | 2044 |
 | /blog/aircon-installation-pre-check | ○ | エアコン取り付けの事前確認。穴・コンセント・室外機・配管（28） | 93 | エアコン取り付けの 事前確認。 穴・ コンセント・ 室外機・ 配管 | 11 | BlogPosting、BreadcrumbList、FAQPage | 15 | 14 | 9（0） | 3657 |
 | /blog/aircon-pipe-lagging-cover | ○ | 空調配管のラッキングとは。屋外の配管を守る金属のカバー（27） | 90 | 空調配管の ラッキングとは。 屋外の 配管を 守る 金属の カバー | 11 | BlogPosting、BreadcrumbList、FAQPage | 16 | 13 | 9（0） | 3723 |
@@ -254,7 +265,7 @@
 | /blog/category/toilet | ○ | 「トイレ」のコラム一覧｜住宅設備コラム｜横浜総合住設（26） | 83.5 | 「トイレ」の コラム | 5 | BreadcrumbList、ItemList | 24 | 25 | 8（0） | 918 |
 | /blog/category/totsuka | noindex | 「戸塚区」のコラム一覧｜住宅設備コラム｜横浜総合住設（26） | 74.5 | 「戸塚区」の コラム | 2 | BreadcrumbList、ItemList | 21 | 22 | 5（0） | 504 |
 | /blog/category/water-heater | noindex | 「給湯器」のコラム一覧｜住宅設備コラム｜横浜総合住設（26） | 83.5 | 「給湯器」の コラム | 3 | BreadcrumbList、ItemList | 22 | 24 | 6（0） | 632 |
-| /blog/category/yokohama | ○ | 「横浜市」のコラム一覧｜住宅設備コラム｜横浜総合住設（26） | 74.5 | 「横浜市」の コラム | 4 | BreadcrumbList、ItemList | 23 | 24 | 7（0） | 801 |
+| /blog/category/yokohama | ○ | 「横浜市」のコラム一覧｜住宅設備コラム｜横浜総合住設（26） | 74.5 | 「横浜市」の コラム | 4 | BreadcrumbList、ItemList | 23 | 24 | 7（0） | 800 |
 | /blog/cupboard-installation-checkpoints | ○ | カップボード設置前の確認点。壁の下地・コンセント・天井と梁（29） | 88 | カップボード 設置前の 確認点。 壁の 下地・ コンセント・ 天井と 梁 | 11 | BlogPosting、BreadcrumbList、FAQPage | 15 | 7 | 9（0） | 3478 |
 | /blog/ecocute-tank-capacity-choice | ○ | エコキュートの容量の選び方。家族の人数とお湯の使い方で決める（30） | 97 | エコキュートの 容量の 選び方。 家族の 人数と お湯の 使い方で 決める | 12 | BlogPosting、BreadcrumbList、FAQPage | 11 | 4 | 6（0） | 3921 |
 | /blog/ecojozu-drain-water-yokohama | ○ | エコジョーズのドレン排水、横浜市ではどこへ流す？｜横浜総合住設（31） | 84 | エコジョーズの ドレン排水、 横浜市では どこへ 流す？ | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 7 | 7（0） | 2888 |
@@ -270,12 +281,12 @@
 | /blog/gas-stove-safety-sensor-check | ○ | ガスコンロの安全装置を確認する方法、2008年10月が境目（26） | 94 | ガスコンロの 安全装置を 確認する 方法、 2008年10月が 境目 | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 7 | 7（0） | 3736 |
 | /blog/gas-to-ecocute-switch-work | ○ | ガス給湯器からエコキュートへの切り替え工事で行う5つのこと（28.5） | 97 | ガス給湯器から エコキュートへの 切り替え工事で 行う 5つの こと | 13 | BlogPosting、BreadcrumbList、FAQPage | 11 | 5 | 7（0） | 3971 |
 | /blog/housing-equipment-ten-year-check | ○ | 住宅設備の10年点検。給湯器・エアコン・コンロの見直し目安（28） | 95 | 住宅設備の 10年点検。 給湯器・ エアコン・ コンロの 見直し目安 | 12 | BlogPosting、BreadcrumbList、FAQPage | 15 | 15 | 8（0） | 3900 |
-| /blog/inner-window-subsidy-2026 | ○ | 内窓の補助金2026、先進的窓リノベ2026事業の額と条件（25） | 82.5 | 内窓の 補助金2026、 先進的窓リノベ 2026事業の 額と 条件 | 12 | BlogPosting、BreadcrumbList、FAQPage | 11 | 9 | 6（0） | 3565 |
-| /blog/inner-window-what-changes | ○ | 内窓の効果とは？結露・寒さ・音が変わる仕組みと付けられる窓（29） | 88 | 内窓の 効果とは？ 結露・ 寒さ・ 音が 変わる 仕組みと 付けられる 窓 | 12 | BlogPosting、BreadcrumbList、FAQPage | 11 | 7 | 6（0） | 3717 |
-| /blog/kyutou-shoene-2026-outline | ○ | 給湯省エネ2026事業の補助額と、申請の前に知っておくこと（27） | 91 | 給湯省エネ 2026事業の 補助額と、 申請の 前に 知って おく こと | 11 | BlogPosting、BreadcrumbList、FAQPage | 12 | 12 | 8（0） | 3007 |
+| /blog/inner-window-subsidy-2026 | ○ | 内窓の補助金2026、先進的窓リノベ2026事業の額と条件（25） | 82.5 | 内窓の 補助金2026、 先進的窓リノベ 2026事業の 額と 条件 | 12 | BlogPosting、BreadcrumbList、FAQPage | 12 | 10 | 6（0） | 4123 |
+| /blog/inner-window-what-changes | ○ | 内窓の効果とは？結露・寒さ・音が変わる仕組みと付けられる窓（29） | 88 | 内窓の 効果とは？ 結露・ 寒さ・ 音が 変わる 仕組みと 付けられる 窓 | 12 | BlogPosting、BreadcrumbList、FAQPage | 12 | 8 | 6（0） | 3922 |
+| /blog/kyutou-shoene-2026-outline | ○ | 給湯省エネ2026事業の補助額と、申請の前に知っておくこと（27） | 91 | 給湯省エネ 2026事業の 補助額と、 申請の 前に 知って おく こと | 13 | BlogPosting、BreadcrumbList、FAQPage | 13 | 12 | 8（0） | 3715 |
 | /blog/mansion-reform-rules-check | ○ | マンションのリフォーム、管理規約で最初に確認する3つのこと（28.5） | 96.5 | マンションの リフォーム、 管理規約で 最初に 確認する 3つの こと | 10 | BlogPosting、BreadcrumbList、FAQPage | 15 | 11 | 9（0） | 3731 |
-| /blog/mirai-eco-2026-reform-conditions | ○ | みらいエコ住宅2026のリフォーム条件、給湯器だけでは使えない理由（31） | 88 | みらいエコ住宅2026の リフォーム条件、 給湯器だけでは 使えない 理由 | 12 | BlogPosting、BreadcrumbList、FAQPage | 16 | 11 | 9（0） | 4064 |
-| /blog/page/2 | noindex | 住宅設備コラム（2ページ目）｜横浜総合住設（20.5） | 65.5 | 住宅設備コラム 2 ページ目 | 13 | BreadcrumbList、ItemList | 33 | 2 | 16（0） | 2067 |
+| /blog/mirai-eco-2026-reform-conditions | ○ | みらいエコ住宅2026のリフォーム条件、給湯器だけでは使えない理由（31） | 88 | みらいエコ住宅2026の リフォーム条件、 給湯器だけでは 使えない 理由 | 13 | BlogPosting、BreadcrumbList、FAQPage | 17 | 11 | 9（0） | 4580 |
+| /blog/page/2 | noindex | 住宅設備コラム（2ページ目）｜横浜総合住設（20.5） | 65.5 | 住宅設備コラム 2 ページ目 | 13 | BreadcrumbList、ItemList | 33 | 2 | 16（0） | 2066 |
 | /blog/page/3 | noindex | 住宅設備コラム（3ページ目）｜横浜総合住設（20.5） | 65.5 | 住宅設備コラム 3 ページ目 | 13 | BreadcrumbList、ItemList | 34 | 2 | 16（0） | 2038 |
 | /blog/page/4 | noindex | 住宅設備コラム（4ページ目）｜横浜総合住設（20.5） | 65.5 | 住宅設備コラム 4 ページ目 | 13 | BreadcrumbList、ItemList | 33 | 2 | 16（0） | 1940 |
 | /blog/page/5 | noindex | 住宅設備コラム（5ページ目）｜横浜総合住設（20.5） | 65.5 | 住宅設備コラム 5 ページ目 | 5 | BreadcrumbList、ItemList | 24 | 4 | 8（0） | 878 |
@@ -292,7 +303,7 @@
 | /blog/roof-painting-engiri-taspacer | ○ | 屋根塗装の縁切りとタスペーサー、スレートの重なり目をふさがない理由（33） | 93 | 屋根塗装の 縁切りと タスペーサー、 スレートの 重なり目を ふさがない 理由 | 12 | BlogPosting、BreadcrumbList、FAQPage | 12 | 5 | 6（0） | 3357 |
 | /blog/roof-ridge-metal-nail-loose | ○ | 棟板金の釘の浮きを指摘されたら。打ち直しで済むかの見分け方（29） | 90 | 棟板金の 釘の 浮きを 指摘されたら。 打ち直しで 済むかの 見分け方 | 13 | BlogPosting、BreadcrumbList、FAQPage | 12 | 5 | 6（0） | 3739 |
 | /blog/stove-and-range-hood-together | ○ | コンロとレンジフードの同時交換、連動機能と工事が一度で済む利点（31） | 101 | コンロと レンジフードの 同時交換、 連動機能と 工事が 一度で 済む利点 | 11 | BlogPosting、BreadcrumbList、FAQPage | 13 | 8 | 7（0） | 3404 |
-| /blog/subsidy-who-applies-comparison | ○ | 住宅設備の補助金は誰が申請する？国・神奈川県・横浜市で違う決まり（32） | 102 | 住宅設備の 補助金は 誰が 申請する？ 国・ 神奈川県・ 横浜市で 違う 決まり | 11 | BlogPosting、BreadcrumbList、FAQPage | 12 | 9 | 7（0） | 4060 |
+| /blog/subsidy-who-applies-comparison | ○ | 住宅設備の補助金は誰が申請する？国・神奈川県・横浜市で違う決まり（32） | 102 | 住宅設備の 補助金は 誰が 申請する？ 国・ 神奈川県・ 横浜市で 違う 決まり | 11 | BlogPosting、BreadcrumbList、FAQPage | 13 | 10 | 7（0） | 4460 |
 | /blog/toilet-drain-position-check | ○ | トイレ交換の前に確かめる排水芯とは？合う便器の見分け方（27） | 78 | トイレ交換の 前に 確かめる 排水芯とは？ 合う 便器の 見分け方 | 12 | BlogPosting、BreadcrumbList、FAQPage | 12 | 7 | 7（0） | 2603 |
 | /blog/toilet-floor-renewal-timing | ○ | トイレ交換と床の張り替えは同時に。便器の下は外したときだけ張れる（32） | 86 | トイレ交換と 床の 張り替えは 同時に。 便器の 下は 外した ときだけ 張れる | 11 | BlogPosting、BreadcrumbList、FAQPage | 12 | 7 | 7（0） | 3211 |
 | /blog/toilet-tankless-water-pressure | ○ | タンクレストイレの設置条件、水圧と手洗い器と停電時の確認（28） | 98 | タンクレストイレの 設置条件、 水圧と 手洗い器と 停電時の 確認 | 12 | BlogPosting、BreadcrumbList、FAQPage | 14 | 7 | 6（0） | 3306 |
@@ -303,32 +314,33 @@
 | /blog/water-heater-replacement-signs | ○ | 給湯器の交換時期はいつ？故障の前に出る5つのサイン（24.5） | 85.5 | 給湯器の 交換時期は いつ？ 故障の 前に 出る 5つの サイン | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 12 | 8（0） | 2770 |
 | /blog/weed-control-sheet-and-gravel | ○ | 庭の雑草対策は光をさえぎること。防草シートと砂利の敷き方（28） | 93 | 庭の 雑草対策は 光を さえぎる こと。 防草シートと 砂利の 敷き方 | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 7 | 7（0） | 3544 |
 | /blog/wood-deck-foundation-steps | ○ | ウッドデッキは下地で決まる。整地・防草シート・束石の役割（28） | 76.5 | ウッドデッキは 下地で 決まる。 整地・ 防草シート・ 束石の 役割 | 10 | BlogPosting、BreadcrumbList、FAQPage | 12 | 7 | 7（0） | 2449 |
-| /blog/yokohama-energy-point-program-2026 | ○ | 横浜グリーンエネルギーパートナーシップのポイント還元額と条件（30） | 112 | 横浜グリーンエネルギー パートナーシップの ポイント還元額と 条件 | 13 | BlogPosting、BreadcrumbList、FAQPage | 15 | 9 | 8（0） | 3806 |
-| /blog/yokohama-insulation-renovation-support | ○ | 横浜市の断熱改修の補助、対象になる工事とならない工事（26） | 108 | 横浜市の 断熱改修の 補助、 対象に なる 工事とならない 工事 | 12 | BlogPosting、BreadcrumbList、FAQPage | 15 | 7 | 8（0） | 3961 |
+| /blog/yokohama-energy-point-program-2026 | ○ | 横浜グリーンエネルギーパートナーシップのポイント還元額と条件（30） | 107 | 横浜グリーンエネルギー パートナーシップの ポイント還元額と 条件 | 14 | BlogPosting、BreadcrumbList、FAQPage | 16 | 9 | 8（0） | 4604 |
+| /blog/yokohama-insulation-renovation-support | ○ | 横浜市の断熱改修の補助、対象になる工事とならない工事（26） | 108 | 横浜市の 断熱改修の 補助、 対象に なる 工事とならない 工事 | 12 | BlogPosting、BreadcrumbList、FAQPage | 16 | 7 | 8（0） | 4594 |
 | /business | ○ | 法人・工務店・ハウスメーカーの方へ｜設備工事の協力先（26） | 111 | 法人・ 工務店・ ハウスメーカーの 方へ | 6 | BreadcrumbList、FAQPage | 4 | 5 | 8（0） | 1961 |
 | /company | ○ | 会社案内｜株式会社 横浜総合住設（15.5） | 98.5 | 会社案内 | 7 | BreadcrumbList | 23 | 53 | 9（0） | 2763 |
-| /contact | ○ | お問い合わせ・無料見積もり｜横浜総合住設（20） | 112 | お問い合わせ・ 無料見積もり | 1 | BreadcrumbList | 3 | 127 | 4（0） | 1083 |
-| /faq | ○ | よくある質問｜見積もり・対応エリア・補助金｜横浜総合住設（28） | 92 | よくある 質問 | 7 | BreadcrumbList、FAQPage | 20 | 19 | 4（0） | 2211 |
+| /contact | ○ | お問い合わせ・無料見積もり｜横浜総合住設（20） | 112 | お問い合わせ・ 無料見積もり | 1 | BreadcrumbList | 3 | 128 | 4（0） | 1083 |
+| /faq | ○ | よくある質問｜見積もり・対応エリア・補助金｜横浜総合住設（28） | 92 | よくある 質問 | 7 | BreadcrumbList、FAQPage | 21 | 19 | 4（0） | 2480 |
 | /flow | ○ | 工事の流れ｜お問い合わせから完了まで｜横浜総合住設（25） | 96 | 工事の 流れ | 10 | BreadcrumbList | 4 | 15 | 20（0） | 1427 |
 | /privacy | ○ | プライバシーポリシー｜横浜総合住設（17） | 88.5 | プライバシーポリシー | 11 | BreadcrumbList | 2 | 1 | 2（0） | 1637 |
 | /service | ○ | 事業内容・サービス一覧｜住宅設備からリフォームまで（25） | 105.5 | 事業内容・ サービス一覧 | 6 | BreadcrumbList、ItemList | 19 | 24 | 22（0） | 2020 |
-| /service/air-conditioner | ○ | エアコン取り付け・交換・修理｜横浜総合住設（21） | 103 | エアコン取り付け・ 交換・ 修理 | 13 | BreadcrumbList、FAQPage、Service | 22 | 24 | 19（0） | 5864 |
+| /service/air-conditioner | ○ | エアコン取り付け・交換・修理｜横浜総合住設（21） | 103 | エアコン取り付け・ 交換・ 修理 | 13 | BreadcrumbList、FAQPage、Service | 23 | 25 | 19（0） | 6125 |
 | /service/demolition | ○ | リフォームに伴う解体工事｜横浜市戸塚区｜横浜総合住設（26） | 101 | リフォームに 伴う解体工事 | 12 | BreadcrumbList、FAQPage、Service | 18 | 10 | 13（0） | 3312 |
-| /service/eco-one | ○ | ECO ONE（エコワン）の設置・交換｜横浜総合住設（22.5） | 99 | ECO ONE （エコワン）・ ハイブリッド 給湯暖房の 設置 | 11 | BreadcrumbList、FAQPage、Service | 16 | 14 | 13（0） | 4301 |
-| /service/ecocute | ○ | エコキュート交換・設置｜横浜総合住設（18） | 109 | エコキュート交換・ 設置 | 12 | BreadcrumbList、FAQPage、Service | 17 | 14 | 13（0） | 7608 |
-| /service/ene-farm | ○ | エネファームから給湯器への交換・撤去｜横浜総合住設（25） | 109 | エネファームから 給湯器への 交換・ 撤去 | 12 | BreadcrumbList、FAQPage、Service | 16 | 10 | 14（0） | 4714 |
-| /service/exterior-painting | ○ | 戸塚区の外壁塗装｜屋根塗装にも対応｜横浜総合住設（24） | 110 | 横浜市戸塚区の 外壁塗装 | 13 | BreadcrumbList、FAQPage、Service | 19 | 24 | 16（0） | 4136 |
+| /service/eco-one | ○ | ECO ONE（エコワン）の設置・交換｜横浜総合住設（22.5） | 99 | ECO ONE （エコワン）・ ハイブリッド 給湯暖房の 設置 | 11 | BreadcrumbList、FAQPage、Service | 16 | 14 | 13（0） | 4586 |
+| /service/ecocute | ○ | エコキュート交換・設置｜横浜総合住設（18） | 109 | エコキュート交換・ 設置 | 12 | BreadcrumbList、FAQPage、Service | 17 | 14 | 13（0） | 7969 |
+| /service/ene-farm | ○ | エネファームから給湯器への交換・撤去｜横浜総合住設（25） | 109 | エネファームから 給湯器への 交換・ 撤去 | 12 | BreadcrumbList、FAQPage、Service | 16 | 10 | 14（0） | 5031 |
+| /service/exterior-painting | ○ | 戸塚区の外壁塗装｜屋根塗装にも対応｜横浜総合住設（24） | 110 | 横浜市戸塚区の 外壁塗装 | 13 | BreadcrumbList、FAQPage、Service | 20 | 25 | 16（0） | 4358 |
 | /service/garden | ○ | 戸塚区の造園・外構工事｜剪定・伐採・ウッドデッキ｜横浜総合住設（31） | 91 | 横浜市戸塚区の 造園・ 外構工事 | 12 | BreadcrumbList、FAQPage、Service | 18 | 13 | 17（0） | 3158 |
 | /service/kitchen-equipment | ○ | 戸塚区のビルトインコンロ・レンジフード交換｜横浜総合住設（28） | 98 | 横浜市戸塚区の ビルトインコンロ・ レンジフード交換 | 11 | BreadcrumbList、FAQPage、Service | 19 | 18 | 15（0） | 3438 |
-| /service/other | ○ | 浴室暖房乾燥機の交換・カップボード・水栓の工事｜横浜市戸塚区（30） | 117 | 横浜市戸塚区の 浴室暖房乾燥機の 交換・ カップボード・ 水栓の 工事 | 11 | BreadcrumbList、FAQPage、Service | 22 | 19 | 19（0） | 3341 |
-| /service/reform | ○ | 戸塚区の住宅リフォーム｜キッチン・浴室・洗面・内装（25） | 92 | 横浜市戸塚区の 住宅リフォーム | 13 | BreadcrumbList、FAQPage、Service | 23 | 42 | 19（0） | 5583 |
-| /service/roof-painting | ○ | 戸塚区の屋根塗装・屋根の塗り替え｜横浜総合住設（23） | 103 | 横浜市戸塚区の 屋根塗装 | 14 | BreadcrumbList、FAQPage、Service | 18 | 23 | 17（0） | 5185 |
-| /service/solar | ○ | 太陽光発電の設置工事｜横浜総合住設（17） | 95 | 太陽光発電の 設置工事 | 14 | BreadcrumbList、FAQPage、Service | 19 | 17 | 15（0） | 5624 |
-| /service/storage-battery | ○ | 家庭用蓄電池の設置工事｜横浜総合住設（18） | 100 | 家庭用蓄電池の 設置工事 | 11 | BreadcrumbList、FAQPage、Service | 16 | 12 | 13（0） | 5042 |
+| /service/other | ○ | 浴室暖房乾燥機の交換・カップボード・水栓の工事｜横浜市戸塚区（30） | 117 | 横浜市戸塚区の 浴室暖房乾燥機の 交換・ カップボード・ 水栓の 工事 | 11 | BreadcrumbList、FAQPage、Service | 23 | 20 | 19（0） | 3553 |
+| /service/reform | ○ | 戸塚区の住宅リフォーム｜キッチン・浴室・洗面・内装（25） | 92 | 横浜市戸塚区の 住宅リフォーム | 13 | BreadcrumbList、FAQPage、Service | 24 | 43 | 19（0） | 5949 |
+| /service/roof-painting | ○ | 戸塚区の屋根塗装・屋根の塗り替え｜横浜総合住設（23） | 103 | 横浜市戸塚区の 屋根塗装 | 14 | BreadcrumbList、FAQPage、Service | 19 | 23 | 17（0） | 5381 |
+| /service/solar | ○ | 太陽光発電の設置工事｜横浜総合住設（17） | 95 | 太陽光発電の 設置工事 | 14 | BreadcrumbList、FAQPage、Service | 19 | 17 | 15（0） | 5941 |
+| /service/storage-battery | ○ | 家庭用蓄電池の設置工事｜横浜総合住設（18） | 100 | 家庭用蓄電池の 設置工事 | 11 | BreadcrumbList、FAQPage、Service | 16 | 12 | 13（0） | 5371 |
 | /service/tatami | ○ | 畳・襖の張り替え｜横浜市戸塚区・琉球畳への張り替えも（26） | 98 | 横浜市戸塚区の 畳・ 襖の 張り替え | 10 | BreadcrumbList、FAQPage、Service | 17 | 7 | 13（0） | 2639 |
-| /service/toilet | ○ | 戸塚区のトイレ交換・トイレリフォーム｜横浜総合住設（25） | 84 | 横浜市戸塚区の トイレ交換・ トイレリフォーム | 12 | BreadcrumbList、FAQPage、Service | 18 | 15 | 14（0） | 3906 |
-| /service/water-heater | ○ | 給湯器交換（ガス給湯器・エコジョーズ）｜横浜総合住設（26） | 108 | 給湯器交換 （ガス給湯器・ エコジョーズ） | 11 | BreadcrumbList、FAQPage、Service | 20 | 24 | 14（0） | 5391 |
-| /service/window | ○ | 内窓の設置・窓の交換｜横浜市戸塚区の窓リフォーム｜横浜総合住設（31） | 93 | 横浜市戸塚区の 内窓の 設置・ 窓の 交換 | 11 | BreadcrumbList、FAQPage、Service | 16 | 12 | 12（0） | 3595 |
+| /service/toilet | ○ | 戸塚区のトイレ交換・トイレリフォーム｜横浜総合住設（25） | 84 | 横浜市戸塚区の トイレ交換・ トイレリフォーム | 12 | BreadcrumbList、FAQPage、Service | 19 | 16 | 14（0） | 4168 |
+| /service/water-heater | ○ | 給湯器交換（ガス給湯器・エコジョーズ）｜横浜総合住設（26） | 108 | 給湯器交換 （ガス給湯器・ エコジョーズ） | 11 | BreadcrumbList、FAQPage、Service | 20 | 25 | 14（0） | 5662 |
+| /service/window | ○ | 内窓の設置・窓の交換｜横浜市戸塚区の窓リフォーム｜横浜総合住設（31） | 93 | 横浜市戸塚区の 内窓の 設置・ 窓の 交換 | 11 | BreadcrumbList、FAQPage、Service | 17 | 13 | 12（0） | 3948 |
+| /subsidy/2027 | ○ | 2027年度のリフォーム補助金｜先進的窓リノベ2027など国の予算案【横浜市】（35） | 106 | 横浜市の 住まいで 使う、 2027年度の リフォーム補助金 （国の 予算案） | 12 | Article、BreadcrumbList、FAQPage | 13 | 18 | 13（0） | 7356 |
 | /works | ○ | 施工事例｜エアコン・浴室・畳・外壁塗装・ウッドデッキ（26） | 113 | 施工事例 | 5 | BreadcrumbList、ItemList | 31 | 84 | 27（0） | 2654 |
 | /works/air-conditioning-pipe-lagging | ○ | 空調配管のラッキングカバー施工｜施工事例｜横浜総合住設（27） | 75 | 空調配管の ラッキングカバー施工 | 9 | Article、BreadcrumbList | 11 | 4 | 13（0） | 1284 |
 | /works/aircon-ceiling-unit-replacement | ○ | 特殊な形のエアコンからの取り替え｜天井に付いた室内機を、壁掛けに｜施工事例（37） | 54 | 特殊な 形の エアコンからの 取り替え ── 天井に 付いた 室内機を、 壁掛けに | 7 | Article、BreadcrumbList | 11 | 13 | 9（0） | 1068 |
@@ -382,7 +394,7 @@
 | 解体 | /service/demolition | 2 | 0 | 13 | 15 |
 | 造園 | /service/garden | 3 | 3 | 24 | 30 |
 | その他の設備 | /service | 3 | 1 | 21 | 25 |
-| 補助金 | /area/yokohama | 4 | 0 | 8 | 12 |
+| 補助金 | /area/yokohama | 4 | 0 | 7 | 11 |
 | 横浜市 | /area/yokohama | 3 | 0 | 8 | 11 |
 | 戸塚区 | /area/totsuka | 1 | 0 | 6 | 7 |
 

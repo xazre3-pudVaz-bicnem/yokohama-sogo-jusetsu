@@ -75,6 +75,10 @@ export const LOCK_STALE_MS = 15 * 60 * 1000;
 /** 新しく書き始めてよい時間と、API の呼び出しを打ち切る時間（実行の始まりから。関数の上限は 800 秒） */
 export const SOFT_BUDGET_MS = 560_000;
 export const HARD_BUDGET_MS = 740_000;
+
+/** 基準を満たさなかった題材を休ませる日数（1日だけ落ちた／REJECT_LONG_DAYS 日のうちに2日以上落ちた） */
+export const REJECT_REST_DAYS = 7;
+export const REJECT_LONG_DAYS = 30;
 /** 1回の実行の時間（別の題材を試し始めてよいかの判定に使う。関数の上限 800 秒の中で、600 秒まで） */
 export const RUN_BUDGET_MS = 600_000;
 /** 1回の実行で試す題材の数の上限 */
@@ -134,6 +138,35 @@ export class BlobPostStore {
       if ((r?.status === "failed" || r?.status === "draft") && r.topicId) out.add(r.topicId);
     }
     return out;
+  }
+
+  /**
+   * 前の日までに基準を満たさなかった題材・記事（実行の記録の名前から数える）。しばらく選ばず、ほかの題材に回す：
+   * 1日だけ落ちたものは REJECT_REST_DAYS 日、REJECT_LONG_DAYS 日のうちに2日以上落ちたものは、その日数のあいだ選ばない。
+   * （給湯器の専門サイトで、同じ題材を毎日選び、毎日同じ所で落ちて、何日も記事が出なかった。同じ止まり方をしないように 2026-12-26 に足した）
+   */
+  async restingTopics(today: string): Promise<Set<string>> {
+    const day = (d: string) => Date.parse(`${d}T00:00:00Z`) / 86_400_000;
+    const failedOn = new Map<string, Set<string>>();
+    for (const e of await this.ops.list(RUNS_PREFIX)) {
+      const r = parseRunPath(e.pathname);
+      if ((r?.status !== "failed" && r?.status !== "draft") || !r.topicId) continue;
+      const ago = day(today) - day(r.date);
+      if (ago <= 0 || ago > REJECT_LONG_DAYS) continue;
+      failedOn.set(r.topicId, (failedOn.get(r.topicId) ?? new Set()).add(r.date));
+    }
+    const out = new Set<string>();
+    for (const [slug, days] of failedOn) {
+      const last = Math.min(...[...days].map((d) => day(today) - day(d)));
+      if (days.size >= 2 || last <= REJECT_REST_DAYS) out.add(slug);
+    }
+    return out;
+  }
+
+  /** いま選ばない題材・記事（その日に落ちたもの＋前の日までに落ちて休ませているもの） */
+  async avoidedTopics(today: string): Promise<Set<string>> {
+    const [a, b] = await Promise.all([this.rejectedToday(today), this.restingTopics(today)]);
+    return new Set([...a, ...b]);
   }
 
   /** その日の鍵を取る。force（題材の指定など）は今日の記事の有無を見ないが、実行中の鍵は奪わない */
@@ -404,8 +437,9 @@ export async function runDailyPost(opts: DailyOptions = {}): Promise<DailyResult
     // 自動の回だけ、前の回が時間の上限で止めた続きを使う（題材の指定・試し書きの回は使わない・消さない）
     const auto = !manual && !opts.dryRun;
     const resume = auto ? await store.readResume(today) : null;
-    // 自動の回は、その日に基準を満たさなかった題材を選ばない（朝の回も予備の回も。同じ日に同じ題材を書き直さない）
-    const avoid = auto ? await store.rejectedToday(today).catch(() => new Set<string>()) : new Set<string>();
+    // 自動の回は、その日に基準を満たさなかった題材を選ばない（朝の回も予備の回も。同じ日に同じ題材を書き直さない）。
+    // 前の日までに落ちた題材も、しばらく休ませる（restingTopics）
+    const avoid = auto ? await store.avoidedTopics(today).catch(() => new Set<string>()) : new Set<string>();
     let autoTopics: Topic[] = await readAutoTopics(store.ops);
     const notes: string[] = [];
     let extraCost = 0;

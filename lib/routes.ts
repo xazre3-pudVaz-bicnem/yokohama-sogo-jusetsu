@@ -1,5 +1,6 @@
 import { publishedAreas } from "@/data/areas";
 import { services, servicePath } from "@/data/services";
+import { SUBSIDY_2027_UPDATED } from "@/data/subsidy-2027";
 import { serviceSlugsWithWorkList, workUpdatedAt, works, worksOfMainService } from "@/data/works";
 import { activeClusters, MIN_POSTS_TO_INDEX, pageCount, type Post } from "@/lib/blog";
 import { siteConfig } from "@/lib/site";
@@ -27,14 +28,15 @@ export type RouteEntry = {
 
 /** 固定ページの内容を最後に直した日 */
 const FIXED_UPDATED: Record<string, string> = {
-  "/": "2026-10-09",
+  "/": "2026-12-26",
   "/service": "2026-10-07",
   "/works": "2026-10-07",
   "/area": "2026-10-06",
   "/business": "2026-10-06",
   "/company": "2026-10-09",
   "/flow": "2026-10-09",
-  "/faq": "2026-10-09",
+  "/faq": "2026-12-26",
+  "/subsidy/2027": SUBSIDY_2027_UPDATED,
   "/contact": "2026-10-09",
   "/privacy": "2026-10-09",
   "/blog": "2026-10-06",
@@ -57,6 +59,7 @@ export function allRoutes(posts: Post[]): RouteEntry[] {
     { path: "/company", lastModified: fixedDate("/company"), priority: 0.7, changeFrequency: "monthly", index: true },
     { path: "/flow", lastModified: fixedDate("/flow"), priority: 0.6, changeFrequency: "yearly", index: true },
     { path: "/faq", lastModified: fixedDate("/faq"), priority: 0.6, changeFrequency: "monthly", index: true },
+    { path: "/subsidy/2027", lastModified: fixedDate("/subsidy/2027"), priority: 0.8, changeFrequency: "weekly", index: true },
     { path: "/contact", lastModified: fixedDate("/contact"), priority: 0.7, changeFrequency: "yearly", index: true },
     { path: "/privacy", lastModified: fixedDate("/privacy"), priority: 0.2, changeFrequency: "yearly", index: true },
     { path: "/blog", lastModified: max(fixedDate("/blog"), latestPost), priority: 0.7, changeFrequency: "daily", index: true },

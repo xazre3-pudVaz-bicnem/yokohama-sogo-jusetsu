@@ -38,6 +38,7 @@ export const footerNav: NavLink[] = [
   { href: "/flow", label: "工事の流れ" },
   { href: "/business", label: "法人・工務店の方へ" },
   { href: "/blog", label: "住宅設備コラム" },
+  { href: "/subsidy/2027", label: "2027年度のリフォーム補助金" },
   { href: "/faq", label: "よくある質問" },
   { href: "/contact", label: "お問い合わせ・無料見積もり" },
   { href: "/privacy", label: "プライバシーポリシー" },

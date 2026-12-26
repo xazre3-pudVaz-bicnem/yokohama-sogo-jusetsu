@@ -29,7 +29,7 @@ export const airConditioner: Service = {
   },
   h1: "エアコン取り付け・交換・修理",
   lead: "家庭用エアコンの取り付け・交換・修理と、業務用エアコンの工事を行っています。2階や3階の外壁など取り付けにくい場所への設置、配管を化粧カバーに収める仕上げにも対応します。他社で断られた工事も、現地を見たうえでお答えします。",
-  updatedAt: "2026-12-14",
+  updatedAt: "2026-12-26",
   worries: [
     "冷えない、暖まらない、風が弱くなった",
     "室内機から水が落ちてくる",
@@ -232,6 +232,11 @@ export const airConditioner: Service = {
   related: ["other", "water-heater", "reform", "solar"],
   blogClusters: ["air-conditioner", "housing-equipment", "totsuka"],
   subsidyIds: ["mirai-eco"],
+  nextSubsidy: {
+    title: "換気機能などのあるエアコンが、2027年度の例に挙がっています",
+    body: "国の「住みつぐエコリフォーム」で、窓などの断熱改修や、水まわりの省エネ設備の改修とあわせて行う工事の例です。エアコンだけの交換では使えない見込みです。暑さ・寒さで困っているときの交換は、補助を待たずにご相談ください。",
+    link: { href: "/subsidy/2027#eco-reform", label: "あわせて対象になる工事の条件" },
+  },
   // 専門サイトの案内は、ページの上の方（layout に specialty を置かない。給湯器と同じ。読み手も専門サイトも横浜市）
   specialtySite: {
     site: "aircon",

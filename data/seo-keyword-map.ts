@@ -121,6 +121,33 @@ export const seoPages: SeoPageEntry[] = [
     parentTopic: "/",
   },
   {
+    // 2026-12-26：2026-12-25 に閣議決定された2027年度の予算案。窓・水まわり・断熱のリフォームの分だけを受け持つ
+    url: "/subsidy/2027",
+    primaryKeyword: "リフォーム 補助金 2027 横浜",
+    secondaryKeywords: [
+      "先進的窓リノベ2027",
+      "住宅省エネ2027キャンペーン",
+      "みらいエコ・ストック2027",
+      "住みつぐエコリフォーム",
+      "窓 補助金 2027",
+      "内窓 補助金 2027",
+      "断熱リフォーム 補助金 2027",
+      "リフォーム 補助金 令和9年度",
+    ],
+    searchIntent: "2027年度に、窓の断熱や水まわりのリフォームで使える国の補助の上限と条件、対象になる工事の時期、待つべきかを知りたい",
+    contentType: "support",
+    parentTopic: "/",
+    cedes: [
+      { keyword: "給湯器 補助金 2027", to: BOILER_PAGES.subsidy2027.url },
+      { keyword: "給湯省エネ2027", to: BOILER_PAGES.subsidy2027.url },
+      { keyword: "エコキュート 補助金 2027", to: BOILER_PAGES.subsidy2027.url },
+      { keyword: "太陽光 補助金 2027 横浜", to: SOLAR_PAGES.subsidy2027.url },
+      { keyword: "蓄電池 補助金 2027 横浜", to: SOLAR_PAGES.subsidy2027.url },
+      { keyword: "内窓 補助金 2026", to: "/blog/inner-window-subsidy-2026" },
+      { keyword: "横浜市 住宅設備 補助制度", to: "/area/yokohama" },
+    ],
+  },
+  {
     url: "/contact",
     primaryKeyword: "横浜総合住設 問い合わせ",
     secondaryKeywords: ["横浜総合住設 見積もり 依頼", "横浜総合住設 LINE"],
@@ -343,6 +370,7 @@ export const seoPages: SeoPageEntry[] = [
     cedes: [
       { keyword: "戸塚区 トイレリフォーム", to: "/service/toilet" },
       { keyword: "リフォーム 解体工事", to: "/service/demolition" },
+      { keyword: "リフォーム 補助金 2027 横浜", to: "/subsidy/2027" },
     ],
   },
   {
@@ -352,6 +380,10 @@ export const seoPages: SeoPageEntry[] = [
     searchIntent: "戸塚区・横浜市で、内窓の設置や窓の取り替えを頼める会社と、内窓と取り替えの違い・使える補助制度を知りたい",
     contentType: "service",
     parentTopic: "/service",
+    cedes: [
+      { keyword: "窓 補助金 2027", to: "/subsidy/2027" },
+      { keyword: "内窓 補助金 2026", to: "/blog/inner-window-subsidy-2026" },
+    ],
   },
   {
     url: "/service/tatami",

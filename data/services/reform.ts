@@ -25,7 +25,7 @@ export const reform: Service = {
   },
   h1: "横浜市戸塚区の住宅リフォーム",
   lead: "キッチン・浴室・洗面・トイレの水まわりと、内装・収納のリフォームを行っています。解体、配管、電気、仕上げと職種の分かれる工事を、住宅設備の工事を軸に、解体から仕上げまでまとめてお引き受けします。",
-  updatedAt: "2026-10-20",
+  updatedAt: "2026-12-26",
   seeAlso: [
     { service: "window", text: "内窓の設置と窓の交換" },
     { service: "tatami", text: "畳と襖の張り替え（琉球畳への張り替えを含む）" },
@@ -153,7 +153,8 @@ export const reform: Service = {
     },
     {
       q: "リフォームに使える補助金はありますか？",
-      a: "窓の断熱や省エネ設備の導入には、国の補助事業が使える場合があります。対象となる工事の組み合わせと受付期間に決まりがあるため、計画の段階でご相談ください。",
+      a: "窓の断熱や省エネ設備の導入には、国の補助事業が使える場合があります。2027年度は、窓の断熱と、お風呂・水栓・給湯器をまとめて新しくする改修への補助が予定されています（予算案の段階）。工事の組み合わせと時期に決まりがあるため、計画の段階でご相談ください。",
+      link: { href: "/subsidy/2027", label: "2027年度のリフォーム補助金（国の予算案）" },
     },
     {
       q: "解体が必要な工事も頼めますか？",
@@ -175,5 +176,10 @@ export const reform: Service = {
   related: ["window", "tatami", "toilet", "kitchen-equipment", "demolition", "other"],
   blogClusters: ["reform", "kitchen", "housing-equipment"],
   subsidyIds: ["mado-reno", "mirai-eco", "yokohama-dannetsu"],
+  nextSubsidy: {
+    title: "水まわりと断熱のリフォームも、2027年度の国の補助が予定されています",
+    body: "「住みつぐエコリフォーム」は、窓などの断熱改修か、高断熱浴槽・節湯水栓・高効率給湯器の3つすべての改修が必須です。上限は、どちらかだけなら1戸あたり50万円、両方なら100万円の予定です。対象は、2027年4月1日以降に完了する工事です。",
+    link: { href: "/subsidy/2027#eco-reform", label: "2027年度の水まわり・断熱リフォームの補助" },
+  },
   specialtySite: null,
 };

@@ -55,6 +55,8 @@ export const BOILER_PAGES = {
   timing: { label: "給湯器の交換時期の目安", url: boilerSiteUrl("/guide/timing") },
   subsidy: { label: "給湯器の補助金", url: boilerSiteUrl("/subsidy") },
   subsidyKyutou: { label: "給湯省エネ2026事業", url: boilerSiteUrl("/subsidy/kyutou-shoene-2026") },
+  // 2026-12-26：2027年度の国の補助（2026-12-25 に閣議決定された予算案）の、給湯器の分。窓・リフォームの分は、このサイトの /subsidy/2027
+  subsidy2027: { label: "2027年度の給湯器の補助金", url: boilerSiteUrl("/subsidy/2027") },
   subsidyEcocute: { label: "エコキュートの補助金", url: boilerSiteUrl("/subsidy/ecocute") },
   subsidyEneFarm: { label: "エネファームから交換するときの補助金", url: boilerSiteUrl("/subsidy/ene-farm") },
   subsidyEcoOne: { label: "ECO ONE の補助金", url: boilerSiteUrl("/subsidy/eco-one") },
@@ -154,6 +156,8 @@ export const SOLAR_PAGES = {
   powerConditioner: { label: "横浜市のパワコン交換と太陽光の点検", url: solarSiteUrl("/power-conditioner") },
   batteryRetrofit: { label: "横浜市の蓄電池の後付け", url: solarSiteUrl("/battery-retrofit") },
   subsidy: { label: "横浜市・神奈川県の太陽光・蓄電池の補助金", url: solarSiteUrl("/subsidy") },
+  // 2026-12-26：2027年度の太陽光・蓄電池の補助（国の予算案と、横浜市・神奈川県の発表の状況）
+  subsidy2027: { label: "2027年度の太陽光・蓄電池の補助金", url: solarSiteUrl("/subsidy/2027") },
   price: { label: "太陽光発電・蓄電池の費用", url: solarSiteUrl("/price") },
   flow: { label: "太陽光発電の設置までの流れ", url: solarSiteUrl("/flow") },
   faq: { label: "太陽光発電・蓄電池のよくある質問", url: solarSiteUrl("/faq") },
