@@ -96,7 +96,7 @@ console.log("3. 数値の取り出し");
   check("範囲の両端を拾う", toks.includes("400kg") && toks.includes("600kg"));
   check("数え方（3つ・2回）は拾わない", !toks.some((t) => /つ|回/.test(t)));
   check("事実シートにある数値は通す", unknownNumericTokens("エコキュートは7万円／台、ハイブリッド給湯機は10万円／台。", sheet).length === 0);
-  check("事実シートに無い数値は通さない", unknownNumericTokens("補助額は25万円です。", sheet).join() === "25万円");
+  check("事実シートに無い数値は通さない", unknownNumericTokens("補助額は8765万円です。", sheet).join() === "8765万円");
   check("節を絞ると、その節の数値だけを通す", unknownNumericTokens("補助額は7万円／台。標準使用期間は10年。", sheet, ["ガス給湯器・エアコンの標準使用期間"]).join() === "7万円");
   check("節の確認日は、日付として書ける", unknownNumericTokens("2026年10月6日に確認した内容です。", sheet, []).length === 0);
 }

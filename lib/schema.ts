@@ -51,6 +51,7 @@ function postalAddress(key: OfficeKey): Json {
 const areaServed: Json[] = [
   { "@type": "AdministrativeArea", name: "神奈川県横浜市戸塚区" },
   { "@type": "City", name: "横浜市" },
+  { "@type": "City", name: "相模原市" },
   { "@type": "AdministrativeArea", name: "神奈川県" },
   { "@type": "AdministrativeArea", name: "東京都" },
 ];

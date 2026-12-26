@@ -11,6 +11,7 @@
 - イメージ写真（`photos/`）… 依頼者が用意した生成画像と、Codex の画像生成で作った写真（`photos/window-inner`。下の 2'）。
   「写真はイメージです」と添え、施工事例のように見せない。
 - 出典の表示が必要な写真（`area/`）… `data/company.ts` の `photoCredits`（横浜市オープンデータなど）。
+  2026-12-27 に `area/sagamihara-park`（相模原麻溝公園のグリーンタワーから見た県立相模原公園。Y Sekiai・CC BY-SA 4.0。左端のガラスの映り込みを切り落とした）を足した。元の画像は `assets/stock/sagamihara-park-from-green-tower.jpg`。
 - 元の画像は `assets/`（Git に入れない）。`npm run images:prepare`（`scripts/prepare-images.mjs`）で `public/images/` に書き出す。
 
 ## 1'. 2026-12-07 に受け取った LINE のアルバム（`works/` の 18 枚）

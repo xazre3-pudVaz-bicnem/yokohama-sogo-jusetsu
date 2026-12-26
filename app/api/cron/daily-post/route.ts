@@ -6,6 +6,7 @@ import { BLOB_TAG, isBlobConfigured, type RunStatus } from "@/lib/blog-blob";
 import { topicsRecord } from "@/lib/blog-generator/auto-topics";
 import { BlobPostStore, jstTime, runDailyPost, runTopicsSlot, type DailyResult } from "@/lib/blog-generator/daily";
 import { verifyPublishedPage, type PageCheck } from "@/lib/blog-generator/verify";
+import { pingIndexNow } from "@/lib/indexnow";
 import { allRoutes } from "@/lib/routes";
 import { SITE_URL } from "@/lib/seo";
 import { warmPages } from "@/lib/warm-pages";
@@ -59,19 +60,20 @@ function publicOrigin(url: URL): string {
  * RSS（feed.xml）は名指しでも描き直す。sitemap.xml は app/sitemap.ts が要求のたびに作り、中身を BLOB_TAG で持つので、revalidateTag で新しくなる
  * （Vercel の Next.js 16 のビルドは、事前に作った sitemap.xml をただのファイルにし、revalidatePath が効かないため）
  */
-function refreshSite(origin: string) {
+function refreshSite(origin: string, published?: string) {
   revalidateTag(BLOB_TAG, { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/feed.xml", "layout");
   revalidatePath("/feed.xml");
-  warmSite(origin);
+  warmSite(origin, published);
 }
 
 /**
  * 描き直したページを、応答を返したあとに1度ずつ開いておく（2026-12-26 から。その日に最初に開いた方を、描き直しで待たせない。lib/warm-pages.ts）。
- * 順番は、サイトマップの優先度の高いページから。本番の実行だけ。結果はログの "site.warm"
+ * 順番は、サイトマップの優先度の高いページから。本番の実行だけ。結果はログの "site.warm"。
+ * 記事を公開した回は、そのあとで、記事と一覧の URL を Bing などに知らせる（lib/indexnow.ts。結果はログの "indexnow"）
  */
-function warmSite(origin: string) {
+function warmSite(origin: string, published?: string) {
   if (process.env.VERCEL_ENV !== "production") return;
   after(async () => {
     try {
@@ -81,6 +83,7 @@ function warmSite(origin: string) {
     } catch (e) {
       console.warn("[blog] 描き直したページを先に開いておけませんでした", e);
     }
+    if (published) console.log(JSON.stringify({ evt: "indexnow", ...(await pingIndexNow(origin, [`/blog/${published}`, "/blog"])) }));
   });
 }
 
@@ -117,7 +120,7 @@ export async function GET(req: Request) {
 
   let check: PageCheck | undefined;
   if (result.status === "published") {
-    refreshSite(publicOrigin(url));
+    refreshSite(publicOrigin(url), result.slug);
   } else if (result.status === "skipped" && !dryRun) {
     // その日の記事がある回：本番のページで公開を確かめる。出ていなければ、描き直しをもう一度指示する
     const today = await store.todaysPost(jstDate(started)).catch(() => null);

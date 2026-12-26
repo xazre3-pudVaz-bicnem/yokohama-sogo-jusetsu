@@ -31,7 +31,8 @@ export type Subsidy = {
   name: string;
   /** 正式名称 */
   officialName: string;
-  level: "国" | "神奈川県" | "横浜市";
+  /** 市の名前は、地域ページ（data/areas.ts の name）と同じ字で書く（その市のページの「支援制度」の区画に出る） */
+  level: "国" | "神奈川県" | "横浜市" | "相模原市";
   operator: string;
   /** 何に使える制度か（1〜2文） */
   summary: string;
@@ -254,6 +255,66 @@ export const subsidies: Subsidy[] = [
     ],
     checkedAt: "2026-12-26",
     services: ["reform"],
+  },
+
+  /* ── 相模原市（本社のある市。/area/sagamihara の「支援制度」に出る。2026-12-27 に市のページで確認） ──
+     くわしい一覧は、コラム reform-subsidy-sagamihara と docs/VERIFIED_FACTS.md の「相模原市の住まいの補助と手続きの制度」。
+     太陽光・蓄電池の奨励金は、太陽光の専門サイトの /subsidy/sagamihara が受け持つ */
+  {
+    id: "sagamihara-kaishu",
+    name: "相模原市 子育て世帯等の住宅の改修費補助",
+    officialName: "子育て世帯等中古住宅購入・改修費補助（親世帯との同居に伴う住宅の改修）",
+    level: "相模原市",
+    operator: "相模原市（住宅課）",
+    summary: "子育て世帯や若い夫婦の世帯が、市内の親の家で同居するために、その家を改修する工事への市の補助です。壁紙の張り替え、トイレ・浴室・キッチンなどの工事が例に挙がっています。",
+    status: "open",
+    statusText: "申し込みの期限は2027年2月26日（必着）です。予算に達すると、期限の前に受付が終わることがあります",
+    closesOn: "2027-02-26",
+    amounts: [
+      { label: "基本の額", value: "上限40万円", note: "工事費の5分の1" },
+      { label: "加算を含めた最大", value: "80万円", note: "市外から転入する場合。市内での転居は75万円" },
+    ],
+    applicant: "39歳以下の夫婦（パートナーシップ宣誓者を含む）、18歳以下の子と同じ世帯の親、39歳以下の妊婦のどれかに当たる世帯です。補助のあと、5年以上住み続ける意思があることも条件です。",
+    period: "2026年4月1日〜2027年2月26日（必着）。工事が終わったあとの実績報告は2027年3月12日まで（必着）",
+    conditions: [
+      "交付の決定を受ける前に、契約したり工事を始めたりすると対象外",
+      "市内の施工業者と契約し、その業者が工事をすること",
+      "自己負担の額が50万円（税抜き）以上の改修",
+      "居住誘導区域など、市が決めた区域にある、親の世帯が持っている家",
+    ],
+    sources: [
+      { label: "相模原市：子育て世帯等中古住宅購入・改修費補助事業について", url: "https://www.city.sagamihara.kanagawa.jp/kurashi/1026489/sumai/1026513/1025296.html" },
+      { label: "相模原市：補助金申請の手引き（PDF）", url: "https://www.city.sagamihara.kanagawa.jp/_res/projects/default_project/_page_/001/025/296/2026/tebiki.pdf" },
+    ],
+    checkedAt: "2026-12-27",
+    services: ["reform"],
+  },
+  {
+    // 受付の締め切りが無い制度。金額・手続きが変わったら、docs/VERIFIED_FACTS.md とコラム reform-subsidy-sagamihara も直す
+    id: "sagamihara-kaigo",
+    name: "介護保険の住宅改修費（相模原市）",
+    officialName: "介護保険居宅介護（介護予防）住宅改修費",
+    level: "相模原市",
+    operator: "相模原市（介護保険課。申請は各区の高齢・障害者相談課など）",
+    summary: "要支援・要介護の認定を受けている方の家で、手すりの取り付けや段差の解消、和式から洋式へのトイレの取り替えなどをしたときに、工事費の一部が介護保険から出る制度です。",
+    status: "open",
+    statusText: "申請の締め切りについての記載は、市のページにありません。工事を始める前に、市の確認を受けることが条件です",
+    amounts: [
+      { label: "1割負担の方", value: "最大18万円", note: "対象になる工事費は20万円まで" },
+      { label: "3割負担の方", value: "最大14万円" },
+    ],
+    applicant: "介護保険の要支援・要介護の認定を受けているご本人です。工事の前に、担当のケアマネジャーか地域包括支援センターに相談します。",
+    period: "事前の申請は毎週木曜日に締め切り、不備が無ければ翌週の木曜日に決まります（市の事業者向けの資料、2026年3月）",
+    conditions: [
+      "老朽化を理由にした工事、新築や増築に合わせた工事は対象外",
+      "工事代金は、いったん全額を支払い、あとから戻る形が基本（市に登録した事業者に頼むと、自己負担分だけの支払いにできる）",
+    ],
+    sources: [
+      { label: "相模原市：住宅改修費支給申請書（注意事項・窓口）", url: "https://www.city.sagamihara.kanagawa.jp/shinseisho_menu/kaigohoken/1011568.html" },
+      { label: "相模原市：介護保険住宅改修の制度と申請書作成のポイント（2026年3月・PDF）", url: "https://www.city.sagamihara.kanagawa.jp/_res/projects/default_project/_page_/001/011/568/2026/r07_siryou.pdf" },
+    ],
+    checkedAt: "2026-12-27",
+    services: ["toilet", "reform"],
   },
 
   /* ── 2027年度（令和9年度）の国の補助。2026-12-25 に閣議決定された予算案で、国会で予算が成立することが前提 ──

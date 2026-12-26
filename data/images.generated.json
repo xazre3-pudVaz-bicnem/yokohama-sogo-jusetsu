@@ -194,6 +194,11 @@
     "width": 2000,
     "height": 1047
   },
+  "area/sagamihara-park": {
+    "src": "/images/area/sagamihara-park.webp",
+    "width": 1450,
+    "height": 900
+  },
   "boiler/bubbles": {
     "src": "/images/boiler/bubbles.webp",
     "width": 1200,

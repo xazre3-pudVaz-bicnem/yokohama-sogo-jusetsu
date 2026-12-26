@@ -441,6 +441,8 @@ await emit("company/nameplate", sharp(path.join(ROOT, "assets", "source", "S__49
 await emit("area/totsuka-aerial", sharp(path.join(ROOT, "assets", "stock", "totsuka-station-area.jpg")).resize({ width: 2000 }), { quality: 80 });
 // みなとみらいの夜景（akumach・CC BY 2.0）
 await emit("area/yokohama-minatomirai", sharp(path.join(ROOT, "assets", "stock", "minato-mirai-in-blue.jpg")).extract({ left: 0, top: 560, width: 3840, height: 2011 }).resize({ width: 2000 }), { quality: 80 });
+// 相模原麻溝公園の展望台から見た、県立相模原公園（Y Sekiai・CC BY-SA 4.0）。左端はガラスの映り込みがあるので切り落とす
+await emit("area/sagamihara-park", sharp(path.join(ROOT, "assets", "stock", "sagamihara-park-from-green-tower.jpg")).extract({ left: 470, top: 0, width: 1450, height: 900 }), { quality: 82 });
 
 /* ------------------------------------------------------------------ */
 /* 4'. Codex（ChatGPT の画像生成）で作ったイラスト（assets/ai/*.png）     */

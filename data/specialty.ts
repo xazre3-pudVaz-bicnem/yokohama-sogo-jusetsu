@@ -62,6 +62,7 @@ export const BOILER_PAGES = {
   subsidyEcoOne: { label: "ECO ONE の補助金", url: boilerSiteUrl("/subsidy/eco-one") },
   totsuka: { label: "戸塚区の給湯器交換", url: boilerSiteUrl("/area/totsuka") },
   yokohama: { label: "横浜市の給湯器交換", url: boilerSiteUrl("/area/yokohama") },
+  sagamihara: { label: "相模原市の給湯器交換", url: boilerSiteUrl("/area/sagamihara") },
   photo: { label: "写真でかんたん見積もり", url: boilerSiteUrl("/contact/photo") },
   products: { label: "給湯器を条件から探す", url: boilerSiteUrl("/products") },
   // 専門サイトの施工事例の一覧（2026-12-07 に、会社の LINE アルバムから5件が載った。このサイトには同じ事例を載せない）
@@ -98,6 +99,7 @@ export function boilerLinkForPost(p: { slug: string; category: string; keywords:
 export function boilerLinkForArea(areaSlug: string): SpecialtyLink | null {
   if (areaSlug === "totsuka") return BOILER_PAGES.totsuka;
   if (areaSlug === "yokohama") return BOILER_PAGES.yokohama;
+  if (areaSlug === "sagamihara") return BOILER_PAGES.sagamihara;
   return null;
 }
 
@@ -158,6 +160,8 @@ export const SOLAR_PAGES = {
   subsidy: { label: "横浜市・神奈川県の太陽光・蓄電池の補助金", url: solarSiteUrl("/subsidy") },
   // 2026-12-26：2027年度の太陽光・蓄電池の補助（国の予算案と、横浜市・神奈川県の発表の状況）
   subsidy2027: { label: "2027年度の太陽光・蓄電池の補助金", url: solarSiteUrl("/subsidy/2027") },
+  // 2026-12-26：神奈川県内の市町村ごとの補助のページのうち、本社のある相模原市の分（市の奨励金）
+  subsidySagamihara: { label: "相模原市の太陽光・蓄電池の奨励金", url: solarSiteUrl("/subsidy/sagamihara") },
   price: { label: "太陽光発電・蓄電池の費用", url: solarSiteUrl("/price") },
   flow: { label: "太陽光発電の設置までの流れ", url: solarSiteUrl("/flow") },
   faq: { label: "太陽光発電・蓄電池のよくある質問", url: solarSiteUrl("/faq") },
@@ -171,6 +175,12 @@ export function solarLinkForPost(p: { slug: string; category: string; keywords: 
   if (SOLAR_POST_LINKS[p.slug]) return SOLAR_POST_LINKS[p.slug];
   if (specialtySiteForTopic(p.category, p.keywords[0] ?? "") !== "solar") return null;
   return p.category === "storage-battery" || /蓄電池/.test(p.keywords[0] ?? "") ? SOLAR_PAGES.battery : SOLAR_PAGES.solar;
+}
+
+/** 地域ページの太陽光・蓄電池の項目から案内する、専門サイトのページ（戸塚区・横浜市は、サービスのページから案内しているので出さない） */
+export function solarLinkForArea(areaSlug: string): SpecialtyLink | null {
+  if (areaSlug === "sagamihara") return SOLAR_PAGES.subsidySagamihara;
+  return null;
 }
 
 /* ------------------------------------------------------------------ */

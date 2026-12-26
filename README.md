@@ -121,7 +121,7 @@ Node.js は 20.9 以上。
 | サービスの内容 | `data/services/*.ts`（一覧と分類は `index.ts`） |
 | **検索語の割り当て**（どの検索語を、どの URL で取りにいくか） | `data/seo-keyword-map.ts` |
 | 施工事例 | `data/works.ts` |
-| 対応エリア（戸塚区・横浜市） | `data/areas.ts` |
+| 対応エリア（戸塚区・横浜市・相模原市） | `data/areas.ts` |
 | 補助金・支援制度（出典と確認日つき） | `data/subsidies.ts` |
 | よくある質問 | `data/faq.ts` |
 | 特徴・工事の流れ・Instagram の投稿・写真のクレジット | `data/company.ts` |
@@ -159,6 +159,9 @@ LINE で受け取った写真なら `type: "line"` と受け取った日）を�
 **対応エリアのページを足す**（泉区・栄区・港南区など） … `data/areas.ts` に1件足すと、ページ・メニュー・sitemap に反映されます。
 地域名だけを差し替えたページは作らないでください。その区の地形・住宅の特徴・制度・施工事例など、**そこにしか当てはまらない内容**が
 書けるようになってから追加します（`data/areas.ts` の冒頭に基準を書いてあります）。
+市のページの「支援制度」の区画には、`data/subsidies.ts` の `level` が地域の名前と同じ制度が、受付の状況つきで自動で出ます。
+相模原市のページ（2026-12-27。本社のある市）の内容は 2026年度のものです。**2027年4月に、`docs/VERIFIED_FACTS.md` の「相模原市」の3つの節・
+`data/subsidies.ts` の `sagamihara-` の2件・コラム2本（`reform-subsidy-sagamihara`・`exterior-color-rules-sagamihara`）を確かめ直してください。**
 
 **サービスページの構成を変える** … `data/services/<サービス>.ts` の `layout` に、区画を上から順に並べます
 （`guide`＝読みもの、`menu`＝対応工事、`signs`＝ご相談の例、`photos`、`works`、`cost`、`subsidy`、`local` など。
@@ -201,6 +204,10 @@ GitHub のアカウントの制限（2026-12-05 夕方から）で、GitHub Acti
 - 関数の時間の上限は 800 秒です。560 秒を過ぎたら新しく書き始めず、書き直しの途中なら続きを `blog/state/resume/<日付>.json` に置いて、
   その日の予備の回が続きから直します（書く回数は合わせて5回まで）。
 - 仕組みの本体：`app/api/cron/daily-post/route.ts`・`lib/blog-generator/daily.ts`・`lib/blog-blob.ts`・`vercel.json`（crons）。
+- 記事を公開したら、そのページの URL を IndexNow で Bing などへ自動で知らせます（2026-12-27 から。`lib/indexnow.ts`。結果は Logs の `site.warm` の `indexnow`）。
+  固定ページを直したときは、本番に出たあとで `npx tsx scripts/indexnow.ts /area/sagamihara` のように、直したページを指定して手で送ります
+  （何も指定しないと、サイトマップの全ページ。Git Bash では先頭に `MSYS_NO_PATHCONV=1`）。登録したばかりの鍵は、確認が済むまで 403 が返ります。時間をおいて送り直します。
+  鍵のファイルは `public/7ca30cd8cc9670bbf33fa656169adc8f.txt`（公開してよい値です。消すと、送っても受け付けられません）。Google は IndexNow に対応していません。
 
 ### 仕組み
 

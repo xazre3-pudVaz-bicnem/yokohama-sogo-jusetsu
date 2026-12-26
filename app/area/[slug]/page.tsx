@@ -17,7 +17,7 @@ import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
 import { getArea, publishedAreas, yokohamaWards } from "@/data/areas";
 import { creditOf } from "@/data/company";
 import { getService, servicePath } from "@/data/services";
-import { AIRCON_SERVICES, airconLinkForArea, BOILER_SERVICES, boilerLinkForArea } from "@/data/specialty";
+import { AIRCON_SERVICES, airconLinkForArea, BOILER_SERVICES, boilerLinkForArea, SOLAR_SERVICES, solarLinkForArea } from "@/data/specialty";
 import { openFirst, subsidies } from "@/data/subsidies";
 import { worksByArea, worksSorted } from "@/data/works";
 import { getAllPosts, getPostsByArea, getPostsByCluster } from "@/lib/blog";
@@ -26,7 +26,7 @@ import { reveal } from "@/lib/reveal";
 import { faqSchema } from "@/lib/schema";
 import { keywordsFor } from "@/data/seo-keyword-map";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { officeMapUrl } from "@/lib/site";
+import { officeMapUrl, siteConfig } from "@/lib/site";
 
 /**
  * 地域ページ（data/areas.ts の1件が1ページになる）。
@@ -71,7 +71,9 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   const isCity = a.kind === "city";
   const boilerArea = boilerLinkForArea(a.slug);
   const airconArea = airconLinkForArea(a.slug);
-  const localSubsidies = isCity ? openFirst(subsidies.filter((s) => s.level === "横浜市")) : [];
+  const solarArea = solarLinkForArea(a.slug);
+  // 市のページにだけ、その市の制度を出す（data/subsidies.ts の level が、地域の名前と同じもの）
+  const localSubsidies = isCity ? openFirst(subsidies.filter((s) => s.level === a.name)) : [];
 
   return (
     <>
@@ -135,11 +137,11 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                     <p key={p.slice(0, 16)}>{p}</p>
                   ))}
                 </div>
-                {sec.id === "office" && (
+                {sec.office && (
                   <p className="mt-6 border-t-2 border-dotted border-silver-300 pt-4 text-sm leading-relaxed" {...reveal(100)}>
-                    <span className="mr-3 font-bold text-ink">戸塚オフィス</span>
-                    <OfficeAddress office="totsuka" />
-                    <a href={officeMapUrl("totsuka")} target="_blank" rel="noopener noreferrer" className="text-link ml-3 inline-flex items-center gap-1">
+                    <span className="mr-3 font-bold text-ink">{siteConfig.offices[sec.office].label}</span>
+                    <OfficeAddress office={sec.office} />
+                    <a href={officeMapUrl(sec.office)} target="_blank" rel="noopener noreferrer" className="text-link ml-3 inline-flex items-center gap-1">
                       地図
                       <Icon name="arrowUpRight" className="size-3.5" />
                     </a>
@@ -173,15 +175,15 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
         </div>
       </div>
 
-      {/* 町名・駅（区のページ） */}
+      {/* 町名（市のページでは区）・駅 */}
       {(a.towns || a.stations) && (
         <section aria-labelledby="towns" className="cv section band band-mist deco-tr">
           <div className="container-x">
-            <SectionSplit heading={<SectionHeading id="towns" title={`${a.shortName}の対応範囲`} lead={`${a.shortName}の全域にうかがいます。`} />}>
+            <SectionSplit heading={<SectionHeading id="towns" title={`${a.shortName}の対応範囲`} lead={a.coverageLead ?? `${a.shortName}の全域にうかがいます。`} />}>
               <dl className="card px-5 pb-1 pt-5 text-[0.9375rem] leading-[2] sm:px-8" {...reveal(60)}>
                 {a.towns && (
                   <div className="grid gap-x-9 gap-y-1 border-b-2 border-dotted border-silver-300 pb-5 last:border-b-0 md:grid-cols-[8rem_1fr]">
-                    <dt className="font-bold text-ink">町名</dt>
+                    <dt className="font-bold text-ink">{a.townsLabel ?? "町名"}</dt>
                     <dd>
                       <NameList names={a.towns} />
                     </dd>
@@ -189,13 +191,14 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                 )}
                 {a.stations && (
                   <div className="grid gap-x-9 gap-y-1 border-b-2 border-dotted border-silver-300 py-5 last:border-b-0 md:grid-cols-[8rem_1fr]">
-                    <dt className="font-bold text-ink">区内の駅</dt>
+                    <dt className="font-bold text-ink">{isCity ? "市内の主な駅" : "区内の駅"}</dt>
                     <dd>
                       <ul className="space-y-1">
                         {a.stations.map((s) => (
                           <li key={s.name}>
                             <span className="font-bold text-ink">{s.name}</span>
-                            <span className="ml-3 text-sm text-ink-mute">
+                            {/* 短い路線名は、途中（「JR横浜／線」）で折り返さず、まとめて次の行へ送る */}
+                            <span className={`ml-3 text-sm text-ink-mute ${s.lines.length <= 12 ? "ib" : ""}`}>
                               <Phrase>{s.lines}</Phrase>
                             </span>
                           </li>
@@ -206,7 +209,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                 )}
                 {a.neighbors && (
                   <div className="grid gap-x-9 gap-y-1 border-b-2 border-dotted border-silver-300 py-5 last:border-b-0 md:grid-cols-[8rem_1fr]">
-                    <dt className="font-bold text-ink">隣り合う区・市</dt>
+                    <dt className="font-bold text-ink">{isCity ? "隣り合う市町村" : "隣り合う区・市"}</dt>
                     <dd>
                       <NameList names={a.neighbors} />
                     </dd>
@@ -218,8 +221,8 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
         </section>
       )}
 
-      {/* 18区（市のページ） */}
-      {isCity && (
+      {/* 横浜市の18区 */}
+      {a.slug === "yokohama" && (
         <section aria-labelledby="wards" className="cv section band band-mist deco-tr">
           <div className="container-x">
             <SectionSplit heading={<SectionHeading id="wards" title="横浜市の対応範囲" lead="横浜市の18区すべてにうかがいます。" />}>
@@ -280,6 +283,15 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                         <Icon name="arrowUpRight" className="size-3.5" />
                       </a>
                     )}
+                    {/* 太陽光・蓄電池は、市の補助のくわしい条件を太陽光の専門サイト（同じ会社）が受け持つ（data/specialty.ts） */}
+                    {solarArea && SOLAR_SERVICES.includes(s.slug) && (
+                      <a href={solarArea.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-sm font-bold text-navy-900 underline decoration-silver-400 underline-offset-4 transition-colors hover:text-brand-700 [&_.ib]:underline [&_.ib]:decoration-silver-400">
+                        <span>
+                          <Phrase>太陽光の専門サイトの「{solarArea.label}」</Phrase>
+                        </span>
+                        <Icon name="arrowUpRight" className="size-3.5" />
+                      </a>
+                    )}
                   </p>
                 </li>
               );
@@ -297,7 +309,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
       {localSubsidies.length > 0 && (
         <section aria-labelledby="subsidy" className="cv section band band-cream deco-bl">
           <div className="container-x">
-            <SectionHeading id="subsidy" title="横浜市の支援制度" lead="横浜市の窓口で申請する、住まいの工事に関わる制度です。公式ページで確認できた内容を、確認日つきで掲載しています。" />
+            <SectionHeading id="subsidy" title={`${a.shortName}の支援制度`} lead={`${a.shortName}の窓口で申請する、住まいの工事に関わる制度です。公式ページで確認できた内容を、確認日つきで掲載しています。`} />
             <div className="mt-9 grid gap-x-12 gap-y-12 lg:grid-cols-2">
               {localSubsidies.map((sub, i) => (
                 <div key={sub.id} {...reveal(i * 80)}>

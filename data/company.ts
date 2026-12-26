@@ -226,6 +226,15 @@ export const photoCredits: PhotoCredit[] = [
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Minato_Mirai_In_Blue.jpg",
     changes: "サイズを縮小し、上下を切り出して使用",
   },
+  {
+    image: "area/sagamihara-park",
+    title: "グリーンタワー展望台からの眺め",
+    author: "Y Sekiai",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.ja",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:%E3%82%B0%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%BF%E3%83%AF%E3%83%BC%E5%B1%95%E6%9C%9B%E5%8F%B0%E3%81%8B%E3%82%89%E3%81%AE%E7%9C%BA%E3%82%81.JPG",
+    changes: "一部を切り出して使用",
+  },
 ];
 
 export function creditOf(image: ImageKey): PhotoCredit | undefined {

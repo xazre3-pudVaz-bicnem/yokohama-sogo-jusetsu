@@ -17,14 +17,14 @@ import { NameList } from "@/components/ui/Chunks";
 
 /**
  * 対応エリア
- * 役割：どこまで来てもらえるかを示し、地域ページ（戸塚区・横浜市）へ送る。
+ * 役割：どこまで来てもらえるかを示し、地域ページ（戸塚区・横浜市・相模原市）へ送る。
  * 取りにいく検索語と検索意図は data/seo-keyword-map.ts に書く。
- * 書かないこと：地域ごとのくわしい話（/area/totsuka・/area/yokohama に任せる）。
+ * 書かないこと：地域ごとのくわしい話（/area/totsuka・/area/yokohama・/area/sagamihara に任せる）。
  */
 export const metadata: Metadata = buildMetadata({
   title: "対応エリア｜横浜市戸塚区を中心に神奈川・東京",
   description:
-    "横浜総合住設の対応エリアです。横浜市戸塚区を中心に、横浜市の18区すべて、神奈川県・東京都のエリアで住宅設備の工事・リフォームを行っています。戸塚区深谷町にオフィスがあります。",
+    "横浜総合住設の対応エリアです。横浜市戸塚区を中心に、横浜市の18区すべて、相模原市、神奈川県・東京都のエリアで住宅設備の工事・リフォームを行っています。戸塚区深谷町にオフィス、相模原市南区に本社があります。",
   path: "/area",
   keywords: keywordsFor("/area"),
 });
@@ -32,6 +32,7 @@ export const metadata: Metadata = buildMetadata({
 export default function AreaIndexPage() {
   const totsuka = getArea("totsuka")!;
   const yokohama = getArea("yokohama")!;
+  const sagamihara = getArea("sagamihara")!;
   const credit = creditOf("area/totsuka-aerial");
   const offices: OfficeKey[] = ["totsuka", "head"];
 
@@ -135,9 +136,21 @@ export default function AreaIndexPage() {
             </p>
           </SectionSplit>
 
+          <SectionSplit heading={<SectionHeading id="area-sagamihara" title="相模原市" lead="本社のある市です。" />}>
+            <p className="text-[0.9688rem] leading-[2.05]" {...reveal(60)}>
+              {sagamihara.lead}
+            </p>
+            <p className="mt-7" {...reveal(100)}>
+              <Link href="/area/sagamihara" className="link-arrow">
+                <span><Phrase>相模原市のリフォームと、市の補助・決まり</Phrase></span>
+                <Icon name="arrowRight" className="size-4" />
+              </Link>
+            </p>
+          </SectionSplit>
+
           <SectionSplit heading={<SectionHeading id="area-wide" title="神奈川県・東京都" />}>
             <div className="space-y-4 text-[0.9688rem] leading-[2.05]" {...reveal(60)}>
-              <p>戸塚区と接する藤沢市・鎌倉市をはじめ、神奈川県内の各地、東京都内でも工事を行っています。本社は相模原市南区にあります。</p>
+              <p>戸塚区と接する藤沢市・鎌倉市をはじめ、神奈川県内の各地、東京都内でも工事を行っています。</p>
               <p>工事の内容と場所によって、うかがえる日程が変わります。対応できるかどうかは、ご住所をお知らせいただければお答えします。</p>
               {/* 横浜市の太陽光発電・蓄電池は、同じ会社の専門サイトが受け持つ（data/specialty.ts。2026-12-21 から） */}
               <p>

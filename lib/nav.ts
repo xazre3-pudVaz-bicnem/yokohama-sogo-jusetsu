@@ -49,4 +49,5 @@ export const footerAreaNav: NavLink[] = [
   { href: "/area", label: "対応エリア" },
   { href: "/area/totsuka", label: "横浜市戸塚区" },
   { href: "/area/yokohama", label: "横浜市" },
+  { href: "/area/sagamihara", label: "相模原市" },
 ];

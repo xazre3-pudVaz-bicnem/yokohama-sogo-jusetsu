@@ -203,6 +203,21 @@ export const seoPages: SeoPageEntry[] = [
       { keyword: "横浜市 介護保険 住宅改修 トイレ", to: "/blog/toilet-care-insurance-yokohama" },
     ],
   },
+  {
+    // 本社のある市（2026-12-27）。施工事例はまだ無い。固有の内容は、地形・住宅団地・市の補助の有無・色の決まり・「市内の施工業者」が条件の制度・本社
+    url: "/area/sagamihara",
+    primaryKeyword: "相模原市 リフォーム",
+    secondaryKeywords: ["相模原市 リフォーム会社", "相模原市南区 リフォーム", "相模原市 住宅設備", "相模原市 外壁塗装", "相模原市 屋根塗装"],
+    searchIntent: "相模原市で、リフォーム・外壁塗装・住宅設備の工事を頼める市内の会社と、市の補助や決まりを知りたい",
+    contentType: "area",
+    parentTopic: "/area",
+    cedes: [
+      { keyword: "相模原市 給湯器交換", to: BOILER_PAGES.sagamihara.url },
+      { keyword: "相模原市 太陽光 補助金", to: SOLAR_PAGES.subsidySagamihara.url },
+      { keyword: "相模原市 リフォーム 補助金", to: "/blog/reform-subsidy-sagamihara" },
+      { keyword: "相模原市 外壁塗装 色", to: "/blog/exterior-color-rules-sagamihara" },
+    ],
+  },
 
   /* ── サービス（Pillar） ── */
   {

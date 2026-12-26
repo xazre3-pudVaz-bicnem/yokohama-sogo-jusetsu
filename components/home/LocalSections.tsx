@@ -65,6 +65,13 @@ export function AreaSection() {
               </dd>
             </div>
             <div className="grid gap-x-6 gap-y-1 border-t-2 border-dotted border-silver-300 py-4 sm:grid-cols-[7.5rem_1fr]">
+              <dt className="font-heading font-bold text-navy-900">相模原市</dt>
+              <dd>
+                <NameList names={["緑区", "中央区", "南区"]} />
+                <span className="mt-1 block text-ink-mute">本社は、南区の下溝にあります。</span>
+              </dd>
+            </div>
+            <div className="grid gap-x-6 gap-y-1 border-t-2 border-dotted border-silver-300 py-4 sm:grid-cols-[7.5rem_1fr]">
               <dt className="font-heading font-bold text-navy-900">神奈川・東京</dt>
               <dd>神奈川県内・東京都内のエリアにも対応しています。対応できるかどうかは、ご住所をお知らせいただければお答えします。</dd>
             </div>
@@ -76,6 +83,10 @@ export function AreaSection() {
             </Link>
             <Link href="/area/yokohama" className="link-arrow">
               <span><Phrase>横浜市の対応エリア</Phrase></span>
+              <Icon name="arrowRight" className="size-4" />
+            </Link>
+            <Link href="/area/sagamihara" className="link-arrow">
+              <span><Phrase>相模原市のリフォーム</Phrase></span>
               <Icon name="arrowRight" className="size-4" />
             </Link>
           </p>
