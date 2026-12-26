@@ -19,7 +19,8 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-navy-950 text-silver-200">
+    // 画面の外にあるあいだは組み立てを後回しにする（.cv）。仮の高さは、幅ごとの実際の高さに合わせてある
+    <footer className="cv bg-navy-950 text-silver-200 [contain-intrinsic-size:auto_2450px] sm:[contain-intrinsic-size:auto_1650px] lg:[contain-intrinsic-size:auto_1215px]">
       <div className="container-x grid gap-12 py-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,2fr)] lg:gap-16 lg:py-20">
         {/* 会社情報 */}
         <div>

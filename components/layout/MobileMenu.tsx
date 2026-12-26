@@ -37,6 +37,8 @@ export function MobileMenu({
   line: string;
 }) {
   const [open, setOpen] = useState(false);
+  // 一度も開いていないあいだは、中身の組み立てを省く（閉じていても、ページの最初の表示を遅らせるため）
+  const [used, setUsed] = useState(false);
 
   // メニュー内のリンクを押したら閉じる（同じページへのリンクでも閉じるよう、クリックで判定する）
   const closeOnLink = (e: MouseEvent<HTMLDivElement>) => {
@@ -61,7 +63,10 @@ export function MobileMenu({
     <div className="lg:hidden">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setUsed(true);
+          setOpen((v) => !v);
+        }}
         aria-expanded={open}
         aria-controls="mobile-menu"
         aria-label={open ? "メニューを閉じる" : "メニューを開く"}
@@ -76,7 +81,7 @@ export function MobileMenu({
 
       <div
         id="mobile-menu"
-        className={`fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto overscroll-contain bg-white transition-[opacity,visibility] duration-200 ${open ? "visible opacity-100" : "invisible opacity-0"}`}
+        className={`fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto overscroll-contain bg-white transition-[opacity,visibility] duration-200 ${open ? "visible opacity-100" : "invisible opacity-0"} ${used ? "" : "[content-visibility:hidden]"}`}
         inert={!open}
         onClick={closeOnLink}
       >

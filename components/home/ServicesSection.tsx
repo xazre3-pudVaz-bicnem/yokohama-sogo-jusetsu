@@ -111,10 +111,11 @@ export function ServicesSection() {
         </figure>
 
         <div className="mt-14 space-y-14 lg:mt-20 lg:space-y-20">
-          {BLOCKS.map((b) => {
+          {BLOCKS.map((b, i) => {
             const list = mainServices.filter((s) => b.categories.includes(s.category));
             return (
-              <div key={b.id}>
+              // 2つめからのまとまりは画面の外なので、組み立てを後回しにする（-mx-3 px-3 は、札の影が端で切れないための余白）
+              <div key={b.id} className={i ? "cv -mx-3 px-3 [contain-intrinsic-size:auto_1010px] sm:[contain-intrinsic-size:auto_720px] lg:[contain-intrinsic-size:auto_475px]" : undefined}>
                 {/* まとまりの見出しと説明（広い画面では横に並べる） */}
                 <div className="grid gap-x-14 gap-y-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-end" {...reveal(0)}>
                   <div>
