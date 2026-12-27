@@ -88,6 +88,27 @@ export function phrases(text: string): string[] {
 }
 
 /**
+ * 表の列の名前など、細い列に入れる短い文字の区切り。1行に入らない長い文節（既定は7文字より長いもの）は、単語の間でも区切る
+ * （「エコキュート｜からの｜交換」「ヒートポンプ｜ユニットの｜型番」）。1文字の語（の・的）の前、括弧の内側、1行に入るカタカナの語の途中では区切らない。
+ */
+export function labelParts(text: string, max = 7): string[] {
+  return phrases(text).flatMap((phrase) => {
+    if (longestEm(phrase) <= max) return [phrase];
+    const out: string[] = [];
+    for (const { segment: word } of dictionary.segment(phrase)) {
+      const prev = out[out.length - 1];
+      const kana = prev && /^[ァ-ヺー]/.test(word) ? (/[ァ-ヺー]+$/.exec(prev)?.[0] ?? "") : "";
+      const oneWord = kana !== "" && (kana + (/^[ァ-ヺー]+/.exec(phrase.slice(out.join("").length))?.[0] ?? "")).length <= max;
+      if (prev !== undefined && (word.trim().length < 2 || oneWord || /[（「『【]$/.test(prev))) out[out.length - 1] = prev + word;
+      else out.push(word);
+    }
+    return out;
+  });
+}
+
+const longestEm = (s: string) => [...s.trim()].reduce((w, ch) => w + (/[\u0020-\u00ff]/.test(ch) ? 0.62 : 1), 0);
+
+/**
  * 辞書で1つの単語になっている範囲（文字の位置）。この途中では区切らない。
  * 助詞で始まるもの（「について」「として」「にあたる」）は、助詞のすぐ後ろで折り返してよいので、最初の1字を除く。
  */

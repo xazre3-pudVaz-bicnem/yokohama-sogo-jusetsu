@@ -111,6 +111,8 @@
 - 登場の動き（`reveal()`）で切り抜き（clip-path）を使うときは、`data-reveal` を付けた要素そのものではなく、その子に付ける
   （見える面積が 0 の要素は、Chrome では「画面に入った」と判定されず、現れないままになる）。動きが終わったあとに切り抜きを残さない
   （四隅が欠けて、写真の下の説明文が切れる）。写真の角の丸みは `.photo-card`・`.photo-card-sm` で付ける。
+- 表は、スマホで横に送らせない（右の列が画面の外に隠れて、読まれない。2026-12-27）。サービスページの3列以上の表は自動で縦に並ぶ（`StackTable`）。
+  コラムの4列以上の表は、1行が1枚のカードになる（`.table-cards`・`lib/table-cards.ts`。列の名前は文節で折れるように区切ってある）。
 - 写真は `components/ui/Photo.tsx`。`priority` は各ページで最初に大きく見える1枚だけ。
 - 元の画像は `assets/`（Git に入れない）。`npm run images:prepare` で `public/images/` と `data/images.generated.json` を作る。
 

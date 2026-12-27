@@ -358,7 +358,7 @@
 | /service/air-conditioner | ○ | エアコン取り付け・交換・修理｜横浜総合住設（21） | 103 | エアコン取り付け・ 交換・ 修理 | 13 | BreadcrumbList、FAQPage、Service | 23 | 25 | 19（0） | 6151 |
 | /service/demolition | ○ | リフォームに伴う解体工事｜横浜市戸塚区｜横浜総合住設（26） | 101 | リフォームに 伴う解体工事 | 12 | BreadcrumbList、FAQPage、Service | 18 | 11 | 13（0） | 3301 |
 | /service/eco-one | ○ | ECO ONE（エコワン）の設置・交換｜横浜総合住設（22.5） | 99 | ECO ONE （エコワン）・ ハイブリッド 給湯暖房の 設置 | 11 | BreadcrumbList、FAQPage、Service | 16 | 14 | 13（0） | 4586 |
-| /service/ecocute | ○ | エコキュート交換・設置｜横浜総合住設（18） | 109 | エコキュート交換・ 設置 | 12 | BreadcrumbList、FAQPage、Service | 17 | 14 | 13（0） | 7969 |
+| /service/ecocute | ○ | エコキュート交換・設置｜横浜総合住設（18） | 109 | エコキュート交換・ 設置 | 12 | BreadcrumbList、FAQPage、Service | 17 | 14 | 13（0） | 8074 |
 | /service/ene-farm | ○ | エネファームから給湯器への交換・撤去｜横浜総合住設（25） | 109 | エネファームから 給湯器への 交換・ 撤去 | 12 | BreadcrumbList、FAQPage、Service | 16 | 10 | 14（0） | 5031 |
 | /service/exterior-painting | ○ | 戸塚区の外壁塗装｜屋根塗装にも対応｜横浜総合住設（24） | 110 | 横浜市戸塚区の 外壁塗装 | 14 | BreadcrumbList、FAQPage、Service | 20 | 31 | 16（0） | 4974 |
 | /service/garden | ○ | 戸塚区の造園・外構工事｜剪定・伐採・ウッドデッキ｜横浜総合住設（31） | 91 | 横浜市戸塚区の 造園・ 外構工事 | 12 | BreadcrumbList、FAQPage、Service | 18 | 13 | 17（0） | 3158 |
@@ -368,12 +368,12 @@
 | /service/reform/bathroom | ○ | 戸塚区の浴室リフォーム・ユニットバス交換｜日数とサイズ（27） | 93 | 横浜市戸塚区の 浴室リフォーム | 16 | BreadcrumbList、FAQPage、Service | 26 | 14 | 19（0） | 7543 |
 | /service/reform/kitchen | ○ | 戸塚区のキッチンリフォーム｜交換の日数・サイズ・高さ（26） | 98 | 横浜市戸塚区の キッチンリフォーム | 14 | BreadcrumbList、FAQPage、Service | 22 | 11 | 16（0） | 6045 |
 | /service/reform/washroom | ○ | 戸塚区の洗面台の交換・洗面所リフォーム｜横浜総合住設（26） | 92 | 横浜市戸塚区の 洗面台の 交換・ 洗面所リフォーム | 14 | BreadcrumbList、FAQPage、Service | 21 | 9 | 16（0） | 4507 |
-| /service/roof-painting | ○ | 戸塚区の屋根塗装・屋根の塗り替え｜横浜総合住設（23） | 103 | 横浜市戸塚区の 屋根塗装 | 14 | BreadcrumbList、FAQPage、Service | 19 | 28 | 17（0） | 5711 |
+| /service/roof-painting | ○ | 戸塚区の屋根塗装・屋根の塗り替え｜横浜総合住設（23） | 103 | 横浜市戸塚区の 屋根塗装 | 14 | BreadcrumbList、FAQPage、Service | 19 | 28 | 17（0） | 5733 |
 | /service/solar | ○ | 太陽光発電の設置工事｜横浜総合住設（17） | 95 | 太陽光発電の 設置工事 | 14 | BreadcrumbList、FAQPage、Service | 19 | 18 | 15（0） | 5944 |
-| /service/storage-battery | ○ | 家庭用蓄電池の設置工事｜横浜総合住設（18） | 100 | 家庭用蓄電池の 設置工事 | 11 | BreadcrumbList、FAQPage、Service | 16 | 13 | 13（0） | 5374 |
+| /service/storage-battery | ○ | 家庭用蓄電池の設置工事｜横浜総合住設（18） | 100 | 家庭用蓄電池の 設置工事 | 11 | BreadcrumbList、FAQPage、Service | 16 | 13 | 13（0） | 5384 |
 | /service/tatami | ○ | 畳・襖の張り替え｜横浜市戸塚区・琉球畳への張り替えも（26） | 98 | 横浜市戸塚区の 畳・ 襖の 張り替え | 10 | BreadcrumbList、FAQPage、Service | 17 | 7 | 13（0） | 2639 |
 | /service/toilet | ○ | 戸塚区のトイレ交換・トイレリフォーム｜横浜総合住設（25） | 84 | 横浜市戸塚区の トイレ交換・ トイレリフォーム | 13 | BreadcrumbList、FAQPage、Service | 19 | 19 | 14（0） | 5378 |
-| /service/water-heater | ○ | 給湯器交換（ガス給湯器・エコジョーズ）｜横浜総合住設（26） | 108 | 給湯器交換 （ガス給湯器・ エコジョーズ） | 11 | BreadcrumbList、FAQPage、Service | 20 | 26 | 14（0） | 5662 |
+| /service/water-heater | ○ | 給湯器交換（ガス給湯器・エコジョーズ）｜横浜総合住設（26） | 108 | 給湯器交換 （ガス給湯器・ エコジョーズ） | 11 | BreadcrumbList、FAQPage、Service | 20 | 26 | 14（0） | 5710 |
 | /service/window | ○ | 内窓の設置・窓の交換｜横浜市戸塚区の窓リフォーム｜横浜総合住設（31） | 93 | 横浜市戸塚区の 内窓の 設置・ 窓の 交換 | 12 | BreadcrumbList、FAQPage、Service | 17 | 16 | 12（0） | 4388 |
 | /subsidy/2027 | ○ | 2027年度のリフォーム補助金｜先進的窓リノベ2027など国の予算案【横浜市】（35） | 106 | 横浜市の 住まいで 使う、 2027年度の リフォーム補助金 （国の 予算案） | 12 | Article、BreadcrumbList、FAQPage | 13 | 23 | 13（0） | 7855 |
 | /works | ○ | 施工事例｜エアコン・浴室・畳・外壁塗装・ウッドデッキ（26） | 113 | 施工事例 | 5 | BreadcrumbList、ItemList | 31 | 94 | 27（0） | 2654 |

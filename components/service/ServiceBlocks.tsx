@@ -8,7 +8,8 @@ import { ServiceFigure } from "@/components/service/ServiceFigures";
 import { FieldNote } from "@/components/ui/FieldNote";
 import { Icon } from "@/components/ui/Icon";
 import { Illust, PhotoFill } from "@/components/ui/Photo";
-import { Phrase } from "@/components/ui/Phrase";
+import { Chunks } from "@/components/ui/Chunks";
+import { labelParts, Phrase } from "@/components/ui/Phrase";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
 import { StatBars } from "@/components/ui/StatBars";
 import { getService, servicePath, type Service } from "@/data/services";
@@ -248,7 +249,7 @@ function CheckList({ items, cols = false }: { items: string[]; cols?: boolean })
 const SHORT_CELL = 20;
 
 /**
- * 文の長い表（stack: true）。PC は表のまま、スマホ（640px 未満）は行ごとに「見出し → 列の名前と中身」を縦に並べる（app/globals.css の .table-stack）。
+ * 3列以上の表と、文の長い表（stack: true）。PC は表のまま、スマホ（640px 未満）は行ごとに「見出し → 列の名前と中身」を縦に並べる（app/globals.css の .table-stack）。
  * display を変えると、ブラウザによっては表の役割が読み上げに伝わらなくなるので、role を付けておく
  */
 function StackTable({ table: t }: { table: ServiceTable }) {
@@ -257,9 +258,9 @@ function StackTable({ table: t }: { table: ServiceTable }) {
       <table className="table-spec table-stack" role="table" aria-label={t.caption}>
         <thead role="rowgroup">
           <tr role="row">
-            {t.head.map((h) => (
-              <th key={h} scope="col" role="columnheader">
-                {h}
+            {t.head.map((h, i) => (
+              <th key={i} scope="col" role="columnheader">
+                {h || <span className="sr-only">項目</span>}
               </th>
             ))}
           </tr>
@@ -275,7 +276,7 @@ function StackTable({ table: t }: { table: ServiceTable }) {
                 ) : (
                   <td key={i} role="cell">
                     <span className="stack-label" aria-hidden="true">
-                      <Phrase>{t.head[i]}</Phrase>
+                      <Chunks parts={labelParts(t.head[i])} />
                     </span>
                     <span>{c.length <= SHORT_CELL ? <Phrase>{c}</Phrase> : c}</span>
                   </td>
@@ -291,7 +292,8 @@ function StackTable({ table: t }: { table: ServiceTable }) {
 
 function SpecTable({ table: t }: { table?: ServiceTable }) {
   if (!t) return null;
-  if (t.stack) {
+  // 3列以上は、スマホで右の列が画面の外に隠れるので、いつも縦に並べる（2026-12-27）
+  if (t.stack || t.head.length >= 3) {
     return (
       <div className="mt-10" {...reveal()}>
         <p className="mb-3 font-heading text-[0.9375rem] font-bold text-navy-900">
