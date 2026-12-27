@@ -357,7 +357,7 @@
 | /contact | ○ | お問い合わせ・無料見積もり｜横浜総合住設（20） | 112 | お問い合わせ・ 無料見積もり | 1 | BreadcrumbList | 3 | 139 | 4（0） | 1455 |
 | /faq | ○ | よくある質問｜見積もり・対応エリア・補助金｜横浜総合住設（28） | 92 | よくある 質問 | 7 | BreadcrumbList、FAQPage | 25 | 23 | 4（0） | 2520 |
 | /flow | ○ | 工事の流れ｜お問い合わせから完了まで｜横浜総合住設（25） | 96 | 工事の 流れ | 10 | BreadcrumbList | 4 | 15 | 20（0） | 1427 |
-| /privacy | ○ | プライバシーポリシー｜横浜総合住設（17） | 88.5 | プライバシーポリシー | 11 | BreadcrumbList | 2 | 1 | 2（0） | 1957 |
+| /privacy | ○ | プライバシーポリシー｜横浜総合住設（17） | 88.5 | プライバシーポリシー | 11 | BreadcrumbList | 2 | 1 | 2（0） | 2071 |
 | /service | ○ | 事業内容・サービス一覧｜住宅設備からリフォームまで（25） | 105.5 | 事業内容・ サービス一覧 | 6 | BreadcrumbList、ItemList | 23 | 28 | 26（0） | 2361 |
 | /service/air-conditioner | ○ | エアコン取り付け・交換・修理｜横浜総合住設（21） | 103 | エアコン取り付け・ 交換・ 修理 | 13 | BreadcrumbList、FAQPage、Service | 23 | 25 | 19（0） | 6151 |
 | /service/demolition | ○ | リフォームに伴う解体工事｜横浜市戸塚区｜横浜総合住設（26） | 101 | リフォームに 伴う解体工事 | 12 | BreadcrumbList、FAQPage、Service | 19 | 12 | 14（0） | 3334 |
@@ -370,7 +370,7 @@
 | /service/other | ○ | 浴室暖房乾燥機の交換・カップボード・水栓の工事｜横浜市戸塚区（30） | 117 | 横浜市戸塚区の 浴室暖房乾燥機の 交換・ カップボード・ 水栓の 工事 | 11 | BreadcrumbList、FAQPage、Service | 25 | 21 | 21（0） | 3712 |
 | /service/reform | ○ | 戸塚区の住宅リフォーム｜キッチン・浴室・洗面・内装（25） | 92 | 横浜市戸塚区の 住宅リフォーム | 14 | BreadcrumbList、FAQPage、Service | 28 | 49 | 23（0） | 6723 |
 | /service/reform/bathroom | ○ | 戸塚区の浴室リフォーム・ユニットバス交換｜日数とサイズ（27） | 93 | 横浜市戸塚区の 浴室リフォーム | 16 | BreadcrumbList、FAQPage、Service | 26 | 14 | 19（0） | 7543 |
-| /service/reform/interior | ○ | 戸塚区の壁紙・床の張り替え｜内装リフォーム｜横浜総合住設（28） | 102 | 横浜市戸塚区の 壁紙・ 床の 張り替え | 14 | BreadcrumbList、FAQPage、Service | 20 | 9 | 15（0） | 5680 |
+| /service/reform/interior | ○ | 戸塚区の壁紙・床の張り替え｜内装リフォーム｜横浜総合住設（28） | 102 | 横浜市戸塚区の 壁紙・ 床の 張り替え | 14 | BreadcrumbList、FAQPage、Service | 20 | 9 | 15（0） | 5693 |
 | /service/reform/kitchen | ○ | 戸塚区のキッチンリフォーム｜交換の日数・サイズ・高さ（26） | 98 | 横浜市戸塚区の キッチンリフォーム | 14 | BreadcrumbList、FAQPage、Service | 22 | 12 | 16（0） | 6045 |
 | /service/reform/washroom | ○ | 戸塚区の洗面台の交換・洗面所リフォーム｜横浜総合住設（26） | 92 | 横浜市戸塚区の 洗面台の 交換・ 洗面所リフォーム | 14 | BreadcrumbList、FAQPage、Service | 21 | 10 | 16（0） | 4507 |
 | /service/roof-painting | ○ | 戸塚区の屋根塗装・屋根の塗り替え｜横浜総合住設（23） | 103 | 横浜市戸塚区の 屋根塗装 | 14 | BreadcrumbList、FAQPage、Service | 19 | 28 | 17（0） | 5733 |

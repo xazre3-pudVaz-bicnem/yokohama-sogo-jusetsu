@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { submitInquiry } from "@/app/contact/actions";
+import { clearDraft, restoreDraft, saveDraft, SendNotice, useSafeSubmit } from "@/components/contact/form-safety";
 import { shrinkPhoto } from "@/components/contact/photo-utils";
 import { Chunks } from "@/components/ui/Chunks";
 import { LineIcon } from "@/components/ui/LineIcon";
@@ -21,11 +22,15 @@ import { track } from "@/lib/analytics";
  *   「メールでの返信を希望」を選んだときだけ、メールアドレスも要る（lib/contact.ts）。
  * - 写真（任意・4枚まで。2026-12-26 から）：選んだ写真は、この画面で縮めて（撮影場所などの付属の情報も消える）、送信のときに付ける。
  *   JS が動いているときは、送信をこちらで組み立てる（縮めた写真を付けるため）。
+ * - 送信の途中で通信が切れても、入力した内容と写真を残す。入力の途中の文字は、このタブの中にだけ残す（2026-12-27。form-safety.tsx）。
  * - 送信が終わった画面には、これからの流れ・用意しておくとよいもの（相談したい工事ごと）・LINE とお電話の案内を出す。
  * - 送信が成功したら、アクセス解析（GA4）に generate_lead を送る（service＝選んだ工事の短い名前・form_id）。
  *   入力された内容（お名前・連絡先・相談の内容）と写真は送らない。topicKeys は data/services の inquiryTopicKeys。
  */
 type Picked = { id: string; blob: Blob; url: string };
+/** 入力の途中の内容を残す名前と、残さない欄（迷惑送信の対策の欄・時間の欄） */
+const DRAFT = "yokoju-contact-draft";
+const DRAFT_SKIP = ["subject", "elapsed"];
 export type PhoneInfo = { display: string; href: string; hours: string };
 
 export function ContactForm({
@@ -46,7 +51,7 @@ export function ContactForm({
   /** 受付の確認のメールを送るか（メールの欄の説明に使う） */
   autoReply?: boolean;
 }) {
-  const [state, action, pending] = useActionState(submitInquiry, initialInquiryState);
+  const { state, action, pending, slow, lost, send } = useSafeSubmit(submitInquiry, initialInquiryState);
   const formRef = useRef<HTMLFormElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   /** 最後に送った内容のうち、アクセス解析に使うもの（選んだ工事と、迷惑送信の対策の欄に値があったか） */
@@ -58,6 +63,8 @@ export function ContactForm({
   const [photos, setPhotos] = useState<Picked[]>([]);
   const [photoError, setPhotoError] = useState("");
   const [busy, setBusy] = useState(false);
+  /** 入力の途中だった内容を戻したか（お知らせを出す） */
+  const [restored, setRestored] = useState(false);
   /** 写真の一時的な URL（ページを離れるときに解放する） */
   const urlsRef = useRef(new Set<string>());
 
@@ -129,7 +136,7 @@ export function ContactForm({
     photos.forEach((p, i) => fd.append("photos", p.blob, `photo-${i + 1}.jpg`));
     // アクセス解析の generate_lead に使う（選んだ工事だけ。入力された内容・写真は送らない）
     sentRef.current = { topic: String(fd.get("topic") ?? ""), trapped: Boolean(String(fd.get("subject") ?? "").trim()) };
-    startTransition(() => action(fd));
+    send(fd);
   };
 
   useEffect(() => {
@@ -142,6 +149,8 @@ export function ContactForm({
       const name = Object.keys(topicKeys).find((t) => topicKeys[t] === key);
       if (name) select.value = name;
     }
+    // 入力の途中だった内容があれば、空いている欄に戻す（最初に開いたときだけ）
+    if (state.attempt === 0 && restoreDraft(DRAFT, form)) setRestored(true);
     const message = form.elements.namedItem("message") as HTMLTextAreaElement | null;
     if (select && message) message.placeholder = messageExampleFor(topicKeys[select.value] ?? "");
   }, [state.attempt, topicKeys]);
@@ -158,6 +167,7 @@ export function ContactForm({
     // 迷惑送信の対策の欄に値が入っていた送信は、サーバーが成功の表示だけを返して何も送らないので、数えない
     if (state.status !== "success" || leadRef.current === state.attempt) return;
     leadRef.current = state.attempt;
+    clearDraft(DRAFT);
     if (sentRef.current.trapped) return;
     track("generate_lead", { service: topicKeys[sentRef.current.topic] ?? "other", form_id: "contact" });
   }, [state.status, state.attempt, topicKeys]);
@@ -275,7 +285,24 @@ export function ContactForm({
         </p>
       )}
 
-      <form key={state.attempt} ref={formRef} action={action} noValidate className="space-y-6" onSubmit={onSubmit}>
+      {restored && state.status === "idle" && (
+        <p role="status" className="mb-6 rounded-2xl bg-cream px-5 py-3 text-sm leading-[1.9]">
+          入力の途中だった内容を戻しました。
+          <button
+            type="button"
+            className="text-link ib"
+            onClick={() => {
+              formRef.current?.reset();
+              clearDraft(DRAFT);
+              setRestored(false);
+            }}
+          >
+            消して、はじめから入力する
+          </button>
+        </p>
+      )}
+
+      <form key={state.attempt} ref={formRef} action={action} noValidate className="space-y-6" onSubmit={onSubmit} onInput={(e) => saveDraft(DRAFT, e.currentTarget, DRAFT_SKIP)}>
         {/*
           迷惑送信の対策（人には見えない欄）。値が入っていたら送信しない。
           名前は、ブラウザの自動入力が埋めない語にする（website・url・company などにすると、連絡先の自動入力で埋まることがある）。
@@ -420,6 +447,7 @@ export function ContactForm({
           をご覧ください。{note}
         </p>
 
+        <SendNotice slow={slow} lost={lost} phone={phone} lineUrl={lineUrl} />
         <button type="submit" disabled={pending || busy} className="btn btn-primary w-full disabled:cursor-wait disabled:opacity-70 sm:w-auto sm:min-w-[18rem]">
           {pending ? "送信しています…" : "この内容で送信する"}
         </button>
