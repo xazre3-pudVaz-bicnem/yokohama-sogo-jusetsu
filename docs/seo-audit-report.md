@@ -315,7 +315,7 @@
 | /blog/gas-stove-safety-sensor-check | ○ | ガスコンロの安全装置を確認する方法、2008年10月が境目（26） | 94 | ガスコンロの 安全装置を 確認する 方法、 2008年10月が 境目 | 12 | BlogPosting、BreadcrumbList、FAQPage | 13 | 8 | 7（0） | 3736 |
 | /blog/gas-to-ecocute-switch-work | ○ | ガス給湯器からエコキュートへの切り替え工事で行う5つのこと（28.5） | 97 | ガス給湯器から エコキュートへの 切り替え工事で 行う 5つの こと | 13 | BlogPosting、BreadcrumbList、FAQPage | 11 | 5 | 7（0） | 3971 |
 | /blog/housing-equipment-ten-year-check | ○ | 住宅設備の10年点検。給湯器・エアコン・コンロの見直し目安（28） | 95 | 住宅設備の 10年点検。 給湯器・ エアコン・ コンロの 見直し目安 | 12 | BlogPosting、BreadcrumbList、FAQPage | 15 | 15 | 8（0） | 3900 |
-| /blog/inner-window-subsidy-2026 | ○ | 内窓の補助金2026、先進的窓リノベ2026事業の額と条件（25） | 82.5 | 内窓の 補助金2026、 先進的窓リノベ 2026事業の 額と 条件 | 12 | BlogPosting、BreadcrumbList、FAQPage | 12 | 10 | 6（0） | 4123 |
+| /blog/inner-window-subsidy-2026 | ○ | 内窓の補助金2026、先進的窓リノベ2026事業の額と条件（25） | 82.5 | 内窓の 補助金2026、 先進的窓リノベ 2026事業の 額と 条件 | 12 | BlogPosting、BreadcrumbList、FAQPage | 12 | 10 | 6（0） | 4117 |
 | /blog/inner-window-what-changes | ○ | 内窓の効果とは？結露・寒さ・音が変わる仕組みと付けられる窓（29） | 88 | 内窓の 効果とは？ 結露・ 寒さ・ 音が 変わる 仕組みと 付けられる 窓 | 12 | BlogPosting、BreadcrumbList、FAQPage | 12 | 10 | 6（0） | 3922 |
 | /blog/kyutou-shoene-2026-outline | ○ | 給湯省エネ2026事業の補助額と、申請の前に知っておくこと（27） | 91 | 給湯省エネ 2026事業の 補助額と、 申請の 前に 知って おく こと | 13 | BlogPosting、BreadcrumbList、FAQPage | 13 | 10 | 8（0） | 3715 |
 | /blog/mansion-reform-rules-check | ○ | マンションのリフォーム、管理規約で最初に確認する3つのこと（28.5） | 96.5 | マンションの リフォーム、 管理規約で 最初に 確認する 3つの こと | 10 | BlogPosting、BreadcrumbList、FAQPage | 16 | 15 | 9（0） | 3795 |
