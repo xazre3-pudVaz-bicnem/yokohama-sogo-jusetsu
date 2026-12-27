@@ -386,15 +386,47 @@ export const seoPages: SeoPageEntry[] = [
   {
     url: "/service/reform",
     primaryKeyword: "戸塚区 リフォーム",
-    secondaryKeywords: ["横浜市戸塚区 リフォーム会社", "戸塚区 キッチンリフォーム", "戸塚区 浴室リフォーム", "戸塚区 水まわりリフォーム", "戸塚区 内装リフォーム"],
+    secondaryKeywords: ["横浜市戸塚区 リフォーム会社", "戸塚区 水まわりリフォーム", "戸塚区 内装リフォーム"],
     searchIntent: "戸塚区で、水まわりや内装のリフォームをまとめて頼める会社を探している",
     contentType: "service",
     parentTopic: "/service",
     cedes: [
+      { keyword: "戸塚区 浴室リフォーム", to: "/service/reform/bathroom" },
+      { keyword: "戸塚区 キッチンリフォーム", to: "/service/reform/kitchen" },
+      { keyword: "戸塚区 洗面台 交換", to: "/service/reform/washroom" },
       { keyword: "戸塚区 トイレリフォーム", to: "/service/toilet" },
       { keyword: "リフォーム 解体工事", to: "/service/demolition" },
       { keyword: "リフォーム 補助金 2027 横浜", to: "/subsidy/2027" },
     ],
+  },
+  /* 住宅リフォームの下のページ（2026-12-27。それまでは /service/reform の中の短い説明だけだった） */
+  {
+    url: "/service/reform/bathroom",
+    primaryKeyword: "戸塚区 浴室リフォーム",
+    secondaryKeywords: ["横浜市 ユニットバス 交換", "戸塚区 お風呂 リフォーム", "在来浴室 ユニットバス 工期", "ユニットバス サイズ 1616 見かた"],
+    searchIntent: "戸塚区・横浜市で、浴室の入れ替えを頼める会社と、工事の日数・入る大きさ・寒さや段差の直し方を知りたい",
+    contentType: "service",
+    parentTopic: "/service/reform",
+    cedes: [
+      { keyword: "浴室暖房乾燥機 交換 横浜", to: "/service/other" },
+    ],
+  },
+  {
+    url: "/service/reform/kitchen",
+    primaryKeyword: "戸塚区 キッチンリフォーム",
+    secondaryKeywords: ["横浜市 システムキッチン 交換", "キッチン 交換 工期 何日", "キッチン 高さ 選び方 身長"],
+    searchIntent: "戸塚区・横浜市で、キッチンの入れ替えを頼める会社と、工事の日数・幅と高さの選び方・工事中の暮らし方を知りたい",
+    contentType: "service",
+    parentTopic: "/service/reform",
+    cedes: [{ keyword: "ビルトインコンロ 交換 戸塚区", to: "/service/kitchen-equipment" }],
+  },
+  {
+    url: "/service/reform/washroom",
+    primaryKeyword: "戸塚区 洗面台 交換",
+    secondaryKeywords: ["戸塚区 洗面所リフォーム", "横浜市 洗面化粧台 交換", "洗面台 交換 サイズ 測り方"],
+    searchIntent: "戸塚区・横浜市で、洗面台の交換や洗面所の内装を頼める会社と、測る場所・日数・床や壁まで直すかの決め方を知りたい",
+    contentType: "service",
+    parentTopic: "/service/reform",
   },
   {
     url: "/service/window",

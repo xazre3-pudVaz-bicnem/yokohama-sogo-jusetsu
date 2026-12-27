@@ -89,6 +89,11 @@
     "width": 437,
     "height": 480
   },
+  "ai/svc-bathroom": {
+    "src": "/images/ai/svc-bathroom.webp",
+    "width": 389,
+    "height": 480
+  },
   "ai/svc-demolition": {
     "src": "/images/ai/svc-demolition.webp",
     "width": 480,
@@ -118,6 +123,11 @@
     "src": "/images/ai/svc-garden.webp",
     "width": 480,
     "height": 465
+  },
+  "ai/svc-kitchen": {
+    "src": "/images/ai/svc-kitchen.webp",
+    "width": 480,
+    "height": 362
   },
   "ai/svc-kitchen-equipment": {
     "src": "/images/ai/svc-kitchen-equipment.webp",
@@ -159,6 +169,11 @@
     "width": 480,
     "height": 432
   },
+  "ai/svc-washroom": {
+    "src": "/images/ai/svc-washroom.webp",
+    "width": 302,
+    "height": 480
+  },
   "ai/svc-water-heater": {
     "src": "/images/ai/svc-water-heater.webp",
     "width": 358,
@@ -184,6 +199,11 @@
     "width": 320,
     "height": 323
   },
+  "area/sagamihara-park": {
+    "src": "/images/area/sagamihara-park.webp",
+    "width": 1450,
+    "height": 900
+  },
   "area/totsuka-aerial": {
     "src": "/images/area/totsuka-aerial.webp",
     "width": 2000,
@@ -193,11 +213,6 @@
     "src": "/images/area/yokohama-minatomirai.webp",
     "width": 2000,
     "height": 1047
-  },
-  "area/sagamihara-park": {
-    "src": "/images/area/sagamihara-park.webp",
-    "width": 1450,
-    "height": 900
   },
   "boiler/bubbles": {
     "src": "/images/boiler/bubbles.webp",
@@ -363,6 +378,11 @@
     "src": "/images/instagram/banner-yokoju.webp",
     "width": 1536,
     "height": 1024
+  },
+  "photos/bath-unit": {
+    "src": "/images/photos/bath-unit.webp",
+    "width": 1672,
+    "height": 941
   },
   "photos/ecocute-side": {
     "src": "/images/photos/ecocute-side.webp",

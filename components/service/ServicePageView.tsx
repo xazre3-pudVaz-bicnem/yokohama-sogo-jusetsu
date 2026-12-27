@@ -6,6 +6,7 @@ import { CtaBand } from "@/components/sections/CtaBand";
 import { SpecialtySiteBanner } from "@/components/sections/SpecialtySiteBanner";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ServiceBlockView, blockLabel, type GuideMoreLink, type Tone } from "@/components/service/ServiceBlocks";
+import { ServiceSources } from "@/components/service/ServiceSources";
 import { FaqList } from "@/components/ui/FaqList";
 import { Icon } from "@/components/ui/Icon";
 import { PhotoHero } from "@/components/ui/PageHero";
@@ -37,6 +38,7 @@ import { Phrase } from "@/components/ui/Phrase";
  *            下のページ（親のとき）／施工事例（同じサービス）／
  *            給湯器のページだけ、給湯器専門サイト（同じ会社）の案内（specialtySite）／
  *            関連コラム（同じクラスタ）／地域ページ／関連サービス。
+ *            出典（sources のあるページだけ。末尾の案内のすぐ上）。
  * 構造化データ：Service、BreadcrumbList（パンくず内）、FAQPage（このページに表示している質問だけ）。
  */
 export function serviceMetadata(s: Service): Metadata {
@@ -146,7 +148,7 @@ export async function ServicePageView({ service: s }: { service: Service }) {
                     <li key={x.service.slug}>
                       {x.text}は、
                       <Link href={servicePath(x.service)} className="text-link">
-                        {x.service.name}のページ
+                        <Phrase>{`${x.service.name}のページ`}</Phrase>
                       </Link>
                       にまとめています。
                     </li>
@@ -232,7 +234,10 @@ export async function ServicePageView({ service: s }: { service: Service }) {
         </div>
       </section>
 
-      <CtaBand id={`cta-${s.slug}`} topic={s.slug} />
+      {s.sources && <ServiceSources sources={s.sources} />}
+
+      {/* お問い合わせの「相談したい工事」の選択肢は、親を持たないサービスだけ。下のページからは、親のサービスを選んでおく */}
+      <CtaBand id={`cta-${s.slug}`} topic={s.parent ?? s.slug} />
 
       <JsonLd data={serviceSchema({ name: s.name, slug: s.slug, summary: s.summary, image: img(s.image).src, h1: s.h1 })} />
       <JsonLd data={faqSchema(s.faqs)} />

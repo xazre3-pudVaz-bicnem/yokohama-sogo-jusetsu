@@ -1,4 +1,4 @@
-import { mainServices, serviceCategories, servicePath } from "@/data/services";
+import { serviceCategories, servicePath, servicesByCategory, withChildren } from "@/data/services";
 
 /**
  * メニュー（ヘッダー・スマホのメニュー・フッター）の定義。
@@ -23,12 +23,12 @@ export const subNav: NavLink[] = [
   { href: "/faq", label: "よくある質問" },
 ];
 
-/** サービスのメニュー（分類ごと） */
+/** サービスのメニュー（分類ごと。住宅リフォームの下のページ（浴室・キッチン・洗面）も、親のすぐあとに並べる） */
 export const serviceNav = serviceCategories.map((c) => ({
   id: c.id,
   name: c.name,
   description: c.description,
-  links: mainServices.filter((s) => s.category === c.id).map((s) => ({ href: servicePath(s), label: s.shortName })),
+  links: withChildren(servicesByCategory(c.id)).map((s) => ({ href: servicePath(s), label: s.shortName })),
 }));
 
 /** フッターの「サイトの案内」 */

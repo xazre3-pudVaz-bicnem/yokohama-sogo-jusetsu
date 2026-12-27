@@ -14,6 +14,7 @@ import { Phrase } from "@/components/ui/Phrase";
 import { OfficeAddress } from "@/components/ui/OfficeAddress";
 import { NameList } from "@/components/ui/Chunks";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
+import { StatBars } from "@/components/ui/StatBars";
 import { getArea, publishedAreas, yokohamaWards } from "@/data/areas";
 import { creditOf } from "@/data/company";
 import { getService, servicePath } from "@/data/services";
@@ -159,6 +160,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
                     ))}
                   </ul>
                 )}
+                {sec.chart && <StatBars chart={sec.chart} className="mt-7" />}
                 {sec.link && (
                   <p className="mt-5" {...reveal(100)}>
                     <Link href={sec.link.href} className="link-arrow">

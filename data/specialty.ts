@@ -233,6 +233,9 @@ export const AIRCON_PAGES = {
   concealed: { label: "隠蔽配管のエアコン工事", url: airconSiteUrl("/home-aircon/concealed-piping") },
   tes: { label: "TESエアコンから電気のエアコンへの交換", url: airconSiteUrl("/home-aircon/tes-aircon") },
   gas: { label: "ガスエアコンから電気のエアコンへの交換", url: airconSiteUrl("/home-aircon/gas-aircon") },
+  // 天井・壁の中に入ったエアコンと、室外機1台のマルチエアコンの入れ替え（2026-12-27 に専門サイトにできた）
+  builtIn: { label: "天井・壁に埋め込むエアコンの交換", url: airconSiteUrl("/home-aircon/built-in-aircon") },
+  multi: { label: "マルチエアコンの交換", url: airconSiteUrl("/home-aircon/multi-aircon") },
   business: { label: "業務用エアコン工事", url: airconSiteUrl("/business-aircon") },
   // 「戸塚区 エアコン工事」を受け持つ、専門サイトの戸塚区のページ（2026-11-04 にできた。それまでは /area）
   area: { label: "戸塚区のエアコン工事", url: airconSiteUrl("/area/totsuka") },

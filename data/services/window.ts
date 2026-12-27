@@ -1,3 +1,4 @@
+import { HOUSING_SURVEY_SOURCES, totsukaWindowChart } from "../housing-stats";
 import type { Service } from "./types";
 
 /**
@@ -26,7 +27,7 @@ export const windows: Service = {
   },
   h1: "横浜市戸塚区の内窓の設置・窓の交換",
   lead: "いまの窓の内側にもう一枚の窓を付ける内窓の設置と、古くなった窓の取り替えを行っています。結露や冬の寒さ、外の音が気になる窓は、窓の大きさと枠の状態を確かめたうえで、合う方法をご提案します。",
-  updatedAt: "2026-12-26",
+  updatedAt: "2026-12-27",
   worries: [
     "窓の結露がひどく、毎朝ふいている",
     "冬になると、窓ぎわが寒い",
@@ -96,9 +97,11 @@ export const windows: Service = {
   local: {
     heading: "戸塚区で窓の工事を頼むときに",
     body: [
+      "2023年の国の調査では、戸塚区の持ち家のうち、二重のサッシや複層ガラスの窓がひとつも無い家が4万9,610戸（60％）ありました。2000年までに建った家では、7割を超えます。いっぽう、2019年からの約5年間に、窓や壁の断熱・結露を防ぐ工事をした家は1,770戸（2％）でした。",
       "戸塚区では、昭和30年代から、丘陵地の一部などで住宅地や大規模な団地が開発されてきました。年数を重ねた戸建てでは、寒さや結露の対策として内窓を付けるか、古い窓そのものを取り替えるかを、窓の状態から選べます。分譲マンションでは、窓のサッシが共用部分にあたるため、内窓が主な方法になります。",
       "横浜総合住設は、戸塚区深谷町のオフィスから、区内と横浜市内、周辺の地域へうかがっています。お見積もりは無料で、窓の大きさを測る現地調査にもうかがいます。",
     ],
+    chart: totsukaWindowChart,
   },
   faqs: [
     {
@@ -118,6 +121,7 @@ export const windows: Service = {
       a: "1か所からご相談ください。お見積もりは無料です。なお、2026年度の国の窓の補助は、1回の申請の合計補助額が5万円以上であることが条件でした。2027年度の条件は、まだ公表されていません。",
     },
   ],
+  sources: [HOUSING_SURVEY_SOURCES.equipment, HOUSING_SURVEY_SOURCES.works],
   layout: [
     { type: "signs", heading: "窓の工事を考えるきっかけ" },
     { type: "menu", heading: "対応している窓の工事", variant: "columns" },
@@ -129,7 +133,7 @@ export const windows: Service = {
     { type: "cost" },
     { type: "local" },
   ],
-  related: ["reform", "tatami", "other", "air-conditioner"],
+  related: ["bathroom", "reform", "tatami", "air-conditioner"],
   blogClusters: ["housing-equipment", "subsidy"],
   // みらいエコ住宅2026事業は、窓の断熱を含む組み合わせが条件で、表に給湯器などの額が並ぶため、住宅リフォームのページで案内する
   subsidyIds: ["mado-reno"],

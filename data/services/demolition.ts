@@ -156,7 +156,7 @@ export const demolition: Service = {
     { type: "cost" },
     { type: "local" },
   ],
-  related: ["reform", "toilet", "kitchen-equipment", "garden"],
+  related: ["reform", "bathroom", "kitchen", "garden"],
   blogClusters: ["demolition", "reform"],
   specialtySite: null,
 };

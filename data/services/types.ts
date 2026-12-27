@@ -35,13 +35,41 @@ export type ServiceFaq = { q: string; a: string; link?: FaqLink };
 /** よくある質問の答えの下に出すリンク。service … サービスのスラッグ（「〇〇のページ」）、href … それ以外のページ */
 export type FaqLink = { service: string } | { href: string; label: string };
 
+/** 出典。公式のページで確かめた数字や決まりを書いたときに、ページの最後の「このページの出典」に出す */
+export type SourceRef = { label: string; url: string; checkedAt: string };
+
+/**
+ * 横棒のグラフ（公的な統計の数字だけに使う。数字は data/housing-stats.ts から）。
+ * series は系列の名前（1つか2つ。1つなら凡例を出さない）、rows の values は series と同じ順
+ */
+export type StatChart = { caption: string; series: string[]; unit: "%" | "戸"; rows: { label: string; values: number[] }[]; note: string };
+
+export type GuideItem = {
+  title: string;
+  body: string;
+  /** 工程の日（「1日目」など）。steps で、番号の丸の代わりに出す（番号と日にちが食い違って見えないように） */
+  day?: string;
+  /** 題名に添える短い札（「水を止める時間あり」など） */
+  tag?: string;
+};
+
+/** 対応している工事の1行。service … この工事をくわしく書いた、別のサービスページ（スラッグ。行の終わりにリンクを出す） */
+export type MenuItem = { title: string; body: string; service?: string };
+
+/** 解説の区画に添える図（components/service/ServiceFigures.tsx） */
+export type ServiceFigureId = "bath-size" | "kitchen-height";
+
 export type ServiceGuide = {
   /** ページ内リンク用の id */
   id: string;
   /** 内容が一目で分かる見出し（「交換時期の目安」「施工工程」など。キャッチコピーにしない） */
   heading: string;
   intro?: string;
-  items: { title: string; body: string }[];
+  items: GuideItem[];
+  /** この区画の下に出す表（ページに1つだけの表は、service.table と layout の table: true でもよい） */
+  table?: ServiceTable;
+  /** この区画に添える図 */
+  figure?: ServiceFigureId;
   /**
    * この区画の話を、くわしく扱っている別のページ（区画の終わりに、リンクつきで1行ずつ案内する）。
    * 検索意図を分けたページ同士を、本文の文脈の中でつなぐために使う（同じ内容をこのページに書き足さない）。
@@ -63,6 +91,8 @@ export type ServiceTable = {
   head: string[];
   rows: string[][];
   note?: string;
+  /** スマホでは、行ごとに「見出し → 列の名前と中身」を縦に並べる（中身の文が長い表。横にスクロールさせない） */
+  stack?: boolean;
 };
 
 /** 本文に置く写真。caption を書かない写真は「イメージ」と表示される（当社の現場の写真には、その旨を caption に書く） */
@@ -163,7 +193,7 @@ export type Service = {
   /** 相談のきっかけ・症状 */
   worries: string[];
   /** 対応している工事 */
-  menu: { title: string; body: string }[];
+  menu: MenuItem[];
   /** 選び方・交換時期・工程などの解説 */
   guides: ServiceGuide[];
   table?: ServiceTable;
@@ -176,10 +206,13 @@ export type Service = {
   note: { label: string; text: string };
   /**
    * 戸塚区・横浜市でこの工事を頼むときの話（このページだけの内容）。
-   * more は、区画の終わりに案内する、くわしく扱っている別のページ（guides の more と同じ書き方）
+   * more は、区画の終わりに案内する、くわしく扱っている別のページ（guides の more と同じ書き方）。
+   * chart は、戸塚区の統計のグラフ（data/housing-stats.ts。同じグラフを2つのページに出さない）
    */
-  local: { heading: string; body: string[]; more?: GuideMore[] };
+  local: { heading: string; body: string[]; chart?: StatChart; more?: GuideMore[] };
   faqs: ServiceFaq[];
+  /** 出典（公式のページで確かめた数字・決まりを書いたページだけ。ページの最後に一覧で出す） */
+  sources?: SourceRef[];
   /** 本文の区画の順番と見せ方 */
   layout: ServiceBlock[];
   /** 関連サービスのスラッグ */

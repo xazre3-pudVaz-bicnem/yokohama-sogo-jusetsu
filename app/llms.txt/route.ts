@@ -1,5 +1,5 @@
 import { publishedAreas } from "@/data/areas";
-import { mainServices, servicePath } from "@/data/services";
+import { mainServices, servicePath, withChildren } from "@/data/services";
 import { AIRCON_SERVICES, BOILER_SERVICES, SOLAR_SERVICES } from "@/data/specialty";
 import { SUBSIDY_2027_PATH } from "@/data/subsidy-2027";
 import { works } from "@/data/works";
@@ -54,7 +54,7 @@ export async function GET(): Promise<Response> {
     "- 料金表・施工件数・資格・保証の年数は、このサイトに載せていない",
     "",
     "## サービス",
-    ...mainServices.map((x) => link(x.name, servicePath(x), `${x.summary}${note(x.slug)}`)),
+    ...withChildren(mainServices).map((x) => link(x.name, servicePath(x), `${x.summary}${note(x.slug)}`)),
     "",
     "## 同じ会社の専門サイト",
     ...sites.map((x) => `- [${x.name}](${x.url}): ${x.about}`),

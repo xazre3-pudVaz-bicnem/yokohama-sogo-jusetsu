@@ -1,8 +1,11 @@
+import { HOUSING_SURVEY_SOURCES, totsukaWorksChart } from "../housing-stats";
 import type { Service } from "./types";
 
 /**
  * 住宅リフォーム
  * 取りにいく検索語と検索意図は data/seo-keyword-map.ts に書く（1つの検索意図は、1つの URL だけが担当する）。
+ * 下のページ（2026-12-27 から）：浴室（/service/reform/bathroom）、キッチン（/service/reform/kitchen）、洗面台・洗面所（/service/reform/washroom）。
+ * このページは、まとめて頼むとき・進め方・マンションの確認を受け持ち、場所ごとの工程・日数・サイズは下のページに書く。
  * 書かないこと：便器の選び方（/service/toilet）、コンロ・レンジフード単体の交換（/service/kitchen-equipment）、塗装（/service/exterior-painting）、
  *              内窓と窓の交換のくわしい説明（/service/window）、畳・襖の張り替えのくわしい説明（/service/tatami）
  */
@@ -25,7 +28,7 @@ export const reform: Service = {
   },
   h1: "横浜市戸塚区の住宅リフォーム",
   lead: "キッチン・浴室・洗面・トイレの水まわりと、内装・収納のリフォームを行っています。解体、配管、電気、仕上げと職種の分かれる工事を、住宅設備の工事を軸に、解体から仕上げまでまとめてお引き受けします。",
-  updatedAt: "2026-12-26",
+  updatedAt: "2026-12-27",
   seeAlso: [
     { service: "window", text: "内窓の設置と窓の交換" },
     { service: "tatami", text: "畳と襖の張り替え（琉球畳への張り替えを含む）" },
@@ -42,14 +45,17 @@ export const reform: Service = {
     {
       title: "キッチンのリフォーム",
       body: "システムキッチンの入れ替え、コンロ・レンジフード・水栓の交換、カップボード（食器棚）の設置に対応します。配管と電気の位置を確認して、収まるプランを決めます。",
+      service: "kitchen",
     },
     {
       title: "浴室のリフォーム",
-      body: "ユニットバスの入れ替えや、浴室暖房乾燥機の取り付け・交換に対応します。冬場の寒さへの対策も合わせてご相談いただけます。",
+      body: "ユニットバスの入れ替え、タイル張りの浴室からユニットバスへの工事、浴室暖房乾燥機の取り付け・交換に対応します。冬場の寒さへの対策も合わせてご相談いただけます。",
+      service: "bathroom",
     },
     {
       title: "洗面・トイレのリフォーム",
       body: "洗面化粧台の交換、トイレの交換と床・壁紙の張り替えです。水まわりを同じ日程にまとめると、養生や片付けが一度で済みます。",
+      service: "washroom",
     },
     {
       title: "内装・収納",
@@ -134,9 +140,11 @@ export const reform: Service = {
   local: {
     heading: "戸塚区でリフォームを頼むときに",
     body: [
+      "2023年の国の調査では、戸塚区の持ち家のうち、2019年からの約5年間に台所・トイレ・浴室・洗面所を直した家は1万2,600戸でした。屋根・外壁の9,900戸、内装の6,260戸よりも多く、区内の持ち家でいちばん多く行われた工事です。",
       "戸塚区は、古くからの住宅地と、駅前の再開発で建ったマンションが同居するまちです。築年数を重ねた戸建てでは水まわりの入れ替えや冬の寒さへの対策が、マンションでは管理規約に沿った設備の更新が、検討の中心になります。",
       "高低差や階段のある敷地では、資材の搬入と廃材の搬出に人手がかかります。横浜総合住設は戸塚区深谷町にオフィスがあり、現地調査で搬入の経路と駐車の場所まで確認したうえで、工程を組みます。",
     ],
+    chart: totsukaWorksChart,
   },
   faqs: [
     {
@@ -166,6 +174,7 @@ export const reform: Service = {
       a: "リフォームに伴う解体工事は、当社で行います。解体から設備の取り付け、内装の仕上げまで一貫して対応します。",
     },
   ],
+  sources: [HOUSING_SURVEY_SOURCES.works],
   layout: [
     { type: "signs", heading: "リフォームを考えるきっかけ" },
     { type: "menu", heading: "リフォームの施工範囲", variant: "photo" },

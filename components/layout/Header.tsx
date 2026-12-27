@@ -17,10 +17,11 @@ import { Phrase, phrases } from "@/components/ui/Phrase";
  *
  * サービスの一覧（メガメニュー）の組み方
  * - 文字と細い線だけで組む（アイコンや色分けは使わない）。
- * - サービスの数は分類ごとに違う（6・3・1・1・2）。列の高さをそろえるため、
- *   数の多い「住宅設備」は2列に分け、数の少ない「外装」と「リフォーム」は1つの列に重ねる。
+ * - サービスの数は分類ごとに違う（7・3・2・6・2）。列の高さをそろえるため、
+ *   数の多い「住宅設備」は2列に分け、数の少ない「外装」と「外構・解体」は1つの列に重ねる。
+ *   「リフォーム」は、下のページ（浴室・キッチン・洗面）が入って6つになったので、1つの列を使う（2026-12-27）。
  */
-const MEGA_COLUMNS: string[][] = [["equipment"], ["energy"], ["exterior", "reform"], ["site"]];
+const MEGA_COLUMNS: string[][] = [["equipment"], ["energy"], ["exterior", "site"], ["reform"]];
 
 /** スマホのメニューの項目。MobileMenu は "use client" なので、文字はここ（サーバー側）で文節に区切って渡す（BudouX をブラウザに送らない） */
 const withParts = (links: { href: string; label: string }[]) => links.map((l) => ({ href: l.href, parts: phrases(l.label) }));
@@ -106,7 +107,7 @@ export function Header() {
                                 {ids.map((id) => {
                                   const cat = category(id);
                                   if (!cat) return null;
-                                  const wide = cat.links.length > 4;
+                                  const wide = cat.id === "equipment";
                                   return (
                                     <div key={cat.id}>
                                       <p className="border-b-2 border-brand-500 pb-2 font-heading text-[0.8125rem] font-bold tracking-[0.08em] text-brand-700">{cat.name}</p>

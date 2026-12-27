@@ -28,7 +28,11 @@ export const other: Service = {
   h1: "横浜市戸塚区の浴室暖房乾燥機の交換・カップボード・水栓の工事",
   lead: "浴室暖房乾燥機、カップボード、水栓、コンセントやスイッチ、屋根裏の配線など、ほかのページに当てはまらない設備まわりの工事をまとめています。どこに頼めばよいか分からない工事も、内容をうかがって、できる方法をお答えします。",
   updatedAt: "2026-12-26",
-  seeAlso: [{ service: "window", text: "内窓の設置と窓の交換" }],
+  seeAlso: [
+    { service: "bathroom", text: "ユニットバスの入れ替えと、タイル張りの浴室の工事" },
+    { service: "washroom", text: "洗面台の交換と、洗面所の床・壁紙の張り替え" },
+    { service: "window", text: "内窓の設置と窓の交換" },
+  ],
   worries: [
     "浴室暖房乾燥機が動かない、音が大きい",
     "冬の浴室と脱衣所が寒い",
@@ -145,7 +149,7 @@ export const other: Service = {
     { type: "cost" },
     { type: "local" },
   ],
-  related: ["water-heater", "air-conditioner", "reform", "window"],
+  related: ["bathroom", "kitchen", "washroom", "window", "water-heater", "air-conditioner"],
   blogClusters: ["housing-equipment", "reform"],
   specialtySite: null,
 };

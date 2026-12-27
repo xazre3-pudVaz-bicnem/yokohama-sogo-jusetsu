@@ -463,6 +463,60 @@
 - 相模原市と接しているのは、北側が東京都町田市・八王子市・檜原村、西側が山梨県上野原市・道志村、南側が山北町・清川村・愛川町・厚木市・座間市・大和市（相模原市文化財保存活用地域計画）。
 - 市内の主な駅：JR横浜線の橋本・相模原・矢部・淵野辺・古淵、JR相模線の橋本・南橋本・上溝・番田・原当麻・下溝・相武台下、小田急線の相模大野・東林間・小田急相模原、京王相模原線の橋本、JR中央本線の相模湖・藤野。
 
+## 浴室・キッチン・洗面所の入れ替え（メーカーの案内。2026年に確認）
+出典: https://jp.toto.com/reform/library/start/spaceinfo/bathpoint/
+出典: https://jp.toto.com/reform/library/start/spaceinfo/bathterm/
+出典: https://jp.toto.com/reform/library/start/spaceinfo/bathpointmeasure/
+出典: https://jp.toto.com/reform/library/neue/article26/
+出典: https://jp.toto.com/reform/library/neue/article35/
+出典: https://trs.jp.toto.com/blog/62/post_2156-bathroom-renovation-point-size
+出典: https://cleanup.jp/bath/reform/
+出典: https://sumai.panasonic.jp/bathroom/article/01.html
+出典: https://sumai.panasonic.jp/sumai_create/hiyou/bath/
+出典: https://www.pref.kanagawa.jp/docs/r7b/cnt/f370214/301212.html
+出典: https://jp.toto.com/reform/library/start/spaceinfo/kitchenpoint/
+出典: https://jp.toto.com/reform/library/start/spaceinfo/kitchenterm/
+出典: https://jp.toto.com/reform/library/start/spaceinfo/kitchenpointmeasure/
+出典: https://jp.toto.com/reform/library/neue/article34/
+出典: https://cleanup.jp/select/reform/article-170/
+出典: https://cleanup.jp/select/reform/article-184/
+出典: https://cleanup.jp/kitchen/choice.shtml
+出典: https://sumai.panasonic.jp/sumai_create/hint/0308cat008.html
+出典: https://jp.toto.com/reform/library/start/spaceinfo/groompoint/
+出典: https://jp.toto.com/reform/library/start/spaceinfo/groompointterm/
+出典: https://jp.toto.com/reform/library/start/spaceinfo/groompointmeasure/
+出典: https://www.lixil.co.jp/square/articles/087/
+確認日: 2026-12-27
+
+- 使っているページ：`/service/reform/bathroom`・`/service/reform/kitchen`・`/service/reform/washroom`。日数・寸法は、どれもメーカーの一般的な目安として書く。当社の工期・価格・取扱メーカーは確認できていない。
+- 浴室の工事の日数の目安：在来工法（タイル張りなど）の浴室からユニットバスは、TOTO 4〜8日、クリナップ 4〜8日、パナソニック 約1週間。ユニットバスからユニットバスは、TOTO 2〜6日、クリナップ 2〜6日、パナソニック 3〜5日。浴室と洗面所をまとめては、TOTO 3〜12日。
+- TOTO の浴室の工程の例は7日間：1日目に養生・解体・給排水などの配管、2〜4日目に床のコンクリート（打って、固まるのを待つ）、5日目に搬入と組み立て、6日目に入口まわりの壁と内装、7日目に確認と引き渡し。解体・配管・組み立てのときは断水の時間がある。
+- ユニットバスの大きさは4桁の数字で表す。前の2桁が内側の幅、後ろの2桁が奥行きで、10cm単位（1616は160cm×160cm）。戸建てで多いのは1616（1坪）、マンションでは1418など。クリナップは、マンション向けに1418、戸建て向けに1616・1818を挙げている。
+- ユニットバスは、壁と柱の内側に組み立てるので、そのためのゆとりが要る。同じ場所に入れ替えると、いまの浴室より一回り小さくなることがある。窓の開け閉めや、天井の梁も確かめる。
+- ユニットバスは、建物とのあいだにできる空間が断熱の層になる（TOTO）。
+- 神奈川県は、冬の入浴中の事故を防ぐために、入る前に脱衣所と浴室を暖めること、湯の温度は41℃以下、湯につかる時間は10分までを目安にすることを挙げている。
+- キッチンの工事の日数の目安：交換だけなら TOTO 2〜4日、パナソニック 約3日〜1週間（キッチンが使えないのは約2日）。壁や床の内装まで行うと TOTO 2〜6日。場所や間取りを変えると TOTO 5日から、パナソニック 約2週間〜1か月。
+- クリナップの説明では、キッチンを発注してから取り付けを始めるまでに約2〜3週間、解体から引き渡しまでに約1週間かかる例を挙げている。
+- TOTO のキッチンの工程の例は5日間：1日目に養生・解体・配管、2日目に下地、3日目に搬入と組み立て、4日目に壁と床の仕上げ、5日目に確認と引き渡し。
+- キッチンの高さの目安は「身長÷2＋5cm」。JIS の規格の高さは80・85・90・95cm。レンジフードは、コンロの面から80cm以上離して付ける。
+- キッチンの幅（間口）は「間口2550」のように mm で書き、2550は255cm。I型の幅は180〜300cm、奥行きは60cmか65cmが中心（クリナップ）。通路は80cm〜1m20cm（TOTO）。
+- 洗面所の工事の日数の目安：洗面化粧台の交換だけなら TOTO 半日〜1日、LIXIL は最短で約半日。洗面所をまるごとなら TOTO 1〜4日。TOTO の工程の例は3日間（1日目に解体・配管・電気、2日目に床と壁、3日目に取り付けと引き渡し）。
+- 洗面台の幅も「間口750」のように mm で書き、750は75cm。取り替える前に、給排水の管の位置（壁からか床からか）と、鏡の照明の電源の位置を確かめる（TOTO・LIXIL）。
+
+## 戸塚区の持ち家の改修と設備の統計（2023年の調査）
+出典: https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/kekka/jutaku/r05/kouzou.html
+出典: https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/kekka/jutaku/r05/jutaku-setai.html
+確認日: 2026-12-27
+
+- 数字は `data/housing-stats.ts` と同じ。片方だけ直さない。元は総務省の「令和5年住宅・土地統計調査」（2023年10月1日現在）で、横浜市が区ごとに公開している表。標本調査から推計した数なので、内訳を足しても合計と一致しないことがある。
+- 戸塚区の持ち家は82,970戸（一戸建て45,710戸、共同住宅36,780戸）。
+- 2019年から2023年9月までに工事をした持ち家：台所・トイレ・浴室・洗面所の改修12,600戸（一戸建て6,520戸、共同住宅6,030戸）、屋根・外壁等9,900戸、天井・壁・床等の内装6,260戸、増築・間取りの変更1,830戸、窓・壁等の断熱・結露防止1,770戸、壁・柱・基礎等の補強740戸（第156-2表・第157-2表）。
+- 建った時期ごとの「水まわりを直した家／持ち家」：1970年まで830／4,020、1971〜80年2,770／11,110、1981〜90年2,960／14,490、1991〜2000年2,950／14,080、2001〜05年1,340／11,190、2006〜10年680／9,000、2011〜15年230／7,250、2016〜20年370／6,790。
+- 浴室の設備のある持ち家（専用住宅）：一戸建て45,320戸のうち、浴室暖房乾燥機15,370戸・またぎやすい高さの浴槽12,680戸・浴室の手すり14,470戸。共同住宅36,780戸のうち、それぞれ20,400戸・17,560戸・17,460戸（第25-2表）。
+- 窓：二重以上のサッシか複層ガラスの窓が、ひとつも無い持ち家は49,610戸（すべての窓にある家16,140戸、一部の窓にある家17,220戸）。建った時期ごとの「ひとつも無い家／持ち家」：1970年まで3,220／4,020、1971〜80年7,780／11,110、1981〜90年10,780／14,490、1991〜2000年9,900／14,080、2001〜05年5,900／11,190、2006〜10年4,160／9,000、2011〜15年2,460／7,250、2016〜20年2,900／6,790（第30-2表）。
+- 一戸建ての持ち家45,710戸のうち、2019年から2023年9月までに屋根・外壁等を直した家は8,100戸（第157-2表）。
+- 次の調査は5年ごと（令和10年）。
+
 ## 太陽光の買取価格
 出典: https://www.enecho.meti.go.jp/category/saving_and_new/saiene/kaitori/fit_kakaku.html
 出典: https://www.meti.go.jp/press/2025/03/20260319004/20260319004.html

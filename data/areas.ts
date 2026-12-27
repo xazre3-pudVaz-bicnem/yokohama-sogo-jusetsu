@@ -1,4 +1,5 @@
-import type { FaqLink } from "@/data/services/types";
+import { HOUSING_SURVEY_SOURCES, totsukaAgeChart } from "@/data/housing-stats";
+import type { FaqLink, StatChart } from "@/data/services/types";
 import type { ImageKey } from "@/lib/images";
 import type { OfficeKey } from "@/lib/site";
 
@@ -41,6 +42,8 @@ export type Area = {
     heading: string;
     body: string[];
     items?: { title: string; body: string }[];
+    /** 公的な統計のグラフ（data/housing-stats.ts） */
+    chart?: StatChart;
     /** この区画の話を、くわしく扱っているページ（コラムなど）。リンク先の題名が分かる言葉で書く */
     link?: { href: string; label: string };
     /** 区画の中に、この拠点の住所と地図へのリンクを出す */
@@ -107,8 +110,11 @@ export const areas: Area[] = [
         heading: "昭和30年代から広がった住宅地",
         body: [
           "戸塚区では、昭和30年代に大都市の近郊へ人が移り住むようになってから、急速に住宅地が広がりました。古くからの幹線道路沿いや丘陵地の一部に、住宅地や大規模な団地が開発され、いまの街並みができています。昭和55年に東戸塚駅が開業し、その後、市営地下鉄が乗り入れて、駅の周辺でもまちづくりが進みました。",
+          "2023年の国の調査では、戸塚区の持ち家は8万2,970戸です（一戸建て4万5,710戸、マンションなどの共同住宅3万6,780戸）。2000年までに建った家が4万3,700戸で、半分を超えます。",
           "建てられてから年数を重ねた住まいでは、給湯器・水まわり・外壁の手入れの時期が重なってきます。ひとつずつ別の会社に頼むより、関係する工事をまとめて計画したほうが、足場や養生の手間を減らせます。",
         ],
+        chart: totsukaAgeChart,
+        link: { href: "/service/reform", label: "住宅リフォーム（進め方と優先順位、戸塚区で多い工事）" },
       },
       {
         id: "color",
@@ -178,6 +184,16 @@ export const areas: Area[] = [
         service: "reform",
         title: "戸塚区のリフォーム",
         body: "駅から離れた住宅地では、資材を運ぶ車を停める場所と、玄関までの階段が工事の段取りを左右します。現地調査で搬入の経路を確認し、解体から仕上げまでを一貫して行います。",
+      },
+      {
+        service: "bathroom",
+        title: "戸塚区の浴室リフォーム",
+        body: "一戸建ての持ち家で、浴室暖房乾燥機がある家は約3軒に1軒です（2023年の国の調査）。冬の寒さが気になる浴室は、窓・暖房・ユニットバスへの入れ替えの、どれが合うかを現地で見ます。浴槽や壁のパネルを運ぶ階段の幅と曲がり角も測ります。",
+      },
+      {
+        service: "kitchen",
+        title: "戸塚区のキッチンリフォーム",
+        body: "区内には、都市ガスの家とLPガスの家の両方があります。コンロはガスの種類で製品が違い、IHに替えるなら専用の電気の回路が要ります。キッチンを入れ替えるときは、ガスと電気を先に確かめてから、幅と高さを決めます。",
       },
       {
         service: "garden",
@@ -254,9 +270,11 @@ export const areas: Area[] = [
       { label: "横浜市：戸塚区の建築協定", url: "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/toshiseibi/plan-rule/kyotei/kubetsu/totsuka/totsuka.html", checkedAt: "2026-12-26" },
       { label: "横浜市：風致地区", url: "https://www.city.yokohama.lg.jp/business/bunyabetsu/kenchiku/kankyo-shoene/huuti/huuti.html", checkedAt: "2026-12-26" },
       { label: "国土地理院：全国都道府県市区町村別面積調", url: "https://www.gsi.go.jp/KOKUJYOHO/MENCHO-title.htm" },
+      HOUSING_SURVEY_SOURCES.works,
+      HOUSING_SURVEY_SOURCES.equipment,
     ],
     checkedAt: "2026-10-06",
-    updatedAt: "2026-12-26",
+    updatedAt: "2026-12-27",
   },
   {
     slug: "yokohama",

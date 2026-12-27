@@ -76,7 +76,10 @@ for (const [stamp, key, region] of PHOTOS) {
 }
 
 // Codex の画像生成で作ったイメージ写真（当社の現場の写真が無いサービスの冒頭に使う。「写真はイメージです」と添える）
-const PHOTOS_GEN = [["window-inner.png", "photos/window-inner"]];
+const PHOTOS_GEN = [
+  ["window-inner.png", "photos/window-inner"],
+  ["bath-unit.png", "photos/bath-unit"],
+];
 const photoGenDir = path.join(ROOT, "assets", "source", "photos-gen");
 for (const [file, key] of PHOTOS_GEN) {
   await emit(key, sharp(path.join(photoGenDir, file)).resize({ width: 1672, withoutEnlargement: true }), { quality: 86 });

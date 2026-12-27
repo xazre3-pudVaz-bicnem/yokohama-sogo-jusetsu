@@ -4,13 +4,15 @@ import { WorkCard, WorkFeature } from "@/components/cards/WorkCard";
 import { NextSubsidy } from "@/components/sections/NextSubsidy";
 import { SpecialtySiteBanner } from "@/components/sections/SpecialtySiteBanner";
 import { SubsidyCaution, SubsidyNote } from "@/components/sections/SubsidyNote";
+import { ServiceFigure } from "@/components/service/ServiceFigures";
 import { FieldNote } from "@/components/ui/FieldNote";
 import { Icon } from "@/components/ui/Icon";
 import { Illust, PhotoFill } from "@/components/ui/Photo";
 import { Phrase } from "@/components/ui/Phrase";
 import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
-import type { Service } from "@/data/services";
-import type { BlockPhoto, ServiceBlock, ServiceGuide } from "@/data/services/types";
+import { StatBars } from "@/components/ui/StatBars";
+import { getService, servicePath, type Service } from "@/data/services";
+import type { BlockPhoto, GuideItem, MenuItem, ServiceBlock, ServiceGuide, ServiceTable } from "@/data/services/types";
 import type { Subsidy } from "@/data/subsidies";
 import { workListPath, type Work } from "@/data/works";
 import { isContactFormShown } from "@/lib/contact";
@@ -99,7 +101,30 @@ function Fig({ photo, sizes, aspect, frame }: { photo: BlockPhoto; sizes: string
   );
 }
 
-type Item = { title: string; body: string };
+type Item = GuideItem & Pick<MenuItem, "service">;
+
+/** 対応工事の行の終わりに出す、くわしいページへのリンク（menu の service があるときだけ） */
+function MenuItemLink({ slug }: { slug?: string }) {
+  const target = slug ? getService(slug) : undefined;
+  if (!target) return null;
+  return (
+    <Link href={servicePath(target)} className="link-arrow mt-1 !text-sm">
+      <span>
+        <Phrase>{`${target.name}のページ`}</Phrase>
+      </span>
+      <Icon name="arrowRight" className="size-3.5" />
+    </Link>
+  );
+}
+
+/** 題名の横の短い札（「水を止める時間あり」など） */
+function ItemTag({ children }: { children: string }) {
+  return (
+    <span className="tag !bg-sun-100 !text-navy-900">
+      <Phrase>{children}</Phrase>
+    </span>
+  );
+}
 
 /** 1枚の白いパネルの中に、見出しと説明の行を点線で区切って並べる */
 function ItemRows({ items, stacked = false }: { items: Item[]; stacked?: boolean }) {
@@ -110,7 +135,10 @@ function ItemRows({ items, stacked = false }: { items: Item[]; stacked?: boolean
           <h3 className="text-base font-bold leading-[1.75]">
             <Phrase>{it.title}</Phrase>
           </h3>
-          <p className={`text-[0.9375rem] leading-[1.95] ${stacked ? "mt-1.5" : ""}`}>{it.body}</p>
+          <div className={stacked ? "mt-1.5" : ""}>
+            <p className="text-[0.9375rem] leading-[1.95]">{it.body}</p>
+            <MenuItemLink slug={it.service} />
+          </div>
         </li>
       ))}
     </ul>
@@ -129,6 +157,7 @@ function ItemCards({ items }: { items: Item[] }) {
             <Phrase>{it.title}</Phrase>
           </h3>
           <p className="mt-2 text-[0.9375rem] leading-[1.9]">{it.body}</p>
+          <MenuItemLink slug={it.service} />
         </li>
       ))}
     </ul>
@@ -161,15 +190,29 @@ function PhotoSteps({ items, photos }: { items: Item[]; photos: BlockPhoto[] }) 
   );
 }
 
-/** 番号つきの手順（順番のある工程だけに使う）。番号の丸を、縦の線でつなぐ */
+/**
+ * 番号つきの手順（順番のある工程だけに使う）。番号の丸を、縦の線でつなぐ。
+ * 日にち（day）のある工程は、番号の代わりに小さな丸を置き、日にちを札で出す（「3番目」と「5日目」が並ぶと、読み違えるため）
+ */
 function ItemSteps({ items }: { items: Item[] }) {
+  const byDay = items.some((it) => it.day);
   return (
     <ol className="relative" {...reveal(60)}>
       {items.map((it, i) => (
-        <li key={it.title} className="relative flex gap-4 pb-4 last:pb-0 sm:gap-5">
-          {i < items.length - 1 && <span className="absolute bottom-0 left-[1.0625rem] top-9 w-0.5 bg-brand-200" aria-hidden="true" />}
-          <span className="num relative grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 text-base font-semibold text-white shadow-card">{i + 1}</span>
+        <li key={it.title} className={`relative flex pb-4 last:pb-0 ${byDay ? "gap-3 sm:gap-4" : "gap-4 sm:gap-5"}`}>
+          {i < items.length - 1 && <span className={`absolute bottom-0 w-0.5 bg-brand-200 ${byDay ? "left-[0.4375rem] top-7" : "left-[1.0625rem] top-9"}`} aria-hidden="true" />}
+          {byDay ? (
+            <span className="relative mt-6 size-4 shrink-0 rounded-full border-4 border-brand-600 bg-white" aria-hidden="true" />
+          ) : (
+            <span className="num relative grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 text-base font-semibold text-white shadow-card">{i + 1}</span>
+          )}
           <div className="card card-line flex-1 px-5 py-4">
+            {(it.day || it.tag) && (
+              <p className="mb-1.5 flex flex-wrap items-center gap-2">
+                {it.day && <span className="tag num">{it.day}</span>}
+                {it.tag && <ItemTag>{it.tag}</ItemTag>}
+              </p>
+            )}
             <h3 className="text-base font-bold leading-[1.7]">
               <Phrase>{it.title}</Phrase>
             </h3>
@@ -201,9 +244,64 @@ function CheckList({ items, cols = false }: { items: string[]; cols?: boolean })
   );
 }
 
-function SpecTable({ service }: { service: Service }) {
-  const t = service.table;
+/** スマホで1〜2行に収まる短い中身は、語の途中で折らない（長い文はふつうの折り返しのまま） */
+const SHORT_CELL = 20;
+
+/**
+ * 文の長い表（stack: true）。PC は表のまま、スマホ（640px 未満）は行ごとに「見出し → 列の名前と中身」を縦に並べる（app/globals.css の .table-stack）。
+ * display を変えると、ブラウザによっては表の役割が読み上げに伝わらなくなるので、role を付けておく
+ */
+function StackTable({ table: t }: { table: ServiceTable }) {
+  return (
+    <div className="table-wrap">
+      <table className="table-spec table-stack" role="table" aria-label={t.caption}>
+        <thead role="rowgroup">
+          <tr role="row">
+            {t.head.map((h) => (
+              <th key={h} scope="col" role="columnheader">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {t.rows.map((r) => (
+            <tr key={r[0]} role="row">
+              {r.map((c, i) =>
+                i === 0 ? (
+                  <th key={i} scope="row" role="rowheader">
+                    <Phrase>{c}</Phrase>
+                  </th>
+                ) : (
+                  <td key={i} role="cell">
+                    <span className="stack-label" aria-hidden="true">
+                      <Phrase>{t.head[i]}</Phrase>
+                    </span>
+                    <span>{c.length <= SHORT_CELL ? <Phrase>{c}</Phrase> : c}</span>
+                  </td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function SpecTable({ table: t }: { table?: ServiceTable }) {
   if (!t) return null;
+  if (t.stack) {
+    return (
+      <div className="mt-10" {...reveal()}>
+        <p className="mb-3 font-heading text-[0.9375rem] font-bold text-navy-900">
+          <Phrase>{t.caption}</Phrase>
+        </p>
+        <StackTable table={t} />
+        {t.note && <p className="mt-3 text-[0.8125rem] leading-relaxed text-ink-mute">{t.note}</p>}
+      </div>
+    );
+  }
   return (
     <div className="mt-10" {...reveal()}>
       <p className="mb-3 font-heading text-[0.9375rem] font-bold text-navy-900">
@@ -272,14 +370,14 @@ function GuideMoreLinks({ links }: { links: GuideMoreLink[] }) {
             <>
               コラム「
               <Link href={l.href} className="text-link">
-                {l.label}
+                <Phrase>{l.label}</Phrase>
               </Link>
               」にまとめています。
             </>
           ) : (
             <>
               <Link href={l.href} className="text-link">
-                {l.label}
+                <Phrase>{l.label}</Phrase>
               </Link>
               にまとめています。
             </>
@@ -305,6 +403,8 @@ function GuideBlock({
   lazy: boolean;
   more: GuideMoreLink[];
 }) {
+  const table = guide.table ?? (block.table ? service.table : undefined);
+  const figure = guide.figure ? <ServiceFigure id={guide.figure} /> : null;
   const signs = block.signs ? (
     <div className="card mt-6 border-2 border-brand-200 px-5 py-4 sm:px-7" {...reveal(80)}>
       <p className="mb-1">
@@ -318,9 +418,10 @@ function GuideBlock({
     return (
       <Shell id={guide.id} tone={tone} lazy={lazy}>
         <SectionSplit heading={<SectionHeading id={guide.id} title={guide.heading} lead={guide.intro} />}>
+          {figure}
           <ItemRows items={guide.items} stacked />
           {signs}
-          {block.table && <SpecTable service={service} />}
+          <SpecTable table={table} />
           <GuideMoreLinks links={more} />
         </SectionSplit>
       </Shell>
@@ -329,6 +430,7 @@ function GuideBlock({
 
   if (block.variant === "steps") {
     const photos = block.photos ?? [];
+    const tall = photos.length === 2 && guide.items.length >= 4;
     // 写真が工程と同じ枚数あるときは、工程ごとに写真を付ける
     if (photos.length === guide.items.length) {
       return (
@@ -337,7 +439,7 @@ function GuideBlock({
           <div className="mt-10">
             <PhotoSteps items={guide.items} photos={photos} />
           </div>
-          {block.table && <SpecTable service={service} />}
+          <SpecTable table={table} />
           <GuideMoreLinks links={more} />
         </Shell>
       );
@@ -350,14 +452,15 @@ function GuideBlock({
             <ItemSteps items={guide.items} />
           </div>
           {photos.length > 0 && (
-            <div className={`grid content-start gap-x-4 gap-y-5 lg:col-span-5 ${photos.length > 1 ? "grid-cols-2" : ""}`} {...reveal(100, "right")}>
+            // 工程が4つ以上で写真が2枚のときは、広い画面で縦に並べる（左の工程の長さに合わせて、写真を大きく見せる）
+            <div className={`grid content-start gap-x-4 gap-y-5 lg:col-span-5 ${photos.length > 1 ? `grid-cols-2 ${tall ? "lg:grid-cols-1" : ""}` : ""}`} {...reveal(100, "right")}>
               {photos.map((p) => (
-                <Fig key={p.image} photo={p} sizes={photos.length > 1 ? "(min-width: 1024px) 19vw, 50vw" : "(min-width: 1024px) 38vw, 100vw"} aspect="aspect-[4/3]" />
+                <Fig key={p.image} photo={p} sizes={photos.length > 1 && !tall ? "(min-width: 1024px) 19vw, 50vw" : photos.length > 1 ? "(min-width: 1024px) 38vw, 50vw" : "(min-width: 1024px) 38vw, 100vw"} aspect="aspect-[4/3]" />
               ))}
             </div>
           )}
         </div>
-        {block.table && <SpecTable service={service} />}
+        <SpecTable table={table} />
         <GuideMoreLinks links={more} />
       </Shell>
     );
@@ -371,6 +474,7 @@ function GuideBlock({
           <div className="lg:col-span-7">
             <SectionHeading id={guide.id} title={guide.heading} lead={guide.intro} />
             <div className="mt-7">
+              {figure}
               <ItemRows items={guide.items} stacked />
             </div>
             {signs}
@@ -381,7 +485,7 @@ function GuideBlock({
             ))}
           </div>
         </div>
-        {block.table && <SpecTable service={service} />}
+        <SpecTable table={table} />
         <GuideMoreLinks links={more} />
       </Shell>
     );
@@ -391,10 +495,11 @@ function GuideBlock({
     <Shell id={guide.id} tone={tone} lazy={lazy}>
       <SectionHeading id={guide.id} title={guide.heading} lead={guide.intro} />
       <div className="mt-9">
+        {figure}
         <ItemCards items={guide.items} />
       </div>
       {signs}
-      {block.table && <SpecTable service={service} />}
+      <SpecTable table={table} />
       <GuideMoreLinks links={more} />
     </Shell>
   );
@@ -563,7 +668,7 @@ export function ServiceBlockView({
               {isContactFormShown() ? (
                 <>
                   ご依頼は
-                  <Link href={contactHref(service.slug)} className="text-link">
+                  <Link href={contactHref(service.parent ?? service.slug)} className="text-link">
                     お問い合わせフォーム
                   </Link>
                   ・お電話{lineUrl() ? "・LINE" : ""}でお受けしています。
@@ -667,6 +772,7 @@ export function ServiceBlockView({
                 <p key={p.slice(0, 16)}>{p}</p>
               ))}
             </div>
+            {service.local.chart && <StatBars chart={service.local.chart} className="mt-6" />}
             <GuideMoreLinks links={localMore} />
             <p className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3" {...reveal(100)}>
               <Link href="/area/totsuka" className="btn btn-navy btn-sm">

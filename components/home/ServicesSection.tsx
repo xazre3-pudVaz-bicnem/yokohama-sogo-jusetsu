@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
 import { Phrase } from "@/components/ui/Phrase";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { getService, mainServices, servicePath, type ServiceCategoryId } from "@/data/services";
+import { getService, mainServices, servicePath, services, withChildren, type ServiceCategoryId } from "@/data/services";
 import { AIRCON_PAGES, BOILER_PAGES, SOLAR_PAGES } from "@/data/specialty";
 import { homeDigest, SUBSIDY_2027_PATH, SUBSIDY_2027_UPDATED } from "@/data/subsidy-2027";
 import { reveal } from "@/lib/reveal";
@@ -29,6 +29,8 @@ type Block = {
   title: string;
   body: string;
   categories: ServiceCategoryId[];
+  /** 画面の外にあるあいだの仮の高さ（スマホ・タブレット・PC の実際の高さ。並ぶ数を変えたら測り直す） */
+  size?: string;
 };
 
 const BLOCKS: Block[] = [
@@ -45,6 +47,7 @@ const BLOCKS: Block[] = [
     title: "省エネ・創エネ設備",
     body: "ハイブリッド給湯器、太陽光発電、蓄電池の設置です。屋根の向き、設置スペース、いまの電気とガスの使い方を確かめたうえで、合う機器をご提案します。",
     categories: ["energy"],
+    size: "[contain-intrinsic-size:auto_1050px] sm:[contain-intrinsic-size:auto_780px] lg:[contain-intrinsic-size:auto_530px]",
   },
   {
     id: "exterior",
@@ -52,6 +55,7 @@ const BLOCKS: Block[] = [
     title: "外装・リフォーム・外構",
     body: "外壁・屋根の塗装、水まわりと内装のリフォーム、内窓の設置と窓の交換、畳・襖の張り替え、リフォームに伴う解体、庭木の手入れやウッドデッキの設置です。解体・設備・仕上げを同じ窓口でお受けするので、工程ごとに話を伝え直す手間がかかりません。",
     categories: ["exterior", "reform", "site"],
+    size: "[contain-intrinsic-size:auto_1310px] sm:[contain-intrinsic-size:auto_745px] lg:[contain-intrinsic-size:auto_550px]",
   },
 ];
 
@@ -62,10 +66,10 @@ const BLOCKS: Block[] = [
 const PINS: { slug: string; label: string; x: number; y: number }[] = [
   { slug: "solar", label: "太陽光発電", x: 52, y: 13 },
   { slug: "exterior-painting", label: "外壁塗装", x: 13, y: 33 },
-  { slug: "other", label: "浴室暖房乾燥機", x: 33, y: 24 },
+  { slug: "bathroom", label: "浴室", x: 31, y: 35 },
   { slug: "reform", label: "リフォーム", x: 64, y: 30 },
   { slug: "window", label: "窓・内窓", x: 85, y: 24 },
-  { slug: "kitchen-equipment", label: "コンロ・レンジフード", x: 30, y: 53 },
+  { slug: "kitchen", label: "キッチン", x: 38, y: 66 },
   { slug: "air-conditioner", label: "エアコン", x: 60, y: 47 },
   { slug: "toilet", label: "トイレ", x: 72, y: 62 },
   { slug: "water-heater", label: "給湯器", x: 83, y: 47 },
@@ -83,7 +87,7 @@ export function ServicesSection() {
           eyebrow="サービス"
           title="事業内容"
           align="center"
-          lead={`給湯器やエアコンの交換から、太陽光発電、外壁の塗り替え、リフォーム、庭の手入れまで、${mainServices.length}の工事をお引き受けしています。どの工事も、現地で設置場所と使い方を確認してからご提案します。`}
+          lead={`給湯器やエアコンの交換から、太陽光発電、外壁の塗り替え、リフォーム、庭の手入れまで、${services.length}の工事をお引き受けしています。どの工事も、現地で設置場所と使い方を確認してからご提案します。`}
         />
 
         {/* 家の断面のイラスト（家の中から外まわりまで、どこを頼めるか） */}
@@ -111,11 +115,12 @@ export function ServicesSection() {
         </figure>
 
         <div className="mt-14 space-y-14 lg:mt-20 lg:space-y-20">
-          {BLOCKS.map((b, i) => {
-            const list = mainServices.filter((s) => b.categories.includes(s.category));
+          {BLOCKS.map((b) => {
+            // 住宅リフォームの下のページ（浴室・キッチン・洗面）も、親のすぐあとに並べる
+            const list = withChildren(mainServices.filter((s) => b.categories.includes(s.category)));
             return (
               // 2つめからのまとまりは画面の外なので、組み立てを後回しにする（-mx-3 px-3 は、札の影が端で切れないための余白）
-              <div key={b.id} className={i ? "cv -mx-3 px-3 [contain-intrinsic-size:auto_1010px] sm:[contain-intrinsic-size:auto_720px] lg:[contain-intrinsic-size:auto_475px]" : undefined}>
+              <div key={b.id} className={b.size ? `cv -mx-3 px-3 ${b.size}` : undefined}>
                 {/* まとまりの見出しと説明（広い画面では横に並べる） */}
                 <div className="grid gap-x-14 gap-y-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-end" {...reveal(0)}>
                   <div>

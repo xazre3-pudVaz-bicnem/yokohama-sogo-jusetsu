@@ -156,6 +156,7 @@ export const toilet: Service = {
     {
       q: "トイレと一緒に洗面台も替えられますか？",
       a: "まとめてお引き受けできます。水まわりの工事を同じ日程にそろえると、養生や片付けが一度で済みます。",
+      link: { service: "washroom" },
     },
     {
       q: "トイレの手すりや、和式から洋式への変更に、介護保険は使えますか？",
@@ -175,7 +176,7 @@ export const toilet: Service = {
     { type: "subsidy" },
     { type: "local" },
   ],
-  related: ["reform", "kitchen-equipment", "other", "water-heater"],
+  related: ["washroom", "bathroom", "reform", "other"],
   blogClusters: ["toilet", "housing-equipment", "reform"],
   subsidyIds: ["kaigo-jutaku", "mirai-eco"],
   nextSubsidy: {

@@ -842,6 +842,63 @@
       box-shadow: 1px 0 0 var(--color-silver-200);
     }
   }
+  /* 文の長い表（ServiceTable の stack）。PC は表のまま、スマホは行ごとに「見出し → 列の名前と中身」を縦に並べる。横にスクロールさせない */
+  .table-stack {
+    min-width: 0;
+  }
+  .table-stack tbody th {
+    white-space: normal;
+  }
+  .table-stack .stack-label {
+    display: none;
+  }
+  @media (min-width: 40rem) {
+    .table-stack {
+      table-layout: fixed;
+    }
+    .table-stack thead th {
+      white-space: normal;
+    }
+  }
+  @media (max-width: 39.99rem) {
+    .table-stack,
+    .table-stack tbody,
+    .table-stack tr,
+    .table-stack tbody th,
+    .table-stack td {
+      display: block;
+    }
+    .table-stack thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .table-stack tbody th {
+      position: static;
+      width: auto;
+      min-width: 0;
+      box-shadow: none;
+      border-bottom: 0;
+      font-family: var(--font-heading);
+      font-size: 0.9375rem;
+    }
+    .table-stack td {
+      display: grid;
+      /* 列の名前は、6文字（「パナソニック」）が1行に入る幅 */
+      grid-template-columns: 6.75em minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+    .table-stack tr:not(:last-child) td:last-child {
+      border-bottom: 0;
+    }
+    .table-stack .stack-label {
+      display: block;
+      font-weight: 700;
+      color: var(--color-ink-mute);
+    }
+  }
   /* 項目名と内容を左右に並べる一覧（会社概要・工事の概要など） */
   .dl-spec {
     display: grid;

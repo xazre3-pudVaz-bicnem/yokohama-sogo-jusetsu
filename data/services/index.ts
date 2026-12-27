@@ -11,6 +11,9 @@ import { solar } from "./solar";
 import { storageBattery } from "./storage-battery";
 import { kitchenEquipment } from "./kitchen-equipment";
 import { reform } from "./reform";
+import { bathroom } from "./bathroom";
+import { kitchen } from "./kitchen";
+import { washroom } from "./washroom";
 import { windows } from "./window";
 import { tatami } from "./tatami";
 import { demolition } from "./demolition";
@@ -28,7 +31,7 @@ export type { Service, ServiceCategory, ServiceCategoryId, BlogClusterId, Servic
  * すでにほかのページが担当している検索語のページは作らない（npm run seo:audit が重複を知らせる）。
  *
  * 親を持つサービス（parent を書いたもの）は、/service/<親>/<slug> のページになり、親のページから案内される。
- * メニューと一覧には、親を持たないサービス（mainServices）だけが並ぶ。
+ * メニュー・一覧では、親のすぐ下に並ぶ（withChildren）。お問い合わせの「相談したい工事」の選択肢は、親を持たないサービス（mainServices）だけ。
  */
 export const services: Service[] = [
   waterHeater,
@@ -43,6 +46,9 @@ export const services: Service[] = [
   storageBattery,
   kitchenEquipment,
   reform,
+  bathroom,
+  kitchen,
+  washroom,
   windows,
   tatami,
   demolition,
@@ -63,7 +69,7 @@ export function getService(slug: string): Service | undefined {
   return services.find((s) => s.slug === slug);
 }
 
-/** 親を持たないサービス（メニュー・一覧に並べるもの） */
+/** 親を持たないサービス */
 export const mainServices: Service[] = services.filter((s) => !s.parent);
 
 /** そのサービスの下のページ（親が parentSlug のもの） */
@@ -81,8 +87,14 @@ export function servicePath(service: Service | string): string {
   return s.parent ? `/service/${s.parent}/${s.slug}` : `/service/${s.slug}`;
 }
 
+/** 分類ごとのサービス（親を持たないものだけ） */
 export function servicesByCategory(id: ServiceCategoryId): Service[] {
   return mainServices.filter((s) => s.category === id);
+}
+
+/** 親のすぐあとに、その下のページを差し込んだ一覧（メニュー・サービス一覧・トップの事業内容・llms.txt） */
+export function withChildren(list: Service[]): Service[] {
+  return list.flatMap((s) => [s, ...childServices(s.slug)]);
 }
 
 export function categoryOf(service: Service): ServiceCategory {

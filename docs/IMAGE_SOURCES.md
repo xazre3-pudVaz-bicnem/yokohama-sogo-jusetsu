@@ -127,6 +127,9 @@ Absolutely no text, letters, numbers, logos, brand marks, signage or price tags.
 | `public/images/ai/svc-other.webp` | サービスのカード（トップの事業内容・関連サービス・記事の「関係するサービス」） | A bathroom scene: a flat rectangular heater-dryer panel in the ceiling blowing three gentle warm-air lines down over a simple bathtub, and in the foreground a modern single-lever faucet. A small warm-yellow accent in the warm air. |
 | `public/images/ai/svc-window.webp`（2026-10-20） | サービスのカード（トップの事業内容・関連サービス・記事の「関係するサービス」） | A sliding window set in a slice of light interior wall, with a second white inner window frame (double glazing) installed on the room side just inside the existing window; two short arrows show cold air blocked outside (light blue) and warm air kept inside (warm yellow). A small curtain tie at one side. Clean and simple. |
 | `public/images/ai/svc-tatami.webp`（2026-10-20） | サービスのカード（トップの事業内容・関連サービス・記事の「関係するサービス」） | A corner of a Japanese-style room: a few tatami mats on the floor drawn in pale cream with fine woven texture lines and navy borders, one borderless square tatami mat (Ryukyu-style) in front, and a sliding fusuma door with a plain light-blue paper panel and a small round recessed pull at the side. A small warm-yellow sparkle on the new mat. |
+| `public/images/ai/svc-bathroom.webp`（2026-12-27） | サービスのカード（トップの事業内容・関連サービス・記事の「関係するサービス」） | A clean modern Japanese prefabricated bathroom in a small cutaway view: a deep, rounded white bathtub filled with light-blue water with two gentle steam curls, a smooth pale-blue wall panel behind it, a hand shower on a short rail with a simple faucet, a small round mirror, and a warm-yellow ceiling light glowing softly. Fresh, warm and easy to clean. |
+| `public/images/ai/svc-kitchen.webp`（2026-12-27） | サービスのカード（トップの事業内容・関連サービス・記事の「関係するサービス」） | A clean modern Japanese system kitchen: one long I-shaped counter seen from a slight 3/4 angle, with a sink and a tall curved faucet on the left, a simple flat cooktop on the right with one small pot, wide royal-blue drawer fronts with slim handles below, a slim pale-blue wall panel behind, a small window with light behind the sink, and a warm-yellow pendant light above. Tidy, bright and easy to work in. |
+| `public/images/ai/svc-washroom.webp`（2026-12-27） | サービスのカード（トップの事業内容・関連サービス・記事の「関係するサービス」） | A clean modern Japanese washroom vanity unit: a compact cabinet with a wide, rounded white washbasin and a single-lever pull-out faucet, two royal-blue drawers below, a three-panel mirror cabinet above with a warm-yellow light strip along its top edge, one folded light-blue towel hanging on a short rail at the side. Neat, bright and easy to clean. |
 | `public/images/ai/feat-range.webp` | トップの「横浜総合住設の特徴」 | A small house in the centre with four small round badges floating around it, each containing one simple object: a wrench, a paint roller, a small tree sprig, and a water drop — showing many kinds of home work handled by one company. |
 | `public/images/ai/feat-bundle.webp` | トップの「横浜総合住設の特徴」 | A single clipboard checklist with four checkbox lines (lines only, no writing), three of them ticked, and a small desk calendar behind it with one day highlighted in warm yellow — several jobs planned together in one schedule. |
 | `public/images/ai/feat-survey.webp` | トップの「横浜総合住設の特徴」 | An on-site survey kit: a retractable measuring tape with its tape pulled out, a clipboard with a simple outline sketch of a house, and a pencil, in front of a small house. No text, no numbers on the tape. |
@@ -175,12 +178,22 @@ Absolutely no text, labels, numbers, logos or people. Equipment generic and simp
 | ファイル | 使う場所 | 作った日 |
 | --- | --- | --- |
 | `public/images/photos/window-inner.webp` | 内窓の設置・窓の交換のページ（`/service/window`）の冒頭 | 2026-10-20 |
+| `public/images/photos/bath-unit.webp` | 浴室リフォームのページ（`/service/reform/bathroom`）の冒頭 | 2026-12-27 |
 
 ```text
 Photorealistic interior photograph for a Japanese home-renovation company website (it will be labelled "image for illustration").
 Subject: a bright, tidy Japanese living room window seen from inside: an existing aluminium sliding window with a newly installed white resin inner window (secondary sliding window) fitted just inside it, creating a double window. Soft natural daylight, a sheer curtain gathered at one side, a light wooden floor and a little of a sofa edge. Calm, clean, modern.
 Composition: landscape 3:2, the window centred and clearly showing the two layers of sashes; eye-level, natural perspective, no fisheye.
 Absolutely no people, no text, no logos, no brand marks, no signage, no price tags. Nothing that identifies a real house or address.
+```
+
+`bath-unit` のプロンプト（それまでの浴室の写真は、洗面カウンターのある海外風の浴室だったため、日本の戸建てのユニットバスに替えた）：
+
+```text
+Photorealistic interior photograph for a Japanese home-renovation company website (it will be labelled "image for illustration").
+Subject: a bright, clean modern Japanese prefabricated bathroom (unit bath) of about 160 cm by 160 cm, seen from its doorway: a deep white bathtub with a low, easy-to-step-over edge along one wall, large smooth light-grey wall panels with one warm pale wood-tone accent panel, a slim counter with a simple single-lever faucet, a hand shower on a slide bar that also works as a grab bar, a tall narrow mirror, a small frosted window with soft daylight, a flat rectangular ventilation and heater panel in the white ceiling, small round downlights, and a pale-grey textured non-slip floor with a small square drain. Dry, tidy, realistic for an ordinary Japanese family home, not a hotel and not a western bathroom.
+Composition: landscape 16:9, eye-level, natural perspective without fisheye, the bathtub and the wall behind it clearly visible, calm and warm light.
+Absolutely no people, no text, no letters or numbers, no logos, no brand marks, no signage, no price tags. Equipment must look generic, not like any real manufacturer's product. Nothing that identifies a real house or address.
 ```
 
 作らないもの：当社の施工事例・スタッフ・お客様・事務所に見える写真、実在の家や住所が分かる写真、特定のメーカーの製品に見える写真。

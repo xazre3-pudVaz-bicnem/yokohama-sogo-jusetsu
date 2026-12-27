@@ -242,6 +242,6 @@ export const airConditioner: Service = {
     site: "aircon",
     title: "エアコン工事は、専門サイトでくわしく",
     note: "家庭用・業務用エアコンの取り付け・交換・修理、TESエアコンやガスエアコンからの交換、隠ぺい配管の工事は、当社のエアコン工事の専門サイトにまとめています。写真を送るだけの、かんたん見積もりもできます。",
-    links: [AIRCON_PAGES.home, AIRCON_PAGES.business, AIRCON_PAGES.works, AIRCON_PAGES.photo],
+    links: [AIRCON_PAGES.home, AIRCON_PAGES.builtIn, AIRCON_PAGES.multi, AIRCON_PAGES.business, AIRCON_PAGES.works, AIRCON_PAGES.photo],
   },
 };
