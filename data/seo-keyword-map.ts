@@ -386,7 +386,7 @@ export const seoPages: SeoPageEntry[] = [
   {
     url: "/service/reform",
     primaryKeyword: "戸塚区 リフォーム",
-    secondaryKeywords: ["横浜市戸塚区 リフォーム会社", "戸塚区 水まわりリフォーム", "戸塚区 内装リフォーム"],
+    secondaryKeywords: ["横浜市戸塚区 リフォーム会社", "戸塚区 水まわりリフォーム"],
     searchIntent: "戸塚区で、水まわりや内装のリフォームをまとめて頼める会社を探している",
     contentType: "service",
     parentTopic: "/service",
@@ -394,6 +394,7 @@ export const seoPages: SeoPageEntry[] = [
       { keyword: "戸塚区 浴室リフォーム", to: "/service/reform/bathroom" },
       { keyword: "戸塚区 キッチンリフォーム", to: "/service/reform/kitchen" },
       { keyword: "戸塚区 洗面台 交換", to: "/service/reform/washroom" },
+      { keyword: "戸塚区 内装リフォーム", to: "/service/reform/interior" },
       { keyword: "戸塚区 トイレリフォーム", to: "/service/toilet" },
       { keyword: "リフォーム 解体工事", to: "/service/demolition" },
       { keyword: "リフォーム 補助金 2027 横浜", to: "/subsidy/2027" },
@@ -427,6 +428,18 @@ export const seoPages: SeoPageEntry[] = [
     searchIntent: "戸塚区・横浜市で、洗面台の交換や洗面所の内装を頼める会社と、測る場所・日数・床や壁まで直すかの決め方を知りたい",
     contentType: "service",
     parentTopic: "/service/reform",
+  },
+  {
+    url: "/service/reform/interior",
+    primaryKeyword: "戸塚区 壁紙 張り替え",
+    secondaryKeywords: ["戸塚区 内装リフォーム", "戸塚区 クロス 張り替え", "横浜市 フローリング 張り替え", "フローリング 張り替え 重ね張り 違い"],
+    searchIntent: "戸塚区・横浜市で、壁紙や床の張り替えを頼める会社と、床を剥がすか重ねて張るかの決め方・日数・壁紙の選び方を知りたい",
+    contentType: "service",
+    parentTopic: "/service/reform",
+    cedes: [
+      { keyword: "戸塚区 畳 張り替え", to: "/service/tatami" },
+      { keyword: "マンション リフォーム 管理規約 確認", to: "/blog/mansion-reform-rules-check" },
+    ],
   },
   {
     url: "/service/window",

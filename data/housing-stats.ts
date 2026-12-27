@@ -49,6 +49,15 @@ const WATER_BY_AGE = [
   { label: "2011〜2020年", owned: 7_250 + 6_790, water: 230 + 370 },
 ];
 
+/** 建った時期ごとの持ち家の数と、そのうち 2019年以降に天井・壁・床などの内装を直した数（戸） */
+const INTERIOR_BY_AGE = [
+  { label: "1980年まで", owned: 4_020 + 11_110, interior: 350 + 1_530 },
+  { label: "1981〜1990年", owned: 14_490, interior: 1_590 },
+  { label: "1991〜2000年", owned: 14_080, interior: 1_120 },
+  { label: "2001〜2010年", owned: 11_190 + 9_000, interior: 510 + 270 },
+  { label: "2011〜2020年", owned: 7_250 + 6_790, interior: 70 + 240 },
+];
+
 /** 持ち家（専用住宅）の浴室の設備（戸） */
 const BATH_EQUIPMENT = {
   house: { total: 45_320, heater: 15_370, lowTub: 12_680, handrail: 14_470 },
@@ -89,6 +98,15 @@ export const totsukaWaterByAgeChart: StatChart = {
   unit: "%",
   rows: WATER_BY_AGE.map((r) => ({ label: r.label, values: [pct(r.water, r.owned)] })),
   note: `水まわりは、台所・トイレ・浴室・洗面所の改修工事のことです。${SURVEY}`,
+};
+
+/** 壁紙・床のページ：建った時期ごとの、内装を直した家の割合 */
+export const totsukaInteriorByAgeChart: StatChart = {
+  caption: "戸塚区の持ち家のうち、2019年から2023年9月までに内装を直した家の割合（建った時期ごと）",
+  series: ["内装を直した家"],
+  unit: "%",
+  rows: INTERIOR_BY_AGE.map((r) => ({ label: r.label, values: [pct(r.interior, r.owned)] })),
+  note: `内装は、天井・壁・床などの改修工事のことです。${SURVEY}`,
 };
 
 /** 浴室のページ：浴室の設備がある家の割合（一戸建てとマンション） */

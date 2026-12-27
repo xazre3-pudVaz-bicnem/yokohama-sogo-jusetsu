@@ -130,6 +130,7 @@ Absolutely no text, letters, numbers, logos, brand marks, signage or price tags.
 | `public/images/ai/svc-bathroom.webp`（2026-12-27） | サービスのカード（トップの事業内容・関連サービス・記事の「関係するサービス」） | A clean modern Japanese prefabricated bathroom in a small cutaway view: a deep, rounded white bathtub filled with light-blue water with two gentle steam curls, a smooth pale-blue wall panel behind it, a hand shower on a short rail with a simple faucet, a small round mirror, and a warm-yellow ceiling light glowing softly. Fresh, warm and easy to clean. |
 | `public/images/ai/svc-kitchen.webp`（2026-12-27） | サービスのカード（トップの事業内容・関連サービス・記事の「関係するサービス」） | A clean modern Japanese system kitchen: one long I-shaped counter seen from a slight 3/4 angle, with a sink and a tall curved faucet on the left, a simple flat cooktop on the right with one small pot, wide royal-blue drawer fronts with slim handles below, a slim pale-blue wall panel behind, a small window with light behind the sink, and a warm-yellow pendant light above. Tidy, bright and easy to work in. |
 | `public/images/ai/svc-washroom.webp`（2026-12-27） | サービスのカード（トップの事業内容・関連サービス・記事の「関係するサービス」） | A clean modern Japanese washroom vanity unit: a compact cabinet with a wide, rounded white washbasin and a single-lever pull-out faucet, two royal-blue drawers below, a three-panel mirror cabinet above with a warm-yellow light strip along its top edge, one folded light-blue towel hanging on a short rail at the side. Neat, bright and easy to clean. |
+| `public/images/ai/svc-interior.webp`（2026-12-27） | サービスのカード（トップの事業内容・関連サービス・記事の「関係するサービス」） | Re-papering and re-flooring a room: a corner of a bright room where a roll of plain pale-blue wallpaper is being smoothed onto the wall with a wide paperhanger's brush (one strip already hanging, its lower edge still curling), and on the floor a few warm-cream wooden floor planks are being laid next to each other, with one plank slightly lifted. A small warm-yellow sparkle on the new wall. No people. |
 | `public/images/ai/feat-range.webp` | トップの「横浜総合住設の特徴」 | A small house in the centre with four small round badges floating around it, each containing one simple object: a wrench, a paint roller, a small tree sprig, and a water drop — showing many kinds of home work handled by one company. |
 | `public/images/ai/feat-bundle.webp` | トップの「横浜総合住設の特徴」 | A single clipboard checklist with four checkbox lines (lines only, no writing), three of them ticked, and a small desk calendar behind it with one day highlighted in warm yellow — several jobs planned together in one schedule. |
 | `public/images/ai/feat-survey.webp` | トップの「横浜総合住設の特徴」 | An on-site survey kit: a retractable measuring tape with its tape pulled out, a clipboard with a simple outline sketch of a house, and a pencil, in front of a small house. No text, no numbers on the tape. |
@@ -179,6 +180,7 @@ Absolutely no text, labels, numbers, logos or people. Equipment generic and simp
 | --- | --- | --- |
 | `public/images/photos/window-inner.webp` | 内窓の設置・窓の交換のページ（`/service/window`）の冒頭 | 2026-10-20 |
 | `public/images/photos/bath-unit.webp` | 浴室リフォームのページ（`/service/reform/bathroom`）の冒頭 | 2026-12-27 |
+| `public/images/photos/reform-interior.webp` | 壁紙・床の張り替えのページ（`/service/reform/interior`）の冒頭 | 2026-12-27 |
 
 ```text
 Photorealistic interior photograph for a Japanese home-renovation company website (it will be labelled "image for illustration").
@@ -193,6 +195,15 @@ Absolutely no people, no text, no logos, no brand marks, no signage, no price ta
 Photorealistic interior photograph for a Japanese home-renovation company website (it will be labelled "image for illustration").
 Subject: a bright, clean modern Japanese prefabricated bathroom (unit bath) of about 160 cm by 160 cm, seen from its doorway: a deep white bathtub with a low, easy-to-step-over edge along one wall, large smooth light-grey wall panels with one warm pale wood-tone accent panel, a slim counter with a simple single-lever faucet, a hand shower on a slide bar that also works as a grab bar, a tall narrow mirror, a small frosted window with soft daylight, a flat rectangular ventilation and heater panel in the white ceiling, small round downlights, and a pale-grey textured non-slip floor with a small square drain. Dry, tidy, realistic for an ordinary Japanese family home, not a hotel and not a western bathroom.
 Composition: landscape 16:9, eye-level, natural perspective without fisheye, the bathtub and the wall behind it clearly visible, calm and warm light.
+Absolutely no people, no text, no letters or numbers, no logos, no brand marks, no signage, no price tags. Equipment must look generic, not like any real manufacturer's product. Nothing that identifies a real house or address.
+```
+
+`reform-interior` のプロンプト：
+
+```text
+Photorealistic interior photograph for a Japanese home-renovation company website (it will be labelled "image for illustration").
+Subject: A small, freshly renovated Japanese bedroom / study in an ordinary house in the daytime: new plain white wallpaper with a very fine woven texture on the walls, one accent wall in a calm greige, new light-oak wood flooring with a satin finish, a simple white baseboard, one window with a thin white curtain letting in soft natural light. The room is almost empty: only one simple wooden chair near the window.
+Composition: Eye-level view from the doorway into the room, the new floor filling the lower half of the frame and the corner of two walls visible, landscape 3:2, realistic modest room size, natural colours, straight vertical lines.
 Absolutely no people, no text, no letters or numbers, no logos, no brand marks, no signage, no price tags. Equipment must look generic, not like any real manufacturer's product. Nothing that identifies a real house or address.
 ```
 

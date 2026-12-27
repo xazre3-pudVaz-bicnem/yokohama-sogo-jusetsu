@@ -79,6 +79,7 @@ for (const [stamp, key, region] of PHOTOS) {
 const PHOTOS_GEN = [
   ["window-inner.png", "photos/window-inner"],
   ["bath-unit.png", "photos/bath-unit"],
+  ["reform-interior.png", "photos/reform-interior"],
 ];
 const photoGenDir = path.join(ROOT, "assets", "source", "photos-gen");
 for (const [file, key] of PHOTOS_GEN) {

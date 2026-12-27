@@ -25,7 +25,8 @@ export const tatami: Service = {
   },
   h1: "横浜市戸塚区の畳・襖の張り替え",
   lead: "畳の張り替え・新調、縁の無い琉球畳への張り替え、襖の張り替えを行っています。リフォームや設備の工事とあわせて、和室の床と襖をまとめて新しくすることもできます。",
-  updatedAt: "2026-10-20",
+  updatedAt: "2026-12-27",
+  seeAlso: [{ service: "interior", text: "壁紙と、フローリングなどの床材の張り替え" }],
   worries: [
     "畳が日焼けして、色があせてきた",
     "畳の表面がすり切れて、ささくれが出てきた",
@@ -140,7 +141,7 @@ export const tatami: Service = {
     { type: "cost" },
     { type: "local" },
   ],
-  related: ["reform", "window", "air-conditioner", "other"],
+  related: ["interior", "reform", "window", "air-conditioner"],
   blogClusters: ["reform"],
   specialtySite: null,
 };

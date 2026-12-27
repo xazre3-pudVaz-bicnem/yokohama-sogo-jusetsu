@@ -176,7 +176,7 @@ export const toilet: Service = {
     { type: "subsidy" },
     { type: "local" },
   ],
-  related: ["washroom", "bathroom", "reform", "other"],
+  related: ["washroom", "interior", "bathroom", "reform", "other"],
   blogClusters: ["toilet", "housing-equipment", "reform"],
   subsidyIds: ["kaigo-jutaku", "mirai-eco"],
   nextSubsidy: {

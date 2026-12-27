@@ -4,7 +4,8 @@ import type { Service } from "./types";
 /**
  * 住宅リフォーム
  * 取りにいく検索語と検索意図は data/seo-keyword-map.ts に書く（1つの検索意図は、1つの URL だけが担当する）。
- * 下のページ（2026-12-27 から）：浴室（/service/reform/bathroom）、キッチン（/service/reform/kitchen）、洗面台・洗面所（/service/reform/washroom）。
+ * 下のページ（2026-12-27 から）：浴室（/service/reform/bathroom）、キッチン（/service/reform/kitchen）、洗面台・洗面所（/service/reform/washroom）、
+ *              壁紙・床（/service/reform/interior）。
  * このページは、まとめて頼むとき・進め方・マンションの確認を受け持ち、場所ごとの工程・日数・サイズは下のページに書く。
  * 書かないこと：便器の選び方（/service/toilet）、コンロ・レンジフード単体の交換（/service/kitchen-equipment）、塗装（/service/exterior-painting）、
  *              内窓と窓の交換のくわしい説明（/service/window）、畳・襖の張り替えのくわしい説明（/service/tatami）
@@ -60,6 +61,7 @@ export const reform: Service = {
     {
       title: "内装・収納",
       body: "壁紙や床材の張り替え、畳・襖の張り替え、収納の交換や造り付けです。設備の交換で壁や床を開けるタイミングに合わせると、仕上がりが揃います。",
+      service: "interior",
     },
     {
       title: "窓の断熱（内窓の設置）",

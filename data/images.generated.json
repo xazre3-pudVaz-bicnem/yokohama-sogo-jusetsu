@@ -124,6 +124,11 @@
     "width": 480,
     "height": 465
   },
+  "ai/svc-interior": {
+    "src": "/images/ai/svc-interior.webp",
+    "width": 471,
+    "height": 480
+  },
   "ai/svc-kitchen": {
     "src": "/images/ai/svc-kitchen.webp",
     "width": 480,
@@ -503,6 +508,11 @@
     "src": "/images/photos/reform-bathroom.webp",
     "width": 1672,
     "height": 941
+  },
+  "photos/reform-interior": {
+    "src": "/images/photos/reform-interior.webp",
+    "width": 1536,
+    "height": 1024
   },
   "photos/reform-kitchen-wood": {
     "src": "/images/photos/reform-kitchen-wood.webp",

@@ -14,6 +14,7 @@ import { reform } from "./reform";
 import { bathroom } from "./bathroom";
 import { kitchen } from "./kitchen";
 import { washroom } from "./washroom";
+import { interior } from "./interior";
 import { windows } from "./window";
 import { tatami } from "./tatami";
 import { demolition } from "./demolition";
@@ -49,6 +50,7 @@ export const services: Service[] = [
   bathroom,
   kitchen,
   washroom,
+  interior,
   windows,
   tatami,
   demolition,
