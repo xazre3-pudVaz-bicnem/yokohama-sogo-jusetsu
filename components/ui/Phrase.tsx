@@ -58,7 +58,7 @@ export function phrases(text: string): string[] {
       const numbering = /^[0-9]{1,2}\.\s$/.test(prev);
       const unit = /[0-9]\s$/.test(prev) && /^(?:[kcm]?m|kWh?|kg|L)(?![A-Za-z])/.test(c);
       const perUnit = /円分?／$/.test(prev) && /^(?:台|戸|か所|箇所|年|月|人|回|件|本|枚|㎡|k?W)/.test(c);
-      const badStart = /^(?:[、。，．・）」』】〕？！ー〜～％／｜/─]|など)/.test(c);
+      const badStart = /^(?:[、。，．・：；）」』】〕？！ー〜～％／｜/─]|など)/.test(c);
       const badEnd = /[（「『【〔]$/.test(prev);
       const insideKeep = keep.some(([from, to]) => from < pos && pos < to);
       if (insideWord || range || numbering || unit || perUnit || badStart || badEnd || insideKeep || insideCompoundVerb(prev, c)) {

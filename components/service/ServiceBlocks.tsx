@@ -370,9 +370,10 @@ function GuideMoreLinks({ links }: { links: GuideMoreLink[] }) {
           {l.text}は、
           {l.kind === "post" ? (
             <>
+              {/* 文の中の題名なので、文節の塊にしない（塊にすると、すぐ後ろの「」」だけが次の行の頭に来る） */}
               コラム「
               <Link href={l.href} className="text-link">
-                <Phrase>{l.label}</Phrase>
+                {l.label}
               </Link>
               」にまとめています。
             </>

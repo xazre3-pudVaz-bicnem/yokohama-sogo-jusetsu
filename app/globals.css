@@ -1115,6 +1115,29 @@
     vertical-align: top;
     min-width: 7em;
   }
+  /* 幅の狭いスマホでは、列の最小の幅をゆるめる（3列の表が枠より広くなり、右の列の端が隠れていた。2026-12-27） */
+  @media (max-width: 379px) {
+    .prose-jp th,
+    .prose-jp td {
+      min-width: 0;
+      padding-inline: 0.6rem;
+    }
+    .prose-jp tr > :first-child {
+      min-width: calc(5.4em + 1.2rem); /* 1列目が、1文字ずつの縦書きのようにならないように */
+    }
+  }
+  @media (max-width: 349px) {
+    .prose-jp table {
+      font-size: 0.875rem;
+    }
+    .prose-jp th,
+    .prose-jp td {
+      padding-inline: 0.45rem;
+    }
+    .prose-jp tr > :first-child {
+      min-width: calc(5.4em + 0.9rem);
+    }
+  }
   .prose-jp th {
     background: var(--color-mist);
     color: var(--color-navy-900);
