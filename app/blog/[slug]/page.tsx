@@ -20,6 +20,7 @@ import { SectionHeading, SectionSplit } from "@/components/ui/SectionHeading";
 import { getArea } from "@/data/areas";
 import { creditOf } from "@/data/company";
 import { getService } from "@/data/services";
+import { endedSubsidiesIn } from "@/data/subsidies";
 import { worksByService } from "@/data/works";
 import { getAllPosts, getPost, getRelatedPosts } from "@/lib/blog";
 import { isContactFormShown } from "@/lib/contact";
@@ -86,6 +87,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const coverCredit = creditOf(p.photo.image);
   const totsuka = siteConfig.offices.totsuka;
   const toc = p.headings.filter((h) => h.level === 2);
+  const ended = endedSubsidiesIn(p.sources);
   const updated = p.updatedAt !== p.publishedAt;
 
   return (
@@ -149,6 +151,35 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </figure>
 
           <div className="mx-auto max-w-[50rem] px-[clamp(1.25rem,4vw,2.5rem)] pb-[clamp(3rem,6vw,5rem)] pt-9">
+            {/* 記事に出てくる補助の、申請の期限が過ぎたとき（期限の翌日から、自動で出る） */}
+            {ended.length > 0 && (
+              <div role="note" className="mb-10 rounded-2xl bg-paper-2 px-5 py-4 text-[0.9375rem] leading-[1.9] sm:px-7 sm:py-5">
+                <p className="font-heading font-bold text-navy-900">
+                  <Phrase>この記事に出てくる補助は、申請の期限が過ぎました</Phrase>
+                </p>
+                <ul className="mt-1.5">
+                  {ended.map((s) => (
+                    <li key={s.id}>
+                      {s.name}：<span className="ib">{formatDateJa(s.closesOn!)}まで</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-1.5">
+                  この記事の金額と条件は、2026年度の内容です。
+                  {ended.some((s) => s.level === "国") && (
+                    <>
+                      これからの工事は、
+                      <Link href="/subsidy/2027" className="text-link">
+                        2027年度のリフォーム・窓の補助金（国の予算案）
+                      </Link>
+                      をご覧ください。
+                    </>
+                  )}
+                  {ended.some((s) => s.level !== "国") && "市の制度の次の受付は、市の発表でお確かめください。"}
+                </p>
+              </div>
+            )}
+
             {/* 目次 */}
             {toc.length >= 3 && (
               <nav aria-label="この記事の目次" className="mb-10 border-y border-silver-300 py-5">

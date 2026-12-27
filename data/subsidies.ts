@@ -487,6 +487,19 @@ export function subsidyState(s: Subsidy, today: string = todayJst()): { status: 
   return { status: s.status, label, text: s.statusText };
 }
 
+/**
+ * 記事の出典に載っている制度のうち、申請の期限が過ぎたもの（コラムの冒頭の案内に使う。期限の翌日から、自動で出る。2026-12-27）。
+ * 事務局の専用サイトがある制度は、そのサイトのどのページが出典でも、その制度の記事とみなす。市のページは、同じ URL のときだけ。
+ * 記事を書いたときに終わっていた制度（status が open でないもの）は、記事の中にそう書いてあるので、出さない。
+ */
+export function endedSubsidiesIn(sources: readonly { url: string }[], today: string = todayJst()): Subsidy[] {
+  return subsidies.filter((s) => {
+    if (s.status !== "open" || !s.closesOn || today <= s.closesOn) return false;
+    const site = s.sources[0].url;
+    return new URL(site).pathname === "/" ? sources.some((x) => x.url.startsWith(site)) : sources.some((x) => s.sources.some((y) => y.url === x.url));
+  });
+}
+
 /** 受付中の制度を先に、期限が過ぎた制度・終わった制度をあとに並べる（同じ状況どうしは、元の順のまま） */
 export function openFirst(list: Subsidy[]): Subsidy[] {
   const order: Record<SubsidyStatus, number> = { open: 0, planned: 1, expired: 2, closed: 2 };
